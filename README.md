@@ -13,6 +13,8 @@ grounded in the pages they came from.
 | Intelligence | summarise, extract tables, extract entities, classify, extract fields to JSON/CSV, compare documents |
 | AI chat | multi-document question answering with page citations |
 
+Repository: `github.com/NaimatullahIntelligence/Docnyx-Document-Intelligence` (branch `master`)
+
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Bun
