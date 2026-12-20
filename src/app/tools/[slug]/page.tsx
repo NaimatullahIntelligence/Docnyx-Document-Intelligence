@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ToolWorkspace } from "@/components/tool-workspace";
+import { DocumentGenerator } from "@/components/document-generator";
 import { AiStatus } from "@/components/ai-status";
 import { TOOLS, TOOLS_BY_SLUG, CATEGORY_LABELS } from "@/lib/tools/catalog";
 
@@ -54,7 +55,7 @@ export default async function ToolPage({ params }: PageProps) {
 
       <div className="mt-10">
         <AiStatus required={tool.requiresAi} />
-        <ToolWorkspace tool={tool} />
+        {tool.custom === "generate" ? <DocumentGenerator /> : <ToolWorkspace tool={tool} />}
       </div>
 
       {related.length > 0 ? (

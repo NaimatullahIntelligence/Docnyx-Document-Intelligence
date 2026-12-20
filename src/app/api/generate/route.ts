@@ -1,0 +1,48 @@
+import { generateDocument, type GenerationSpec } from "@/lib/generate/studio";
+import { base64, jsonResponse } from "@/lib/server/files";
+
+export const runtime = "nodejs";
+export const maxDuration = 120;
+
+export async function POST(request: Request) {
+  const started = Date.now();
+
+  let spec: GenerationSpec;
+  try {
+    spec = (await request.json()) as GenerationSpec;
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid request body." }, 400);
+  }
+
+  try {
+    if (!spec.title?.trim()) {
+      return jsonResponse({ ok: false, error: "Give the document a title." }, 400);
+    }
+    if (!spec.format || !["docx", "xlsx", "pptx", "pdf"].includes(spec.format)) {
+      return jsonResponse({ ok: false, error: "Choose an output format." }, 400);
+    }
+
+    const output = await generateDocument({
+      ...spec,
+      sections: Array.isArray(spec.sections) ? spec.sections : [],
+    });
+
+    return jsonResponse({
+      ok: true,
+      op: "generateDocument",
+      files: [{ name: output.name, mime: output.mime, data: base64(output.data) }],
+      warnings: [
+        "Generated documents use a clean default template. Import the result into Word, Excel or PowerPoint to apply your own branding.",
+      ],
+      meta: {
+        format: spec.format,
+        sections: spec.sections?.length ?? 0,
+        hasTable: Boolean(spec.table?.rows?.length),
+      },
+      timingMs: Date.now() - started,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Generation failed.";
+    return jsonResponse({ ok: false, error: message, timingMs: Date.now() - started }, 500);
+  }
+}

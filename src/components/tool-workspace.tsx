@@ -23,9 +23,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UploadDropzone } from "@/components/upload-dropzone";
+import { ExtractionTemplates } from "@/components/extraction-templates";
 import { useLibrary } from "@/lib/store";
 import type { Tool } from "@/lib/tools/catalog";
 import { cn } from "@/lib/utils";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 type OutputFile = { name: string; mime: string; data: string };
 
@@ -61,6 +71,7 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
 
   const ready = files.length > 0 && !busy;
   const needsTwo = tool.op === "compare";
+  const isBatch = tool.endpoint === "batch";
 
   const acceptLabel = useMemo(() => {
     const map: Record<string, string> = {
@@ -94,10 +105,13 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
         })),
       );
 
+      const op =
+        tool.endpoint === "batch" ? String(options.operation ?? "pdfToDocx") : tool.op;
+
       const res = await fetch(`/api/${tool.endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ op: tool.op, files: payload, options }),
+        body: JSON.stringify({ op, files: payload, options }),
       });
       const data = (await res.json()) as ToolResponse;
       setResponse(data);
@@ -148,7 +162,11 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
               setFiles((current) => (tool.multiple ? [...current, ...selected] : selected));
               setResponse(null);
             }}
-            hint={`${acceptLabel} — ${tool.multiple ? "select one or more files" : "one file per job"}`}
+            hint={
+              isBatch
+                ? `${acceptLabel} — add as many files as you need`
+                : `${acceptLabel} — ${tool.multiple ? "select one or more files" : "one file per job"}`
+            }
           />
 
           {files.length > 0 ? (
@@ -235,6 +253,13 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
                 </div>
               ))}
             </div>
+          ) : null}
+
+          {tool.op === "extractFields" ? (
+            <ExtractionTemplates
+              schema={String(options.schema ?? "")}
+              onSchemaChange={(value) => setOptions((current) => ({ ...current, schema: value }))}
+            />
           ) : null}
 
           <div className="mt-6 flex gap-2">
@@ -339,6 +364,14 @@ function ResultPanel({ response, onDownload }: { response: ToolResponse; onDownl
 }
 
 function StructuredResult({ result }: { result: Record<string, unknown> }) {
+  if (Array.isArray(result.items)) {
+    return <BatchResult items={result.items as BatchItem[]} />;
+  }
+
+  if (Array.isArray(result.workbooks)) {
+    return <SpreadsheetResult workbooks={result.workbooks as WorkbookAnalysis[]} />;
+  }
+
   if (typeof result.summary === "string") {
     return (
       <div className="rounded-xl border bg-card p-5">
@@ -520,4 +553,163 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
   }
 
   return null;
+}
+
+
+type BatchItem = {
+  name: string;
+  status: "completed" | "failed";
+  outputs: { name: string; mime: string; size: number }[];
+  warnings: string[];
+  meta: Record<string, unknown>;
+  error?: string;
+  timingMs: number;
+};
+
+function BatchResult({ items }: { items: BatchItem[] }) {
+  const completed = items.filter((item) => item.status === "completed").length;
+  return (
+    <div className="rounded-xl border bg-card p-5">
+      <p className="font-medium">
+        {completed} of {items.length} file(s) processed
+      </p>
+      <ul className="mt-4 space-y-2">
+        {items.map((item) => (
+          <li key={item.name} className="rounded-lg border bg-muted/30 px-3 py-2 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex min-w-0 items-center gap-2">
+                {item.status === "completed" ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />
+                )}
+                <span className="truncate">{item.name}</span>
+              </span>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {item.status === "completed"
+                  ? `${item.outputs.length} file(s) · ${(item.timingMs / 1000).toFixed(1)}s`
+                  : item.error}
+              </span>
+            </div>
+            {item.warnings.map((warning) => (
+              <p key={warning} className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                {warning}
+              </p>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+type SheetAnalysis = {
+  name: string;
+  rowCount: number;
+  columnCount: number;
+  columns: {
+    name: string;
+    type: string;
+    count: number;
+    missing: number;
+    unique: number;
+    numbers?: { sum: number; mean: number; median: number; min: number; max: number; stdDev: number };
+    topValues?: { value: string; count: number }[];
+  }[];
+  anomalies: { row: number; column: string; value: number; zScore: number }[];
+  duplicateRows: { row: number; count: number }[];
+  completeness: number;
+  timeSeries?: { label: string; value: number }[];
+};
+
+type WorkbookAnalysis = { fileName: string; sheets: SheetAnalysis[] };
+
+function SpreadsheetResult({ workbooks }: { workbooks: WorkbookAnalysis[] }) {
+  return (
+    <div className="space-y-4">
+      {workbooks.map((workbook) => (
+        <div key={workbook.fileName} className="space-y-4">
+          <p className="text-sm font-medium">{workbook.fileName}</p>
+          {workbook.sheets.map((sheet) => (
+            <div key={sheet.name} className="rounded-xl border bg-card p-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="font-medium">{sheet.name}</p>
+                <Badge variant="secondary">
+                  {sheet.rowCount} rows · {sheet.columnCount} columns
+                </Badge>
+                <Badge variant="outline">{Math.round(sheet.completeness * 100)}% complete</Badge>
+              </div>
+
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="bg-muted/50 text-left">
+                      <th className="px-2 py-2 font-medium">Column</th>
+                      <th className="px-2 py-2 font-medium">Type</th>
+                      <th className="px-2 py-2 font-medium">Missing</th>
+                      <th className="px-2 py-2 font-medium">Unique</th>
+                      <th className="px-2 py-2 font-medium">Mean</th>
+                      <th className="px-2 py-2 font-medium">Sum</th>
+                      <th className="px-2 py-2 font-medium">Min / Max</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sheet.columns.map((column) => (
+                      <tr key={column.name} className="border-t">
+                        <td className="px-2 py-2 font-medium">{column.name}</td>
+                        <td className="px-2 py-2 text-muted-foreground">{column.type}</td>
+                        <td className="px-2 py-2">{column.missing}</td>
+                        <td className="px-2 py-2">{column.unique}</td>
+                        <td className="px-2 py-2">{column.numbers ? column.numbers.mean : "—"}</td>
+                        <td className="px-2 py-2">{column.numbers ? column.numbers.sum : "—"}</td>
+                        <td className="px-2 py-2">
+                          {column.numbers ? `${column.numbers.min} / ${column.numbers.max}` : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {sheet.timeSeries && sheet.timeSeries.length > 1 ? (
+                <div className="mt-5 h-56 rounded-lg border bg-background p-2">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={sheet.timeSeries}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                      <YAxis tick={{ fontSize: 11 }} />
+                      <Tooltip />
+                      <Line type="monotone" dataKey="value" stroke="#2563eb" strokeWidth={2} dot={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : null}
+
+              {sheet.anomalies.length > 0 ? (
+                <div className="mt-5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Anomalies (|z| ≥ 3)
+                  </p>
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {sheet.anomalies.slice(0, 10).map((anomaly, index) => (
+                      <li key={index}>
+                        Row {anomaly.row} · {anomaly.column}: {anomaly.value}{" "}
+                        <span className="text-xs text-muted-foreground">(z = {anomaly.zScore})</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {sheet.duplicateRows.length > 0 ? (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  {sheet.duplicateRows.length} duplicate row group(s) detected.
+                </p>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
 }

@@ -3,15 +3,23 @@
 Phase 0–2 (foundation, MVP utilities, document intelligence) are implemented. This
 document records what remains, in the order the blueprint prioritises it.
 
-## Phase 3 — Advanced processing
+## Phase 3 — Advanced processing (mostly shipped)
 
-- Batch processing queue with progress reporting for many files at once
-- OCR quality improvements: deskew, denoise, orientation detection, page segmentation
-- Arabic-English mixed document pipelines: RTL layout detection, Arabic numerals, stamp and signature detection
+Shipped:
+
+- Batch processing endpoint with per-file status, failure isolation and a ZIP archive of results
+- OCR preprocessing: grayscale, percentile contrast stretch, Otsu binarisation and projection-profile deskew, with measured statistics returned
+- Searchable PDF export: page image plus an invisible positioned text layer, plus plain-text OCR export
+- Spreadsheet analysis: column typing, numeric statistics, missing values, duplicate rows, z-score anomalies and time-series detection, with a JSON export
+- Document generation studio: structured brief to DOCX, XLSX, PPTX or PDF
+- Custom extraction templates: named field schemas saved in the browser and selectable in the extract-fields tool
+
+Still to build:
+
 - Table reconstruction upgraded from layout heuristics to a model-assisted pass with confidence scoring
 - Translation export that preserves the original page layout (PDF in, translated PDF out)
-- Custom extraction templates with a schema editor
-- Advanced document generation: templates, themes, table of contents, chart generation
+- Arabic-English mixed document pipelines: RTL layout detection, Arabic numerals, stamp and signature detection
+- Generation themes, table of contents and chart generation
 
 ## Phase 4 — Accounts and workspaces
 

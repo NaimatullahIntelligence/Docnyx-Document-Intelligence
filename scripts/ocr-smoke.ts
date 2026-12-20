@@ -1,16 +1,21 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
+import { extractPdf } from "../src/lib/pdf/extract";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:4000";
 
-async function main() {
-  // Build a raster-ish PDF: render text page to PNG via the API, then OCR it.
+async function makeTextPdf(): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const page = doc.addPage([595, 300]);
   page.drawText("HELLO DOCNYX OCR 12345", { x: 40, y: 200, size: 28, font });
   page.drawText("Invoice total 987.50 USD", { x: 40, y: 150, size: 20, font });
-  const pdf = await doc.save();
+  return doc.save();
+}
 
+async function main() {
+  const pdf = await makeTextPdf();
+
+  // 1. Render to an image (simulating a scan).
   const imagesRes = await fetch(`${BASE}/api/convert`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -21,22 +26,54 @@ async function main() {
     }),
   });
   const images = (await imagesRes.json()) as any;
-  console.log("rendered images:", images.files?.length, images.files?.[0]?.mime);
+  const png = images.files[0].data;
 
+  // 2. OCR the image with enhancement.
   const ocrRes = await fetch(`${BASE}/api/ocr`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       op: "ocrImage",
-      files: [{ name: "page.png", data: images.files[0].data }],
-      options: { lang: process.env.LANG ?? "eng" },
+      files: [{ name: "page.png", data: png }],
+      options: { lang: "eng" },
     }),
   });
   const ocr = (await ocrRes.json()) as any;
-  console.log("ocr status:", ocrRes.status);
-  console.log("confidence:", ocr.result?.averageConfidence);
-  console.log("text:", JSON.stringify(ocr.result?.pages?.[0]?.text?.trim().slice(0, 200)));
-  if (ocr.error) console.log("error:", ocr.error);
+  console.log("image ocr confidence:", ocr.result?.averageConfidence);
+  console.log("image ocr text:", JSON.stringify(ocr.result?.pages?.[0]?.text?.trim().slice(0, 120)));
+  console.log("preprocessing:", JSON.stringify(ocr.result?.preprocessing));
+
+  // 3. Build a scanned-style PDF (image only, no text layer) and OCR it.
+  const scanned = await PDFDocument.create();
+  const image = await scanned.embedPng(Buffer.from(png, "base64"));
+  const scannedPage = scanned.addPage([image.width / 2, image.height / 2]);
+  scannedPage.drawImage(image, { x: 0, y: 0, width: image.width / 2, height: image.height / 2 });
+  const scannedBytes = await scanned.save();
+
+  const scannedRes = await fetch(`${BASE}/api/ocr`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      op: "ocrPdf",
+      files: [{ name: "scan.pdf", data: Buffer.from(scannedBytes).toString("base64") }],
+      options: { lang: "eng" },
+    }),
+  });
+  const scannedOcr = (await scannedRes.json()) as any;
+  console.log("pdf ocr confidence:", scannedOcr.result?.averageConfidence);
+  console.log("pdf ocr text:", JSON.stringify(scannedOcr.result?.pages?.[0]?.text?.trim().slice(0, 120)));
+  console.log("outputs:", scannedOcr.files?.map((f: any) => `${f.name} (${f.data.length} b64 chars)`).join(", "));
+
+  // 4. Verify the searchable PDF actually carries a text layer.
+  const searchable = scannedOcr.files?.find((f: any) => f.name.endsWith(".pdf"));
+  if (searchable) {
+    const bytes = Buffer.from(searchable.data, "base64");
+    const extracted = await extractPdf(new Uint8Array(bytes));
+    console.log("searchable pdf pages:", extracted.pageCount, "hasText:", extracted.hasText);
+    console.log("searchable text:", JSON.stringify(extracted.pages[0].text.slice(0, 120)));
+  } else {
+    console.log("ERROR: no searchable pdf returned");
+  }
 }
 
 main().catch((error) => {

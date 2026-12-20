@@ -24,7 +24,8 @@ export type Tool = {
   category: ToolCategory;
   icon: string;
   op: string;
-  endpoint: "convert" | "intelligence" | "ocr";
+  endpoint: "convert" | "intelligence" | "ocr" | "batch" | "spreadsheets" | "generate";
+  custom?: "generate";
   accept: string;
   multiple: boolean;
   featured: boolean;
@@ -574,6 +575,80 @@ export const TOOLS: Tool[] = [
       title: "Document Translator — PDF Translation English to Arabic",
       description: "Translate PDF and text documents to Arabic, English and more while preserving structure and tables.",
       keywords: ["pdf translator", "translate pdf to arabic", "document translation", "arabic translator"],
+    },
+  },
+
+  {
+    slug: "batch-convert",
+    name: "Batch Convert",
+    tagline: "Process many files in one job",
+    description:
+      "Run the same operation over dozens of files at once. Every file is processed independently, failures are reported per file, and the successful results are delivered as a single ZIP archive.",
+    category: "convert",
+    icon: "Layers",
+    op: "batch",
+    endpoint: "batch",
+    accept: "application/pdf",
+    multiple: true,
+    featured: true,
+    requiresAi: false,
+    options: [
+      { key: "operation", label: "Operation", type: "select", default: "pdfToDocx", choices: [
+        { value: "pdfToDocx", label: "PDF to Word" },
+        { value: "pdfToXlsx", label: "PDF to Excel" },
+        { value: "pdfToText", label: "PDF to text" },
+        { value: "pdfToImages", label: "PDF to images" },
+        { value: "compressPdf", label: "Compress PDF" },
+        { value: "pdfToCsv", label: "PDF to CSV" },
+      ] },
+    ],
+    seo: {
+      title: "Batch Convert Documents — Many Files to ZIP",
+      description: "Convert or compress dozens of PDF files in one batch. Per-file status, failures reported, results delivered as a ZIP.",
+      keywords: ["batch pdf conversion", "convert multiple pdf", "batch pdf to word", "bulk pdf converter"],
+    },
+  },
+  {
+    slug: "analyze-spreadsheet",
+    name: "Analyze Spreadsheet",
+    tagline: "Understand CSV and Excel data instantly",
+    description:
+      "Profile a CSV or Excel workbook: column types, totals, averages, distributions, missing values, duplicate rows and statistically unusual values — computed deterministically, not guessed.",
+    category: "intelligence",
+    icon: "ChartColumn",
+    op: "analyzeSpreadsheet",
+    endpoint: "spreadsheets",
+    accept: "text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain",
+    multiple: true,
+    featured: true,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "Spreadsheet Analyzer — CSV & Excel Statistics Online",
+      description: "Analyse CSV and Excel files: column types, totals, averages, missing values, duplicates and anomaly detection. Export as JSON.",
+      keywords: ["csv analyzer", "excel analysis", "spreadsheet statistics", "data profiling"],
+    },
+  },
+  {
+    slug: "generate-document",
+    name: "Generate Document",
+    tagline: "Create Word, Excel, PowerPoint or PDF files",
+    description:
+      "Build a professional document from a structured brief: headings, paragraphs, bullet lists and tables. Export to DOCX, XLSX, PPTX or PDF and edit the result in any office suite.",
+    category: "intelligence",
+    icon: "FilePlus",
+    op: "generateDocument",
+    endpoint: "generate",
+    accept: "",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    custom: "generate",
+    options: [],
+    seo: {
+      title: "Document Generator — Create DOCX, PPTX, XLSX and PDF Online",
+      description: "Generate business documents, reports and presentations from a structured brief. Export to Word, PowerPoint, Excel or PDF.",
+      keywords: ["document generator", "create pdf online", "ai document generator", "make pptx"],
     },
   },
 ];

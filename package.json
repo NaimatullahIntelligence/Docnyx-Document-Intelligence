@@ -10,6 +10,7 @@
     "smoke": "bun run scripts/smoke.ts",
     "smoke:api": "bun run scripts/api-smoke.ts",
     "smoke:ocr": "bun run scripts/ocr-smoke.ts",
+    "smoke:generate": "bun run scripts/generate-smoke.ts",
     "test": "bun run scripts/smoke.ts"
   },
   "dependencies": {
@@ -52,6 +53,7 @@
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.23.24",
     "input-otp": "^1.4.2",
+    "jszip": "^3.10.2",
     "lucide-react": "^0.554.0",
     "mammoth": "^1.13.1",
     "next": "16.3.3",
@@ -78,6 +80,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.3",
     "@tailwindcss/postcss": "^4",
+    "@types/jszip": "^3.4.0",
     "@types/node": "^20",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",

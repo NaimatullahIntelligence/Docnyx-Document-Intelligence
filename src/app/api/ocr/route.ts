@@ -1,5 +1,7 @@
 import { renderPdfPages } from "@/lib/pdf/render";
 import { ocrImage, ocrPage, type OcrLanguage } from "@/lib/ocr";
+import { preprocessImage } from "@/lib/ocr/preprocess";
+import { buildSearchablePdf } from "@/lib/pdf/searchable";
 import { base64, decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
 
 export const runtime = "nodejs";
@@ -24,19 +26,97 @@ export async function POST(request: Request) {
   try {
     const files = decodeFiles(body.files);
     const lang = (String(body.options?.lang ?? "eng") as OcrLanguage) ?? "eng";
+    const enhance = body.options?.enhance !== false;
+    const deskew = body.options?.deskew !== false;
+
     const pages: { number: number; text: string; confidence: number }[] = [];
+    const warnings: string[] = [];
+    const preprocessing: Record<string, unknown>[] = [];
 
     if (body.op === "ocrImage") {
       for (const [index, file] of files.entries()) {
-        const result = await ocrImage(Buffer.from(file.data), lang);
+        const source = Buffer.from(file.data);
+        const prepared = enhance
+          ? await preprocessImage(source, { binarize: false, deskew })
+          : null;
+        const input = prepared ? prepared.buffer : source;
+        const result = await ocrImage(input, lang);
         pages.push({ number: index + 1, text: result.text, confidence: result.confidence });
+        if (prepared) {
+          preprocessing.push({
+            file: file.name,
+            grayscale: prepared.stats.grayscale,
+            deskewed: prepared.stats.deskewed,
+            skewAngle: prepared.stats.skewAngle,
+            contrastGain: prepared.stats.contrastGain,
+          });
+        }
       }
     } else if (body.op === "ocrPdf") {
-      const rendered = await renderPdfPages(files[0].data, { scale: 2 });
+      const rendered = await renderPdfPages(files[0].data, { scale: 2, format: "jpeg", quality: 0.92 });
+
+      const searchablePages: {
+        number: number;
+        image: Buffer;
+        words: { text: string; confidence: number; bbox: { x0: number; y0: number; x1: number; y1: number } }[];
+        text: string;
+      }[] = [];
+
       for (const page of rendered) {
-        const result = await ocrPage(page.buffer, page.number, lang);
+        const prepared = enhance
+          ? await preprocessImage(page.buffer, { binarize: false, deskew })
+          : null;
+        const input = prepared ? prepared.buffer : page.buffer;
+        const result = await ocrPage(input, page.number, lang);
         pages.push(result);
+        searchablePages.push({
+          number: page.number,
+          image: page.buffer,
+          words: result.words,
+          text: result.text,
+        });
+        if (prepared) {
+          preprocessing.push({
+            page: page.number,
+            grayscale: prepared.stats.grayscale,
+            deskewed: prepared.stats.deskewed,
+            skewAngle: prepared.stats.skewAngle,
+            contrastGain: prepared.stats.contrastGain,
+          });
+        }
       }
+
+      const searchable = await buildSearchablePdf(searchablePages, { scale: 2, title: files[0].name });
+      const text = pages
+        .map((page) => `--- Page ${page.number} ---\n${page.text.trim()}`)
+        .join("\n\n");
+
+      const averageConfidence =
+        pages.length > 0 ? pages.reduce((acc, page) => acc + page.confidence, 0) / pages.length : 0;
+
+      if (averageConfidence < 70) {
+        warnings.push(
+          "The average OCR confidence is below 70%. Low-quality scans, handwriting and unusual fonts reduce accuracy — review the extracted text before relying on it.",
+        );
+      }
+
+      return jsonResponse({
+        ok: true,
+        op: body.op,
+        result: {
+          pages,
+          averageConfidence: Number(averageConfidence.toFixed(1)),
+          characters: text.length,
+          preprocessing,
+          searchablePdf: true,
+        },
+        files: [
+          { name: "docnyx-searchable.pdf", mime: "application/pdf", data: base64(searchable) },
+          { name: "docnyx-ocr.txt", mime: "text/plain", data: base64(new TextEncoder().encode(text)) },
+        ],
+        warnings,
+        timingMs: Date.now() - started,
+      });
     } else {
       return jsonResponse({ ok: false, error: `Unknown operation "${body.op}".` }, 400);
     }
@@ -47,17 +127,16 @@ export async function POST(request: Request) {
     const averageConfidence =
       pages.length > 0 ? pages.reduce((acc, page) => acc + page.confidence, 0) / pages.length : 0;
 
-    const warnings: string[] = [];
     if (averageConfidence < 70) {
       warnings.push(
-        "The average OCR confidence is below 70%. Low-quality scans, handwriting and unusual fonts reduce accuracy — review the extracted text before relying on it.",
+        "The average OCR confidence is below 70%. Review the extracted text before relying on it.",
       );
     }
 
     return jsonResponse({
       ok: true,
       op: body.op,
-      result: { pages, averageConfidence: Number(averageConfidence.toFixed(1)), characters: text.length },
+      result: { pages, averageConfidence: Number(averageConfidence.toFixed(1)), characters: text.length, preprocessing },
       files: [{ name: "docnyx-ocr.txt", mime: "text/plain", data: base64(new TextEncoder().encode(text)) }],
       warnings,
       timingMs: Date.now() - started,

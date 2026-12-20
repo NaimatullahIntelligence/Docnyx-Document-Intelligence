@@ -12,6 +12,10 @@ grounded in the pages they came from.
 | OCR | images and scanned PDFs, English / Arabic / mixed, confidence scores |
 | Intelligence | summarise, extract tables, extract entities, classify, extract fields to JSON/CSV, compare documents |
 | AI chat | multi-document question answering with page citations |
+| Batch | run one operation across many files, per-file status, results as a ZIP |
+| Spreadsheets | column typing, totals, averages, missing values, duplicates, anomaly and time-series detection |
+| Generation | structured brief to DOCX, XLSX, PPTX or PDF |
+| OCR upgrades | deskew, contrast normalisation, binarisation, searchable PDF export with an invisible text layer |
 
 Repository: `github.com/NaimatullahIntelligence/Docnyx-Document-Intelligence` (branch `master`)
 
@@ -39,6 +43,7 @@ bun run dev          # http://localhost:4000
 bun run typecheck
 bun run smoke        # PDF engine checks (no server needed)
 bun run smoke:api    # live API checks against the dev server
+bun run smoke:generate # document generation checks (no server needed)
 ```
 
 Optional AI configuration:
@@ -51,7 +56,8 @@ cp .env.example .env
 ## Architecture
 
 ```
-Browser → Route Handlers (/api/convert, /api/ocr, /api/intelligence, /api/chat)
+Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligence,
+        /api/chat, /api/spreadsheets, /api/generate)
         → document engine (pdfjs / pdf-lib / tesseract / canvas)
         → AI provider layer (optional, pluggable)
         → local library (browser storage, no account required)
@@ -70,7 +76,7 @@ Browser → Route Handlers (/api/convert, /api/ocr, /api/intelligence, /api/chat
 
 ## Status and limitations
 
-- Phase 0–2 complete. Accounts, billing, workflows, APIs and enterprise features are in the roadmap, not shipped.
+- Phases 0–3 are substantially complete. Accounts, billing, workflows, APIs and enterprise features are in the roadmap, not shipped.
 - Conversion fidelity is reported per job. Text-layer PDFs convert well; scanned documents should go through OCR.
 - DOCNYX does not hold compliance certifications and does not claim any.
 
