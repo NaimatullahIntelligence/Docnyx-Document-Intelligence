@@ -3,6 +3,15 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactCompiler: true,
   cacheComponents:false,
+  serverExternalPackages: [
+    "@napi-rs/canvas",
+    "pdfjs-dist",
+    "tesseract.js",
+    "mammoth",
+    "xlsx",
+    "docx",
+    "pptxgenjs",
+  ],
   images: {
     unoptimized: process.env.NODE_ENV === 'development',
     remotePatterns: [

@@ -1,0 +1,247 @@
+import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
+import { renderPdfPages } from "./render";
+
+export class PdfError extends Error {
+  constructor(message: string, readonly code: string) {
+    super(message);
+  }
+}
+
+async function load(bytes: Uint8Array): Promise<PDFDocument> {
+  try {
+    return await PDFDocument.load(Buffer.from(bytes), { ignoreEncryption: false, updateMetadata: false });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/encrypted|password/i.test(message)) {
+      throw new PdfError("This PDF is password protected. Remove the password first, then retry.", "encrypted");
+    }
+    if (/invalid|structure|corrupt/i.test(message)) {
+      throw new PdfError("This PDF could not be parsed. It may be damaged or incomplete.", "corrupt");
+    }
+    throw new PdfError(message, "parse_failed");
+  }
+}
+
+function isJpeg(data: Uint8Array): boolean {
+  return data[0] === 0xff && data[1] === 0xd8;
+}
+
+function isPng(data: Uint8Array): boolean {
+  return data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4e && data[3] === 0x47;
+}
+
+export async function mergePdfs(inputs: Uint8Array[]): Promise<Uint8Array> {
+  const merged = await PDFDocument.create();
+  for (const input of inputs) {
+    const doc = await load(input);
+    const pages = await merged.copyPages(doc, doc.getPageIndices());
+    for (const page of pages) merged.addPage(page);
+  }
+  return merged.save({ useObjectStreams: true });
+}
+
+/** Parse "1-3,5,8-" style ranges into 1-based page numbers. */
+export function parsePageRange(range: string, pageCount: number): number[] {
+  const pages = new Set<number>();
+  const parts = range.split(",").map((p) => p.trim()).filter(Boolean);
+  for (const part of parts) {
+    if (part.includes("-")) {
+      const [from, to] = part.split("-").map((p) => p.trim());
+      const start = from ? parseInt(from, 10) : 1;
+      const end = to ? parseInt(to, 10) : pageCount;
+      if (Number.isNaN(start) || Number.isNaN(end)) continue;
+      for (let i = Math.max(1, start); i <= Math.min(pageCount, end); i++) pages.add(i);
+    } else {
+      const n = parseInt(part, 10);
+      if (!Number.isNaN(n) && n >= 1 && n <= pageCount) pages.add(n);
+    }
+  }
+  return [...pages].sort((a, b) => a - b);
+}
+
+export async function splitPdf(bytes: Uint8Array, mode: "ranges" | "each", range = "1-"): Promise<{ name: string; data: Uint8Array }[]> {
+  const doc = await load(bytes);
+  const total = doc.getPageCount();
+  const groups: number[][] =
+    mode === "each"
+      ? Array.from({ length: total }, (_, i) => [i + 1])
+      : range
+          .split(",")
+          .map((r) => parsePageRange(r, total))
+          .filter((g) => g.length > 0);
+
+  const out: { name: string; data: Uint8Array }[] = [];
+  for (let g = 0; g < groups.length; g++) {
+    const sub = await PDFDocument.create();
+    const pages = await sub.copyPages(doc, groups[g].map((n) => n - 1));
+    for (const page of pages) sub.addPage(page);
+    out.push({
+      name: `docnyx-split-${g + 1}.pdf`,
+      data: await sub.save({ useObjectStreams: true }),
+    });
+  }
+  return out;
+}
+
+export async function extractPages(bytes: Uint8Array, pages: number[]): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  const out = await PDFDocument.create();
+  const copied = await out.copyPages(doc, pages.map((n) => n - 1));
+  for (const page of copied) out.addPage(page);
+  return out.save({ useObjectStreams: true });
+}
+
+export async function rotatePdf(
+  bytes: Uint8Array,
+  angle: 90 | 180 | 270,
+  pageNumbers?: number[],
+): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  const targets = pageNumbers?.length ? new Set(pageNumbers) : null;
+  doc.getPages().forEach((page, index) => {
+    if (!targets || targets.has(index + 1)) {
+      const current = page.getRotation().angle;
+      page.setRotation(degrees((current + angle) % 360));
+    }
+  });
+  return doc.save({ useObjectStreams: true });
+}
+
+export type CompressLevel = "light" | "balanced" | "strong";
+
+export async function compressPdf(bytes: Uint8Array, level: CompressLevel): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  doc.setTitle(doc.getTitle() ?? "");
+  doc.setProducer("DOCNYX");
+  doc.setCreator("DOCNYX");
+
+  if (level === "light") {
+    return doc.save({ useObjectStreams: true, addDefaultPage: false });
+  }
+
+  const dpi = level === "balanced" ? 110 : 80;
+  const quality = level === "balanced" ? 0.72 : 0.5;
+  const scale = dpi / 72;
+  const rendered = await renderPdfPages(bytes, { scale, format: "jpeg", quality });
+
+  const out = await PDFDocument.create();
+  for (const page of rendered) {
+    const image = await out.embedJpg(page.buffer);
+    const pdfPage = out.addPage([page.width, page.height]);
+    pdfPage.drawImage(image, { x: 0, y: 0, width: page.width, height: page.height });
+  }
+  return out.save({ useObjectStreams: true });
+}
+
+export async function addPageNumbers(
+  bytes: Uint8Array,
+  options: { format?: string; startAt?: number; skipFirst?: boolean } = {},
+): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const format = options.format ?? "Page {n} of {total}";
+  const startAt = options.startAt ?? 1;
+  const total = doc.getPageCount();
+
+  doc.getPages().forEach((page, index) => {
+    if (options.skipFirst && index === 0) return;
+    const label = format
+      .replace("{n}", String(index + startAt))
+      .replace("{total}", String(total + startAt - 1))
+      .replace("{page}", String(index + 1));
+    const size = 10;
+    const width = font.widthOfTextAtSize(label, size);
+    const { width: pw, height: ph } = page.getSize();
+    page.drawText(label, {
+      x: (pw - width) / 2,
+      y: ph / 2 > 0 ? 24 : 24,
+      size,
+      font,
+      color: rgb(0.25, 0.25, 0.25),
+    });
+  });
+
+  return doc.save({ useObjectStreams: true });
+}
+
+export async function addWatermark(
+  bytes: Uint8Array,
+  text: string,
+  options: { opacity?: number; fontSize?: number; rotation?: number } = {},
+): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  const font = await doc.embedFont(StandardFonts.HelveticaBold);
+  const size = options.fontSize ?? 42;
+  const opacity = options.opacity ?? 0.15;
+  const rotation = degrees(options.rotation ?? 45);
+
+  doc.getPages().forEach((page) => {
+    const { width, height } = page.getSize();
+    const textWidth = font.widthOfTextAtSize(text, size);
+    page.drawText(text, {
+      x: (width - textWidth) / 2,
+      y: height / 2,
+      size,
+      font,
+      color: rgb(0.5, 0.5, 0.5),
+      opacity,
+      rotate: rotation,
+    });
+  });
+
+  return doc.save({ useObjectStreams: true });
+}
+
+export async function imagesToPdf(
+  files: { name: string; data: Uint8Array }[],
+  options: { pageSize?: "fit" | "a4" | "letter"; margin?: number; orientation?: "auto" | "portrait" | "landscape" } = {},
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const margin = options.margin ?? 0;
+  const A4: [number, number] = [595.28, 841.89];
+  const LETTER: [number, number] = [612, 792];
+
+  for (const file of files) {
+    let image;
+    if (isPng(file.data)) image = await doc.embedPng(file.data);
+    else if (isJpeg(file.data)) image = await doc.embedJpg(file.data);
+    else throw new PdfError(`${file.name}: unsupported image format. Use JPG or PNG.`, "bad_image");
+
+    const pageSize = options.pageSize ?? "fit";
+    let width: number;
+    let height: number;
+    if (pageSize === "fit") {
+      width = image.width + margin * 2;
+      height = image.height + margin * 2;
+    } else {
+      const base = pageSize === "a4" ? A4 : LETTER;
+      const landscape = options.orientation === "landscape" || (options.orientation !== "portrait" && image.width > image.height);
+      width = landscape ? base[1] : base[0];
+      height = landscape ? base[0] : base[1];
+    }
+
+    const page = doc.addPage([width, height]);
+    const maxW = width - margin * 2;
+    const maxH = height - margin * 2;
+    const scale = Math.min(maxW / image.width, maxH / image.height);
+    const drawW = image.width * scale;
+    const drawH = image.height * scale;
+    page.drawImage(image, { x: (width - drawW) / 2, y: (height - drawH) / 2, width: drawW, height: drawH });
+  }
+
+  return doc.save({ useObjectStreams: true });
+}
+
+export async function removeMetadata(bytes: Uint8Array): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  doc.setTitle("");
+  doc.setAuthor("");
+  doc.setSubject("");
+  doc.setKeywords([]);
+  doc.setProducer("DOCNYX");
+  doc.setCreator("DOCNYX");
+  doc.setCreationDate(new Date(0));
+  doc.setModificationDate(new Date(0));
+  return doc.save({ useObjectStreams: true });
+}
+

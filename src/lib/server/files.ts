@@ -1,0 +1,67 @@
+import path from "node:path";
+
+export type IncomingFile = {
+  name: string;
+  data: string;
+};
+
+export type DecodedFile = {
+  name: string;
+  data: Uint8Array;
+  mime: string;
+};
+
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+export const MAX_TOTAL_BYTES = 60 * 1024 * 1024;
+
+export function sanitizeName(name: string): string {
+  const base = path.basename(name || "file").replace(/[^\w.\- ]+/g, "_").trim();
+  return (base || "file").slice(0, 120);
+}
+
+export function detectMime(data: Uint8Array, name: string): string {
+  if (data[0] === 0x25 && data[1] === 0x50 && data[2] === 0x44 && data[3] === 0x46) return "application/pdf";
+  if (data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return "image/jpeg";
+  if (data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4e && data[3] === 0x47) return "image/png";
+  if (data[0] === 0x50 && data[1] === 0x4b && data[2] === 0x03 && data[3] === 0x04) {
+    if (name.endsWith(".docx")) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    if (name.endsWith(".xlsx")) return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    return "application/zip";
+  }
+  if (data[0] === 0x7b || data[0] === 0x5b) return "application/json";
+  const head = Buffer.from(data.subarray(0, 2048)).toString("utf8");
+  if (!head.includes("\u0000")) return "text/plain";
+  return "application/octet-stream";
+}
+
+export function decodeFiles(files: IncomingFile[] | undefined): DecodedFile[] {
+  if (!files || files.length === 0) throw new Error("No file was received.");
+  const decoded: DecodedFile[] = [];
+  let total = 0;
+
+  for (const file of files) {
+    const buffer = Buffer.from(file.data, "base64");
+    if (buffer.byteLength === 0) throw new Error(`${file.name}: the file is empty.`);
+    if (buffer.byteLength > MAX_FILE_BYTES) {
+      throw new Error(`${file.name}: exceeds the ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB per-file limit.`);
+    }
+    total += buffer.byteLength;
+    if (total > MAX_TOTAL_BYTES) {
+      throw new Error(`Total upload exceeds the ${Math.round(MAX_TOTAL_BYTES / 1024 / 1024)} MB limit.`);
+    }
+    decoded.push({ name: sanitizeName(file.name), data: new Uint8Array(buffer), mime: detectMime(new Uint8Array(buffer), file.name) });
+  }
+
+  return decoded;
+}
+
+export function base64(data: Uint8Array): string {
+  return Buffer.from(data).toString("base64");
+}
+
+export function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}

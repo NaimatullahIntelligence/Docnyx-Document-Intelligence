@@ -1,0 +1,597 @@
+export type ToolCategory =
+  | "convert"
+  | "pdf"
+  | "ocr"
+  | "intelligence"
+  | "language";
+
+export type ToolOption = {
+  key: string;
+  label: string;
+  type: "select" | "text" | "number" | "toggle" | "range";
+  default: string | number | boolean;
+  choices?: { value: string; label: string }[];
+  help?: string;
+  min?: number;
+  max?: number;
+};
+
+export type Tool = {
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  category: ToolCategory;
+  icon: string;
+  op: string;
+  endpoint: "convert" | "intelligence" | "ocr";
+  accept: string;
+  multiple: boolean;
+  featured: boolean;
+  requiresAi: boolean;
+  options: ToolOption[];
+  seo: { title: string; description: string; keywords: string[] };
+};
+
+export const TOOLS: Tool[] = [
+  {
+    slug: "pdf-to-word",
+    name: "PDF to Word",
+    tagline: "Turn PDFs into editable .docx files",
+    description:
+      "Convert a PDF into an editable Microsoft Word document. Text, reading order and heading structure are rebuilt from the PDF content stream, and every paragraph keeps its page reference.",
+    category: "convert",
+    icon: "FileText",
+    op: "pdfToDocx",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "PDF to Word Converter — Free DOCX Conversion Online",
+      description: "Convert PDF files to editable Word documents online for free. Keeps text order, headings and page structure.",
+      keywords: ["pdf to word", "pdf to docx", "convert pdf to word", "free pdf converter"],
+    },
+  },
+  {
+    slug: "pdf-to-excel",
+    name: "PDF to Excel",
+    tagline: "Extract PDF tables into spreadsheets",
+    description:
+      "Detect tables inside a PDF and export them to an .xlsx workbook with one sheet per table, plus a full extracted-text sheet.",
+    category: "convert",
+    icon: "Table",
+    op: "pdfToXlsx",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "PDF to Excel Converter — Extract PDF Tables to XLSX",
+      description: "Convert PDF tables into Excel spreadsheets. Detect tables, keep rows and columns aligned, download an .xlsx file.",
+      keywords: ["pdf to excel", "pdf table extraction", "pdf to xlsx", "extract table from pdf"],
+    },
+  },
+  {
+    slug: "pdf-to-text",
+    name: "PDF to Text",
+    tagline: "Extract selectable text from PDFs",
+    description:
+      "Extract clean, paragraph-ordered text from any text-based PDF, with page numbers attached to every block.",
+    category: "convert",
+    icon: "Type",
+    op: "pdfToText",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "PDF Text Extractor — Copy Text from PDF Online",
+      description: "Extract text from PDF files online. Fast, free and page-numbered output you can copy or download.",
+      keywords: ["pdf to text", "extract text from pdf", "pdf text extractor", "copy text from pdf"],
+    },
+  },
+  {
+    slug: "pdf-to-images",
+    name: "PDF to Images",
+    tagline: "Render every page as PNG or JPG",
+    description:
+      "Render each PDF page to a high-resolution PNG or JPEG image, ready for sharing, presentations or further editing.",
+    category: "convert",
+    icon: "Image",
+    op: "pdfToImages",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [
+      { key: "format", label: "Image format", type: "select", default: "png", choices: [
+        { value: "png", label: "PNG (lossless)" },
+        { value: "jpeg", label: "JPG (smaller)" },
+      ] },
+      { key: "scale", label: "Resolution", type: "select", default: "2", choices: [
+        { value: "1", label: "Screen (72 dpi)" },
+        { value: "2", label: "High (144 dpi)" },
+        { value: "3", label: "Print (216 dpi)" },
+      ] },
+    ],
+    seo: {
+      title: "PDF to Image Converter — PNG & JPG Online",
+      description: "Convert PDF pages to PNG or JPG images in your browser. Choose resolution, download every page.",
+      keywords: ["pdf to jpg", "pdf to png", "pdf to image", "convert pdf pages"],
+    },
+  },
+  {
+    slug: "images-to-pdf",
+    name: "Images to PDF",
+    tagline: "Combine JPG and PNG files into a PDF",
+    description:
+      "Turn a batch of JPG, PNG or JPEG images into a single PDF, with optional A4/Letter page sizes and margins.",
+    category: "convert",
+    icon: "Images",
+    op: "imagesToPdf",
+    endpoint: "convert",
+    accept: "image/jpeg,image/png",
+    multiple: true,
+    featured: true,
+    requiresAi: false,
+    options: [
+      { key: "pageSize", label: "Page size", type: "select", default: "fit", choices: [
+        { value: "fit", label: "Fit to image" },
+        { value: "a4", label: "A4" },
+        { value: "letter", label: "Letter" },
+      ] },
+      { key: "orientation", label: "Orientation", type: "select", default: "auto", choices: [
+        { value: "auto", label: "Automatic" },
+        { value: "portrait", label: "Portrait" },
+        { value: "landscape", label: "Landscape" },
+      ] },
+      { key: "margin", label: "Margin (pt)", type: "number", default: 0 },
+    ],
+    seo: {
+      title: "Image to PDF Converter — JPG, PNG to PDF Online",
+      description: "Combine images into a single PDF for free. Supports JPG and PNG, A4 or Letter pages, adjustable margins.",
+      keywords: ["image to pdf", "jpg to pdf", "png to pdf", "photos to pdf"],
+    },
+  },
+  {
+    slug: "word-to-pdf",
+    name: "Word to PDF",
+    tagline: "Convert .docx files to PDF",
+    description:
+      "Convert a Word (.docx) document to PDF. Text content and paragraph order are preserved; complex layouts are simplified and flagged in the quality report.",
+    category: "convert",
+    icon: "FileType",
+    op: "docxToPdf",
+    endpoint: "convert",
+    accept: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    multiple: false,
+    featured: false,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "Word to PDF Converter — DOCX to PDF Online",
+      description: "Convert Word DOCX documents to PDF for free. Fast, private and no sign-up required.",
+      keywords: ["word to pdf", "docx to pdf", "convert word document"],
+    },
+  },
+  {
+    slug: "merge-pdf",
+    name: "Merge PDF",
+    tagline: "Combine multiple PDFs into one",
+    description:
+      "Join several PDF files into a single document in the order you choose. Nothing is re-encoded, so quality stays identical.",
+    category: "pdf",
+    icon: "Combine",
+    op: "mergePdf",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: true,
+    featured: true,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "Merge PDF Files — Combine PDFs Online Free",
+      description: "Merge multiple PDF files into one document online. Reorder, preview and download. Free and private.",
+      keywords: ["merge pdf", "combine pdf", "join pdf files"],
+    },
+  },
+  {
+    slug: "split-pdf",
+    name: "Split PDF",
+    tagline: "Separate a PDF into multiple documents",
+    description:
+      "Split a PDF into separate files by page range, or explode it into one file per page. Each part downloads as its own PDF.",
+    category: "pdf",
+    icon: "Scissors",
+    op: "splitPdf",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [
+      { key: "mode", label: "Split mode", type: "select", default: "ranges", choices: [
+        { value: "ranges", label: "By range (e.g. 1-3, 4-8)" },
+        { value: "each", label: "Every page separately" },
+      ] },
+      { key: "range", label: "Ranges", type: "text", default: "1-", help: "Only used in range mode. Example: 1-3,5,8-10" },
+    ],
+    seo: {
+      title: "Split PDF — Extract Pages & Separate Documents Online",
+      description: "Split a PDF by page range or into single pages. Free, instant and no file size surprises.",
+      keywords: ["split pdf", "extract pages from pdf", "separate pdf pages"],
+    },
+  },
+  {
+    slug: "compress-pdf",
+    name: "Compress PDF",
+    tagline: "Reduce PDF file size",
+    description:
+      "Shrink PDFs with three levels of compression. Light mode rewrites the file without touching content; stronger levels re-encode page images and are lossy.",
+    category: "pdf",
+    icon: "Shrink",
+    op: "compressPdf",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [
+      { key: "level", label: "Compression level", type: "select", default: "light", choices: [
+        { value: "light", label: "Light — lossless rewrite" },
+        { value: "balanced", label: "Balanced — image re-encode" },
+        { value: "strong", label: "Strong — smallest file" },
+      ] },
+    ],
+    seo: {
+      title: "Compress PDF — Reduce PDF File Size Online Free",
+      description: "Compress PDF files online. Choose a light lossless rewrite or stronger image re-encoding for smaller files.",
+      keywords: ["compress pdf", "reduce pdf file size", "pdf compressor"],
+    },
+  },
+  {
+    slug: "rotate-pdf",
+    name: "Rotate PDF",
+    tagline: "Fix page orientation",
+    description:
+      "Rotate every page or a selected subset by 90, 180 or 270 degrees. Rotations stack if a page is turned twice.",
+    category: "pdf",
+    icon: "RotateCw",
+    op: "rotatePdf",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: false,
+    requiresAi: false,
+    options: [
+      { key: "angle", label: "Rotation", type: "select", default: "90", choices: [
+        { value: "90", label: "90° clockwise" },
+        { value: "180", label: "180°" },
+        { value: "270", label: "270° clockwise" },
+      ] },
+      { key: "pages", label: "Pages (blank = all)", type: "text", default: "", help: "Example: 1,3,5-7" },
+    ],
+    seo: {
+      title: "Rotate PDF — Fix Page Orientation Online",
+      description: "Rotate PDF pages by 90, 180 or 270 degrees. Free and instant.",
+      keywords: ["rotate pdf", "turn pdf pages", "fix pdf orientation"],
+    },
+  },
+  {
+    slug: "extract-pages",
+    name: "Extract Pages",
+    tagline: "Keep only the pages you need",
+    description:
+      "Create a new PDF containing only the selected pages, in the order you list them.",
+    category: "pdf",
+    icon: "FileOutput",
+    op: "extractPages",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: false,
+    requiresAi: false,
+    options: [
+      { key: "pages", label: "Pages", type: "text", default: "1", help: "Example: 1,3,5-7" },
+    ],
+    seo: {
+      title: "Extract Pages from PDF — Free Online Tool",
+      description: "Extract specific pages from a PDF into a new document. Free, fast and private.",
+      keywords: ["extract pages from pdf", "delete pdf pages", "select pdf pages"],
+    },
+  },
+  {
+    slug: "page-numbers",
+    name: "Add Page Numbers",
+    tagline: "Number pages automatically",
+    description:
+      "Stamp page numbers onto every page with a custom format such as \"Page 3 of 12\".",
+    category: "pdf",
+    icon: "Hash",
+    op: "addPageNumbers",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: false,
+    requiresAi: false,
+    options: [
+      { key: "format", label: "Format", type: "text", default: "Page {n} of {total}", help: "Use {n} for the number and {total} for the page count" },
+      { key: "startAt", label: "Start numbering at", type: "number", default: 1 },
+      { key: "skipFirst", label: "Skip the first page", type: "toggle", default: false },
+    ],
+    seo: {
+      title: "Add Page Numbers to PDF Online",
+      description: "Add custom page numbers to any PDF. Choose the format and starting number.",
+      keywords: ["add page numbers pdf", "number pdf pages", "pdf page numbering"],
+    },
+  },
+  {
+    slug: "watermark",
+    name: "Add Watermark",
+    tagline: "Stamp text across every page",
+    description:
+      "Overlay a diagonal text watermark on every page, with adjustable size and opacity.",
+    category: "pdf",
+    icon: "Droplets",
+    op: "addWatermark",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: false,
+    requiresAi: false,
+    options: [
+      { key: "text", label: "Watermark text", type: "text", default: "CONFIDENTIAL" },
+      { key: "fontSize", label: "Font size", type: "number", default: 42 },
+      { key: "opacity", label: "Opacity", type: "range", default: 0.15, min: 0.05, max: 0.8 },
+    ],
+    seo: {
+      title: "Add Watermark to PDF — Text Watermark Online",
+      description: "Add a diagonal text watermark to PDF pages. Adjust size and opacity. Free and instant.",
+      keywords: ["watermark pdf", "add watermark pdf", "stamp pdf"],
+    },
+  },
+  {
+    slug: "ocr-image",
+    name: "OCR Image",
+    tagline: "Read text from photos and scans",
+    description:
+      "Optical character recognition for images, with English, Arabic and mixed Arabic-English support. Returns the text plus a confidence score.",
+    category: "ocr",
+    icon: "ScanText",
+    op: "ocrImage",
+    endpoint: "ocr",
+    accept: "image/jpeg,image/png",
+    multiple: true,
+    featured: true,
+    requiresAi: false,
+    options: [
+      { key: "lang", label: "Language", type: "select", default: "eng", choices: [
+        { value: "eng", label: "English" },
+        { value: "ara", label: "Arabic" },
+        { value: "eng+ara", label: "Arabic + English" },
+      ] },
+    ],
+    seo: {
+      title: "OCR Image Online — Arabic & English Text Recognition",
+      description: "Extract text from images with OCR. Supports English, Arabic and mixed documents with confidence scores.",
+      keywords: ["ocr online", "image to text", "arabic ocr", "ocr arabic english"],
+    },
+  },
+  {
+    slug: "ocr-pdf",
+    name: "OCR PDF",
+    tagline: "Make scanned PDFs searchable",
+    description:
+      "Run OCR on every page of a scanned PDF and return the recognised text with page references and confidence scores.",
+    category: "ocr",
+    icon: "FileSearch",
+    op: "ocrPdf",
+    endpoint: "ocr",
+    accept: "application/pdf",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [
+      { key: "lang", label: "Language", type: "select", default: "eng", choices: [
+        { value: "eng", label: "English" },
+        { value: "ara", label: "Arabic" },
+        { value: "eng+ara", label: "Arabic + English" },
+      ] },
+    ],
+    seo: {
+      title: "OCR PDF — Make Scanned PDFs Searchable",
+      description: "Run OCR on scanned PDF files and extract searchable text with page references and confidence scores.",
+      keywords: ["ocr pdf", "scanned pdf to text", "searchable pdf", "ocr scanned document"],
+    },
+  },
+  {
+    slug: "summarize",
+    name: "Summarize Document",
+    tagline: "Get the key points in seconds",
+    description:
+      "Produce a structured summary with the main points, key figures and action items. Every claim is anchored to the page it came from.",
+    category: "intelligence",
+    icon: "Sparkles",
+    op: "summarize",
+    endpoint: "intelligence",
+    accept: "application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    multiple: false,
+    featured: true,
+    requiresAi: true,
+    options: [
+      { key: "length", label: "Summary length", type: "select", default: "standard", choices: [
+        { value: "brief", label: "Brief (3 bullet points)" },
+        { value: "standard", label: "Standard" },
+        { value: "detailed", label: "Detailed" },
+      ] },
+    ],
+    seo: {
+      title: "AI PDF Summarizer — Summarize Documents Online",
+      description: "Summarize PDF, Word and text documents with page-cited summaries. Key points, figures and action items.",
+      keywords: ["pdf summarizer", "summarize document", "ai summary pdf", "document summary tool"],
+    },
+  },
+  {
+    slug: "extract-tables",
+    name: "Extract Tables",
+    tagline: "Pull structured tables out of PDFs",
+    description:
+      "Detect tables and export them as CSV or JSON with the source page number for every table.",
+    category: "intelligence",
+    icon: "Grid3x3",
+    op: "extractTables",
+    endpoint: "intelligence",
+    accept: "application/pdf",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "Extract Tables from PDF — CSV & JSON Export",
+      description: "Detect and extract tables from PDF documents. Download CSV or JSON with page references.",
+      keywords: ["extract tables from pdf", "pdf table extraction", "pdf to structured data"],
+    },
+  },
+  {
+    slug: "extract-entities",
+    name: "Extract Entities",
+    tagline: "Pull names, dates, amounts and IDs",
+    description:
+      "Find names, organisations, emails, phone numbers, dates, monetary amounts, tax IDs and invoice numbers with their page references.",
+    category: "intelligence",
+    icon: "Tags",
+    op: "extractEntities",
+    endpoint: "intelligence",
+    accept: "application/pdf,text/plain",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "Entity Extraction from Documents — Names, Dates, Amounts",
+      description: "Extract structured entities from documents: emails, phone numbers, dates, amounts, invoice and tax numbers.",
+      keywords: ["entity extraction", "extract invoice numbers", "document data extraction", "key information extraction"],
+    },
+  },
+  {
+    slug: "classify-document",
+    name: "Classify Document",
+    tagline: "Detect the document type automatically",
+    description:
+      "Identify whether a document is an invoice, contract, bank statement, CV, academic paper and more, with a confidence score.",
+    category: "intelligence",
+    icon: "Shapes",
+    op: "classify",
+    endpoint: "intelligence",
+    accept: "application/pdf,text/plain",
+    multiple: false,
+    featured: false,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "Document Classification — Detect Document Type Online",
+      description: "Automatically classify documents as invoices, contracts, statements, CVs and more with confidence scores.",
+      keywords: ["document classification", "detect document type", "invoice classifier"],
+    },
+  },
+  {
+    slug: "extract-fields",
+    name: "Extract Fields to JSON",
+    tagline: "Turn documents into structured records",
+    description:
+      "Extract business fields such as invoice number, total, due date and counterparty into JSON or CSV, keeping the page each value came from.",
+    category: "intelligence",
+    icon: "Braces",
+    op: "extractFields",
+    endpoint: "intelligence",
+    accept: "application/pdf,text/plain",
+    multiple: false,
+    featured: true,
+    requiresAi: false,
+    options: [
+      { key: "schema", label: "Fields (comma separated)", type: "text", default: "invoice_number, invoice_date, due_date, total, currency, vendor, customer", help: "Leave empty for a default invoice schema" },
+    ],
+    seo: {
+      title: "Invoice Data Extractor — Documents to Structured JSON",
+      description: "Extract invoice and contract fields into JSON or CSV with source page references. Batch-ready extraction.",
+      keywords: ["invoice data extraction", "document to json", "structured data extraction", "invoice extractor"],
+    },
+  },
+  {
+    slug: "compare-documents",
+    name: "Compare Documents",
+    tagline: "Spot every meaningful difference",
+    description:
+      "Compare two documents and get added, removed and modified content, plus differences in dates, amounts and key clauses.",
+    category: "intelligence",
+    icon: "GitCompare",
+    op: "compare",
+    endpoint: "intelligence",
+    accept: "application/pdf",
+    multiple: true,
+    featured: true,
+    requiresAi: false,
+    options: [],
+    seo: {
+      title: "Compare PDF Documents — Find Differences Online",
+      description: "Compare two PDF or Word documents and see added, removed and changed content including dates and amounts.",
+      keywords: ["compare pdf", "document comparison", "diff two pdf files", "contract comparison"],
+    },
+  },
+  {
+    slug: "translate",
+    name: "Translate Document",
+    tagline: "Translate with layout preserved",
+    description:
+      "Translate documents between English and Arabic while keeping headings, tables and paragraph structure aligned.",
+    category: "language",
+    icon: "Languages",
+    op: "translate",
+    endpoint: "intelligence",
+    accept: "application/pdf,text/plain",
+    multiple: false,
+    featured: true,
+    requiresAi: true,
+    options: [
+      { key: "target", label: "Translate to", type: "select", default: "ara", choices: [
+        { value: "ara", label: "Arabic" },
+        { value: "eng", label: "English" },
+        { value: "fra", label: "French" },
+        { value: "spa", label: "Spanish" },
+        { value: "deu", label: "German" },
+        { value: "zho", label: "Chinese" },
+      ] },
+    ],
+    seo: {
+      title: "Document Translator — PDF Translation English to Arabic",
+      description: "Translate PDF and text documents to Arabic, English and more while preserving structure and tables.",
+      keywords: ["pdf translator", "translate pdf to arabic", "document translation", "arabic translator"],
+    },
+  },
+];
+
+export const TOOLS_BY_SLUG = new Map(TOOLS.map((tool) => [tool.slug, tool]));
+
+export const CATEGORY_LABELS: Record<ToolCategory, string> = {
+  convert: "Convert",
+  pdf: "PDF tools",
+  ocr: "OCR & digitization",
+  intelligence: "Document intelligence",
+  language: "Translation",
+};
+
+export const CATEGORY_ORDER: ToolCategory[] = [
+  "convert",
+  "pdf",
+  "ocr",
+  "intelligence",
+  "language",
+];

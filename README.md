@@ -1,0 +1,77 @@
+# DOCNYX — AI Document Intelligence Platform
+
+Convert, OCR, analyse, compare and translate documents. Free utility tools, Arabic and English OCR, and AI answers
+grounded in the pages they came from.
+
+## What works today
+
+| Area | Tools |
+| --- | --- |
+| Conversion | PDF → Word, Excel, CSV, text, HTML, images · images → PDF · Word → PDF |
+| PDF operations | merge, split, extract pages, rotate, compress, page numbers, watermark |
+| OCR | images and scanned PDFs, English / Arabic / mixed, confidence scores |
+| Intelligence | summarise, extract tables, extract entities, classify, extract fields to JSON/CSV, compare documents |
+| AI chat | multi-document question answering with page citations |
+
+## Stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Bun
+
+Document engine (all TypeScript, no external services):
+
+- `pdfjs-dist` — text extraction with coordinates, page rendering
+- `pdf-lib` — writing and manipulating PDFs
+- `@napi-rs/canvas` — rasterising pages for images and OCR
+- `tesseract.js` — OCR (WASM, `eng` / `ara` / `eng+ara`)
+- `mammoth`, `xlsx`, `docx` — Word and Excel handling
+
+AI layer is provider-agnostic (any OpenAI-compatible endpoint): `openai`, `groq`,
+`together`, `ollama`. Without a key, AI features degrade to a deterministic
+extractive mode instead of failing.
+
+## Getting started
+
+```bash
+bun install
+bun run dev          # http://localhost:4000
+bun run typecheck
+bun run smoke        # PDF engine checks (no server needed)
+bun run smoke:api    # live API checks against the dev server
+```
+
+Optional AI configuration:
+
+```bash
+cp .env.example .env
+# set AI_PROVIDER and AI_API_KEY
+```
+
+## Architecture
+
+```
+Browser → Route Handlers (/api/convert, /api/ocr, /api/intelligence, /api/chat)
+        → document engine (pdfjs / pdf-lib / tesseract / canvas)
+        → AI provider layer (optional, pluggable)
+        → local library (browser storage, no account required)
+```
+
+- Plan and rationale: [`docs/architecture/PLAN.md`](docs/architecture/PLAN.md)
+- Remaining phases: [`docs/architecture/ROADMAP.md`](docs/architecture/ROADMAP.md)
+
+## Principles
+
+- **Evidence over generation.** Answers cite pages; extraction keeps the source page of every field.
+- **Deterministic where it matters.** Comparison, numeric analysis, classification and OCR confidence are computed, not guessed.
+- **Honest about limits.** Scanned PDFs, lossy compression and simplified conversions are reported, never hidden.
+- **Privacy.** Files are processed in memory for the job, never stored, never used for training, never visible to another user.
+- **No artificial sign-up wall.** Free tools work immediately.
+
+## Status and limitations
+
+- Phase 0–2 complete. Accounts, billing, workflows, APIs and enterprise features are in the roadmap, not shipped.
+- Conversion fidelity is reported per job. Text-layer PDFs convert well; scanned documents should go through OCR.
+- DOCNYX does not hold compliance certifications and does not claim any.
+
+## Licence
+
+MIT
