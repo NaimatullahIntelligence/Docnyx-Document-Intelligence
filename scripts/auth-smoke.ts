@@ -5,18 +5,30 @@ type Session = { user: { id: string; email: string } };
 const email = `smoke-${Date.now()}@docnyx.test`;
 const password = "DocnyxSmoke!2026";
 
-const cookieJar: string[] = [];
+const cookieJar = new Map<string, string>();
 
 function storeCookies(response: Response) {
   const raw = response.headers.getSetCookie?.() ?? [];
   for (const cookie of raw) {
-    const pair = cookie.split(";")[0];
-    cookieJar.push(pair);
+    const [pair, ...attributes] = cookie.split(";");
+    const index = pair.indexOf("=");
+    if (index < 0) continue;
+    const name = pair.slice(0, index).trim();
+    const value = pair.slice(index + 1).trim();
+    const expired = attributes.some((attribute) => {
+      const trimmed = attribute.trim().toLowerCase();
+      return trimmed === "max-age=0" || trimmed.startsWith("expires=") && new Date(trimmed.slice(8)) < new Date();
+    });
+    if (!value || expired) {
+      cookieJar.delete(name);
+      continue;
+    }
+    cookieJar.set(name, value);
   }
 }
 
 function cookieHeader() {
-  return cookieJar.join("; ");
+  return [...cookieJar.entries()].map(([name, value]) => `${name}=${value}`).join("; ");
 }
 
 async function request(path: string, init: RequestInit = {}) {
@@ -24,7 +36,8 @@ async function request(path: string, init: RequestInit = {}) {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      ...(cookieJar.length > 0 ? { Cookie: cookieHeader() } : {}),
+      Origin: BASE,
+      ...(cookieJar.size > 0 ? { Cookie: cookieHeader() } : {}),
       ...(init.headers ?? {}),
     },
   });
@@ -80,7 +93,7 @@ async function main() {
     console.log("delete document ->", removed.status, removed.data?.ok ?? removed.data?.error);
   }
 
-  const signOut = await request("/api/auth/sign-out", { method: "POST" });
+  const signOut = await request("/api/auth/sign-out", { method: "POST", body: "{}" });
   console.log("sign-out ->", signOut.status, signOut.data?.success ?? signOut.data?.message);
 
   const afterSignOut = await request("/api/documents");
