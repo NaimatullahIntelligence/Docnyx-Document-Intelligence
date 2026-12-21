@@ -1,7 +1,12 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Button } from "@/components/ui/button";
+import { AccountMenu } from "@/components/account-menu";
+import { auth } from "@/lib/auth";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const session = await auth.api.getSession({ headers: await headers() });
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4">
@@ -30,6 +35,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <AccountMenu signedIn={Boolean(session?.user)} />
           <Button asChild size="sm" className="hidden sm:inline-flex">
             <Link href="/tools">Open a document</Link>
           </Button>

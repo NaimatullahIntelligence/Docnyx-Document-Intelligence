@@ -33,24 +33,36 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-foreground">Isolation between users</h2>
           <p className="mt-2">
-            DOCNYX has no shared document library. One user cannot access another user's files. The only history kept is
-            the processing log stored in your own browser, which you can clear at any time from the My Documents page.
+            DOCNYX has no shared document library. One user cannot access another user's files. If you create an account,
+            the processing history you see is scoped to your account and is only readable by you. Anyone not signed in sees
+            no history at all, and the history kept in your browser before you signed up can be cleared at any time from the
+            My Documents page.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Accounts</h2>
+          <p className="mt-2">
+            If you sign up, we store your name, email address and a hashed password in our database. Sessions are stored as
+            server-side session records with an expiry, and your password is never stored in plain text. You can delete
+            your account and its history at any time.
           </p>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-foreground">What we store</h2>
           <p className="mt-2">
-            No document content is stored. Basic technical logs (job timing, success or failure, and anonymous error
-            messages) may be retained for reliability and debugging, and never contain document content.
+            No document content is stored. What is stored is the name of each file you processed, the tool you used, its
+            size and the result summary, plus basic technical logs (job timing, success or failure, and anonymous error
+            messages) that may be retained for reliability and debugging and never contain document content.
           </p>
         </section>
 
         <section>
           <h2 className="text-lg font-semibold text-foreground">Your rights</h2>
           <p className="mt-2">
-            Because we do not retain document content, there is normally nothing to export or delete. You can remove your
-            local history instantly, and stop using the service at any time.
+            Because we do not retain document content, there is normally nothing to export. You can delete individual
+            records from My Documents, clear your local history instantly, and stop using the service at any time.
           </p>
         </section>
 

@@ -23,6 +23,9 @@ Repository: `github.com/NaimatullahIntelligence/Docnyx-Document-Intelligence` (b
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Bun
 
+Accounts and the synced library: Better Auth (email and password) on Neon PostgreSQL
+with Drizzle ORM. Sign-up is optional — every tool still works without an account.
+
 Document engine (all TypeScript, no external services):
 
 - `pdfjs-dist` — text extraction with coordinates, page rendering
@@ -53,14 +56,23 @@ cp .env.example .env
 # set AI_PROVIDER and AI_API_KEY
 ```
 
+Accounts and the synced library:
+
+```bash
+# set DATABASE_URL (Neon PostgreSQL) and BETTER_AUTH_SECRET in .env
+bun run db:generate   # generate a migration after schema changes
+bun run db:migrate    # apply migrations
+bun run db:studio     # inspect the database
+```
+
 ## Architecture
 
 ```
 Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligence,
-        /api/chat, /api/spreadsheets, /api/generate)
+        /api/chat, /api/spreadsheets, /api/generate, /api/documents)
         → document engine (pdfjs / pdf-lib / tesseract / canvas)
         → AI provider layer (optional, pluggable)
-        → local library (browser storage, no account required)
+        → library (server rows per account, plus a local browser fallback)
 ```
 
 - Plan and rationale: [`docs/architecture/PLAN.md`](docs/architecture/PLAN.md)
@@ -72,11 +84,11 @@ Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligenc
 - **Deterministic where it matters.** Comparison, numeric analysis, classification and OCR confidence are computed, not guessed.
 - **Honest about limits.** Scanned PDFs, lossy compression and simplified conversions are reported, never hidden.
 - **Privacy.** Files are processed in memory for the job, never stored, never used for training, never visible to another user.
-- **No artificial sign-up wall.** Free tools work immediately.
+- **No artificial sign-up wall.** Free tools work immediately; an account only adds a synced history.
 
 ## Status and limitations
 
-- Phases 0–3 are substantially complete. Accounts, billing, workflows, APIs and enterprise features are in the roadmap, not shipped.
+- Phases 0–4 are substantially complete. Accounts and the synced library are shipped; billing, workflows, APIs and enterprise features are in the roadmap, not shipped.
 - Conversion fidelity is reported per job. Text-layer PDFs convert well; scanned documents should go through OCR.
 - DOCNYX does not hold compliance certifications and does not claim any.
 

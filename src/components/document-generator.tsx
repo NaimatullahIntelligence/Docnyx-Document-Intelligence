@@ -13,7 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useSession } from "@better-auth-ui/react";
 import { useLibrary } from "@/lib/store";
+import { authClient } from "@/lib/auth-client";
 
 type Section = {
   heading: string;
@@ -53,6 +55,7 @@ export function DocumentGenerator() {
   const [warnings, setWarnings] = useState<string[]>([]);
   const [result, setResult] = useState<OutputFile | null>(null);
   const addEntry = useLibrary((state) => state.addEntry);
+  const { data: session } = useSession(authClient);
 
   function updateSection(index: number, patch: Partial<Section>) {
     setSections((current) => current.map((section, i) => (i === index ? { ...section, ...patch } : section)));
@@ -114,14 +117,23 @@ export function DocumentGenerator() {
 
       setWarnings(data.warnings ?? []);
       setResult(data.files[0]);
-      addEntry({
+      const entry = {
         name: data.files[0].name,
         tool: "generateDocument",
         toolLabel: "Generate Document",
         size: Math.floor((data.files[0].data.length * 3) / 4),
         pages: null,
-        status: "completed",
-      });
+        status: "completed" as const,
+      };
+      if (session?.user) {
+        void fetch("/api/documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...entry, note: null }),
+        });
+      } else {
+        addEntry(entry);
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Generation failed.");
     } finally {

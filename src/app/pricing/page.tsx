@@ -22,6 +22,7 @@ const PLANS = [
       "OCR up to 25 MB per file, English and Arabic",
       "Table detection, entity extraction, document classification",
       "Document comparison",
+      "Spreadsheet analysis and document generation",
       "25 MB per file, no account required",
     ],
     cta: "Start free",
@@ -34,6 +35,7 @@ const PLANS = [
     highlight: true,
     features: [
       "Everything in Free",
+      "Optional account with a synced processing history",
       "AI summaries and document chat with page citations",
       "Multi-document conversations",
       "Batch processing",

@@ -22,8 +22,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useSession } from "@better-auth-ui/react";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import { ExtractionTemplates } from "@/components/extraction-templates";
+import { authClient } from "@/lib/auth-client";
 import { useLibrary } from "@/lib/store";
 import type { Tool } from "@/lib/tools/catalog";
 import { cn } from "@/lib/utils";
@@ -59,6 +61,7 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
   const [busy, setBusy] = useState(false);
   const [response, setResponse] = useState<ToolResponse | null>(null);
   const addEntry = useLibrary((state) => state.addEntry);
+  const { data: session } = useSession(authClient);
   const pendingFiles = useLibrary((state) => state.pendingFiles);
   const setPendingFiles = useLibrary((state) => state.setPendingFiles);
 
@@ -117,15 +120,32 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
       setResponse(data);
 
       const meta = data.meta ?? {};
-      addEntry({
+      const entry = {
         name: files.map((file) => file.name).join(" + "),
         tool: tool.slug,
         toolLabel: tool.name,
         size: files.reduce((acc, file) => acc + file.size, 0),
         pages: typeof meta.pages === "number" ? meta.pages : null,
-        status: data.ok ? "completed" : "failed",
+        status: data.ok ? ("completed" as const) : ("failed" as const),
         note: data.ok ? undefined : data.error,
-      });
+      };
+      if (session?.user) {
+        void fetch("/api/documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: entry.name,
+            tool: entry.tool,
+            toolLabel: entry.toolLabel,
+            size: entry.size,
+            pages: entry.pages,
+            status: entry.status,
+            note: entry.note ?? null,
+          }),
+        });
+      } else {
+        addEntry(entry);
+      }
     } catch (error) {
       setResponse({ ok: false, error: error instanceof Error ? error.message : "Something went wrong." });
     } finally {

@@ -21,14 +21,23 @@ Still to build:
 - Arabic-English mixed document pipelines: RTL layout detection, Arabic numerals, stamp and signature detection
 - Generation themes, table of contents and chart generation
 
-## Phase 4 — Accounts and workspaces
+## Phase 4 — Accounts and workspaces (partly shipped)
 
-- Better Auth sign-in with email and OAuth providers
-- Neon Postgres + Drizzle for documents, jobs, conversations and audit logs
-- Synced document library with server-side search
+Shipped:
+
+- Better Auth sign-up and sign-in with email and password, session cookies, and a centred sign-in page
+- Neon PostgreSQL with Drizzle ORM and versioned migrations (`bun run db:generate`, `bun run db:migrate`)
+- Synced document library: every job you run is recorded against your account, with list, get, rename and delete
+- Account menu in the site header, plus account and security settings pages
+- Every library read and write is scoped to the session user on the server; signed-out requests get 401
+
+Still to build:
+
+- OAuth social providers (Google, GitHub)
 - Shared workspaces, folders, tags and version history
 - Usage tracking, quotas and retention controls
 - Object storage for originals, with a documented deletion schedule
+- Email verification and password reset (needs an email provider)
 
 ## Phase 5 — Automation
 
