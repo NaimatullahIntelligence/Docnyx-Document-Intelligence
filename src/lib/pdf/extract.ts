@@ -1,6 +1,6 @@
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import path from "node:path";
-import { toLogicalText } from "./rtl";
+import { isVisualOrder, toLogicalText } from "./rtl";
 
 export type TextItem = {
   text: string;
@@ -26,6 +26,8 @@ export type ExtractedPage = {
   text: string;
   lines: ExtractedLine[];
   rotation: number;
+  /** True when the page stores Arabic text in visual glyph order. */
+  visualOrder?: boolean;
 };
 
 export type ExtractedPdf = {
@@ -69,7 +71,7 @@ function groupIntoLines(items: TextItem[]): ExtractedLine[] {
   for (const line of lines) {
     line.items.sort((a, b) => a.x - b.x);
     line.x = line.items[0].x;
-    line.text = toLogicalText(mergeItemsIntoText(line.items));
+    line.text = mergeItemsIntoText(line.items);
   }
   return lines;
 }
@@ -113,6 +115,9 @@ export async function extractPdf(data: Uint8Array): Promise<ExtractedPdf> {
       .filter((item) => item.text.trim().length > 0);
 
     const lines = groupIntoLines(items);
+    const rawText = lines.map((l) => l.text).join("\n");
+    const visualOrder = isVisualOrder(rawText);
+    for (const line of lines) line.text = toLogicalText(line.text, visualOrder);
     pages.push({
       number: i,
       width: viewport.width,
@@ -120,6 +125,7 @@ export async function extractPdf(data: Uint8Array): Promise<ExtractedPdf> {
       text: lines.map((l) => l.text).join("\n"),
       lines,
       rotation: viewport.rotation,
+      visualOrder,
     });
   }
 

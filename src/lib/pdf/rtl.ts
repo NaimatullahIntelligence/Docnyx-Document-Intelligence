@@ -19,12 +19,30 @@ export function isVisualOrder(text: string): boolean {
     if (ARABIC_SCRIPT.test(char)) total += 1;
     if (PRESENTATION_FORM.test(char)) forms += 1;
   }
-  return total > 0 && forms / total >= 0.3;
+  if (total === 0 || forms / total < 0.3) return false;
+
+  // Presentation forms alone do not prove visual order: some generators write
+  // logical text using shaped glyphs. The definite article ("ال") is the tell —
+  // in logical order it starts words, while in visual order it appears as "لا"
+  // at the end of a word.
+  const normalized = text.normalize("NFKC");
+  const words = normalized.split(/[\s،؛؟.,:()/\\-]+/).filter(Boolean);
+  let startsWithAl = 0;
+  let endsWithLamAlef = 0;
+  for (const word of words) {
+    if (word.length > 2 && word.startsWith("ال")) startsWithAl += 1;
+    if (word.length > 2 && word.endsWith("لا") && word !== "لا") endsWithLamAlef += 1;
+  }
+  return endsWithLamAlef > startsWithAl;
 }
 
 /** Convert a visual-order Arabic line into logical reading order. */
-export function toLogicalText(text: string): string {
-  if (!isVisualOrder(text)) return text;
+export function toLogicalText(text: string, force = false): string {
+  if (!force && !isVisualOrder(text)) {
+    // Logical order but shaped glyphs: keep the order, swap in base letters so
+    // the text can be edited and searched.
+    return PRESENTATION_FORM.test(text) ? text.normalize("NFKC") : text;
+  }
 
   // Decompose each code point separately so ligatures (e.g. lam-alef) expand
   // in their own logical order and are not mirrored when the line reverses.

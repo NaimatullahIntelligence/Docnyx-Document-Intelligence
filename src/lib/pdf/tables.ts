@@ -16,7 +16,7 @@ const MIN_COLUMNS = 2;
 const MIN_ROWS = 2;
 
 /** Split a line into visual columns using horizontal gaps between text items. */
-function splitLineIntoColumns(line: ExtractedLine): TableCell[] {
+function splitLineIntoColumns(line: ExtractedLine, visualOrder = false): TableCell[] {
   const cells: { items: ExtractedLine["items"]; x: number; width: number }[] = [];
   let current: { items: ExtractedLine["items"]; x: number; width: number } | null = null;
   for (const item of line.items) {
@@ -37,7 +37,7 @@ function splitLineIntoColumns(line: ExtractedLine): TableCell[] {
   return cells.map((c) => ({
     x: c.x,
     width: c.width,
-    text: toLogicalText(mergeItemsIntoText(c.items)),
+    text: toLogicalText(mergeItemsIntoText(c.items), visualOrder),
   }));
 }
 
@@ -50,7 +50,7 @@ export function detectTables(pages: ExtractedPage[]): DetectedTable[] {
     let expected: number | null = null;
 
     for (const line of page.lines) {
-      const cells = splitLineIntoColumns(line);
+      const cells = splitLineIntoColumns(line, page.visualOrder);
       if (cells.length >= MIN_COLUMNS && cells.every((c) => c.text.length > 0)) {
         if (expected === null) expected = cells.length;
         const similar = Math.abs(cells.length - expected) <= 1;
