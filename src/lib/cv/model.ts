@@ -1,0 +1,172 @@
+export type CvContact = {
+  fullName: string;
+  title?: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+  website?: string;
+  linkedin?: string;
+};
+
+export type CvExperienceItem = {
+  id: string;
+  role: string;
+  company: string;
+  location?: string;
+  start?: string;
+  end?: string;
+  bullets: string[];
+};
+
+export type CvEducationItem = {
+  id: string;
+  degree: string;
+  institution: string;
+  location?: string;
+  start?: string;
+  end?: string;
+  detail?: string;
+};
+
+export type CvProjectItem = {
+  id: string;
+  name: string;
+  detail?: string;
+  link?: string;
+  bullets: string[];
+};
+
+export type CvSkillGroup = {
+  id: string;
+  label: string;
+  items: string[];
+};
+
+export type CvLanguageItem = {
+  id: string;
+  name: string;
+  level?: string;
+};
+
+export type CvCertificationItem = {
+  id: string;
+  name: string;
+  issuer?: string;
+  date?: string;
+};
+
+export type CvSectionKind =
+  | "summary"
+  | "experience"
+  | "education"
+  | "skills"
+  | "projects"
+  | "languages"
+  | "certifications"
+  | "awards";
+
+export type CvSection = {
+  id: string;
+  kind: CvSectionKind;
+  title: string;
+  visible: boolean;
+};
+
+export type CvDocument = {
+  id: string;
+  name: string;
+  templateId: string;
+  contact: CvContact;
+  summary: string;
+  sections: CvSection[];
+  experience: CvExperienceItem[];
+  education: CvEducationItem[];
+  skills: CvSkillGroup[];
+  projects: CvProjectItem[];
+  languages: CvLanguageItem[];
+  certifications: CvCertificationItem[];
+  awards: string[];
+  updatedAt?: string;
+  createdAt?: string;
+};
+
+export const SECTION_KINDS: { kind: CvSectionKind; label: string }[] = [
+  { kind: "summary", label: "Professional summary" },
+  { kind: "experience", label: "Work experience" },
+  { kind: "education", label: "Education" },
+  { kind: "skills", label: "Skills" },
+  { kind: "projects", label: "Projects" },
+  { kind: "certifications", label: "Certifications" },
+  { kind: "languages", label: "Languages" },
+  { kind: "awards", label: "Awards" },
+];
+
+export function createEmptyCv(name = "Untitled CV"): CvDocument {
+  return {
+    id: crypto.randomUUID(),
+    name,
+    templateId: "modern-single",
+    contact: { fullName: "" },
+    summary: "",
+    sections: [
+      { id: crypto.randomUUID(), kind: "summary", title: "Professional summary", visible: true },
+      { id: crypto.randomUUID(), kind: "experience", title: "Work experience", visible: true },
+      { id: crypto.randomUUID(), kind: "education", title: "Education", visible: true },
+      { id: crypto.randomUUID(), kind: "skills", title: "Skills", visible: true },
+      { id: crypto.randomUUID(), kind: "projects", title: "Projects", visible: true },
+      { id: crypto.randomUUID(), kind: "certifications", title: "Certifications", visible: false },
+      { id: crypto.randomUUID(), kind: "languages", title: "Languages", visible: false },
+      { id: crypto.randomUUID(), kind: "awards", title: "Awards", visible: false },
+    ],
+    experience: [],
+    education: [],
+    skills: [],
+    projects: [],
+    languages: [],
+    certifications: [],
+    awards: [],
+  };
+}
+
+export function visibleSections(cv: CvDocument): CvSection[] {
+  return cv.sections.filter((section) => section.visible);
+}
+
+export function countWords(cv: CvDocument): number {
+  const words = (value: string | undefined) =>
+    (value ?? "")
+      .split(/\s+/)
+      .filter((word) => /[A-Za-z؀-ۿ]/.test(word)).length;
+
+  let total = words(cv.summary);
+  for (const item of cv.experience) {
+    total += words(item.role) + words(item.company);
+    total += item.bullets.reduce((sum, bullet) => sum + words(bullet), 0);
+  }
+  for (const item of cv.education) {
+    total += words(item.degree) + words(item.institution) + words(item.detail);
+  }
+  for (const group of cv.skills) {
+    total += words(group.label) + group.items.reduce((sum, skill) => sum + words(skill), 0);
+  }
+  for (const item of cv.projects) {
+    total += words(item.name) + words(item.detail);
+    total += item.bullets.reduce((sum, bullet) => sum + words(bullet), 0);
+  }
+  return total;
+}
+
+export function allBullets(cv: CvDocument): { section: string; text: string }[] {
+  const bullets: { section: string; text: string }[] = [];
+  for (const item of cv.experience) {
+    item.bullets.forEach((bullet) => bullets.push({ section: `${item.role} · ${item.company}`, text: bullet }));
+  }
+  for (const item of cv.projects) {
+    item.bullets.forEach((bullet) => bullets.push({ section: item.name, text: bullet }));
+  }
+  return bullets;
+}
+
+export function allSkills(cv: CvDocument): string[] {
+  return cv.skills.flatMap((group) => group.items).filter(Boolean);
+}

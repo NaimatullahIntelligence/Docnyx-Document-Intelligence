@@ -6,11 +6,26 @@ const BASE = "https://docnyx.app";
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
-  const staticRoutes = ["", "/tools", "/chat", "/library", "/pricing", "/privacy"].map((route) => ({
+  const staticRoutes = ["", "/tools", "/chat", "/library", "/automations", "/pricing", "/privacy"].map((route) => ({
     url: `${BASE}${route}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
     priority: route === "" ? 1 : 0.7,
+  }));
+
+  const cvRoutes = [
+    "/cv",
+    "/cv/builder",
+    "/cv/templates",
+    "/cv/import",
+    "/cv/intelligence",
+    "/cv/job-match",
+    "/cv/cover-letter",
+  ].map((route) => ({
+    url: `${BASE}${route}`,
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
   }));
 
   const toolRoutes = TOOLS.map((tool) => ({
@@ -20,5 +35,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...toolRoutes];
+  return [...staticRoutes, ...cvRoutes, ...toolRoutes];
 }

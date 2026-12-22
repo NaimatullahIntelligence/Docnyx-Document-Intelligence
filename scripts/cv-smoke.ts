@@ -1,0 +1,79 @@
+import { parseCvText, analyseCv } from "../src/lib/cv/analysis";
+import { createEmptyCv } from "../src/lib/cv/model";
+import { renderCvHtml } from "../src/lib/cv/render";
+import { exportCv } from "../src/lib/cv/export";
+import { matchJob } from "../src/lib/cv/job-match";
+import { CV_TEMPLATES } from "../src/lib/cv/templates";
+
+const SAMPLE = `Amina Haddad
+Senior Data Engineer
+amina.haddad@example.com | +44 7700 900123 | London, United Kingdom
+linkedin.com/in/aminahaddad
+
+PROFESSIONAL SUMMARY
+Data engineer with seven years building streaming pipelines in Python and AWS.
+
+EXPERIENCE
+Senior Data Engineer | Northwind Analytics | 2021 - 2024
+- Led migration of 400TB batch warehouse to Kafka and dbt, cutting pipeline runtime by 62%
+- Built CI/CD for ingestion with Airflow and Terraform, reducing failed runs from 30 per week to 2
+- Responsible for on-call for the ingestion platform serving 40 internal teams
+
+Data Engineer | Helix Retail | 2019 - 2021
+- Designed PySpark pipelines processing 12M events per day
+- Helped to maintain the Airflow orchestration platform
+
+EDUCATION
+MSc Data Engineering, Imperial College London, 2019
+BSc Mathematics, University of Manchester, 2018
+
+SKILLS
+Languages: Python, SQL, Scala
+Infrastructure: AWS, Terraform, Docker, Kafka
+`;
+
+const parsed = parseCvText(SAMPLE, "Amina CV");
+console.log("parse confidence:", parsed.confidence);
+console.log("notes:", parsed.notes);
+console.log("name:", parsed.cv.contact.fullName);
+console.log("email:", parsed.cv.contact.email);
+console.log("phone:", parsed.cv.contact.phone);
+console.log("roles:", parsed.cv.experience.length, parsed.cv.experience.map((item) => `${item.role} @ ${item.company} ${item.start}-${item.end}`));
+console.log("bullets:", parsed.cv.experience[0]?.bullets.length);
+console.log("education:", parsed.cv.education.map((item) => `${item.degree} @ ${item.institution}`));
+console.log("skills:", parsed.cv.skills.map((group) => `${group.label}: ${group.items.length}`));
+console.log("summary length:", parsed.cv.summary.length);
+
+const analysis = analyseCv(parsed.cv);
+console.log("score:", analysis.score);
+console.log("findings:", analysis.findings.map((finding) => `${finding.severity}: ${finding.title}`));
+
+const job = `Senior Data Engineer
+About the role
+You will build streaming data pipelines in Python and AWS.
+
+Requirements
+- 5+ years of experience with Python and SQL
+- Production experience with Kafka and Airflow
+- Infrastructure as code with Terraform on AWS
+- Strong stakeholder communication skills
+`;
+const match = matchJob(parsed.cv, { title: "Senior Data Engineer", text: job });
+console.log("match score:", match.score);
+console.log("matched:", match.matchedKeywords.slice(0, 12));
+console.log("missing:", match.missingKeywords.slice(0, 12));
+
+for (const template of CV_TEMPLATES) {
+  const cv = { ...parsed.cv, templateId: template.id, id: "smoke" };
+  const html = renderCvHtml(cv);
+  if (!html.includes("Amina Haddad")) throw new Error(`Preview missing the name for ${template.id}`);
+  for (const format of ["docx", "pdf"] as const) {
+    const output = await exportCv(cv, format);
+    if (output.data.byteLength < 500) throw new Error(`${template.id}/${format} produced an empty file`);
+  }
+  console.log("rendered", template.id, "ok");
+}
+
+const empty = createEmptyCv();
+const emptyAnalysis = analyseCv(empty);
+console.log("empty score:", emptyAnalysis.score, "findings:", emptyAnalysis.findings.length);

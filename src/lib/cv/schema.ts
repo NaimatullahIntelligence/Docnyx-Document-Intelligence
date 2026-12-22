@@ -1,0 +1,136 @@
+import { z } from "zod";
+
+export const cvDocumentSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1).max(160),
+  templateId: z.string().min(1).max(60),
+  contact: z.object({
+    fullName: z.string().max(160),
+    title: z.string().max(160).optional(),
+    email: z.string().max(200).optional(),
+    phone: z.string().max(60).optional(),
+    location: z.string().max(160).optional(),
+    website: z.string().max(300).optional(),
+    linkedin: z.string().max(300).optional(),
+  }),
+  summary: z.string().max(4000),
+  sections: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        kind: z.enum([
+          "summary",
+          "experience",
+          "education",
+          "skills",
+          "projects",
+          "languages",
+          "certifications",
+          "awards",
+        ]),
+        title: z.string().max(120),
+        visible: z.boolean(),
+      }),
+    )
+    .max(24),
+  experience: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        role: z.string().max(200),
+        company: z.string().max(200),
+        location: z.string().max(200).optional(),
+        start: z.string().max(40).optional(),
+        end: z.string().max(40).optional(),
+        bullets: z.array(z.string().max(800)).max(24),
+      }),
+    )
+    .max(40),
+  education: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        degree: z.string().max(240),
+        institution: z.string().max(240),
+        location: z.string().max(200).optional(),
+        start: z.string().max(40).optional(),
+        end: z.string().max(40).optional(),
+        detail: z.string().max(1200).optional(),
+      }),
+    )
+    .max(20),
+  skills: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        label: z.string().max(120),
+        items: z.array(z.string().max(120)).max(60),
+      }),
+    )
+    .max(12),
+  projects: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        name: z.string().max(240),
+        detail: z.string().max(1200).optional(),
+        link: z.string().max(300).optional(),
+        bullets: z.array(z.string().max(800)).max(16),
+      }),
+    )
+    .max(24),
+  languages: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        name: z.string().max(120),
+        level: z.string().max(60).optional(),
+      }),
+    )
+    .max(20),
+  certifications: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        name: z.string().max(240),
+        issuer: z.string().max(200).optional(),
+        date: z.string().max(60).optional(),
+      }),
+    )
+    .max(30),
+  awards: z.array(z.string().max(400)).max(30),
+  updatedAt: z.string().optional(),
+  createdAt: z.string().optional(),
+});
+
+export const cvExportSchema = z.object({
+  cv: cvDocumentSchema,
+  format: z.enum(["docx", "pdf", "html"]),
+});
+
+export const cvParseSchema = z.object({
+  files: z
+    .array(
+      z.object({
+        name: z.string().max(200),
+        data: z.string().max(40_000_000),
+      }),
+    )
+    .max(5),
+  text: z.string().max(400_000).optional(),
+  name: z.string().max(160).optional(),
+});
+
+export const cvJobSchema = z.object({
+  cv: cvDocumentSchema,
+  jobTitle: z.string().max(200).optional(),
+  company: z.string().max(200).optional(),
+  jobDescription: z.string().max(60_000),
+});
+
+export const cvSaveSchema = z.object({
+  id: z.string().min(1).max(80).optional(),
+  name: z.string().min(1).max(160),
+  templateId: z.string().min(1).max(60),
+  cv: cvDocumentSchema,
+});

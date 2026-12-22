@@ -23,11 +23,17 @@ export async function SiteHeader() {
           <Link href="/tools" className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
             All tools
           </Link>
+          <Link href="/cv" className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+            CV &amp; career
+          </Link>
           <Link href="/chat" className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
             AI Chat
           </Link>
           <Link href="/library" className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
             My Documents
+          </Link>
+          <Link href="/automations" className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+            Automations
           </Link>
           <Link href="/pricing" className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
             Pricing

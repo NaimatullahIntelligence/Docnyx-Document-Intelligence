@@ -15,6 +15,13 @@
       "when": 1797872297055,
       "tag": "0001_bumpy_vapor",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797930766859,
+      "tag": "0002_mysterious_sage",
+      "breakpoints": true
     }
   ]
 }

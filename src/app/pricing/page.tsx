@@ -47,6 +47,23 @@ const PLANS = [
     href: "/chat",
   },
   {
+    name: "Career",
+    price: "$9",
+    period: "per month",
+    highlight: false,
+    features: [
+      "Everything in Free",
+      "Unlimited CV versions with history and restore",
+      "Premium CV and cover-letter templates",
+      "CV tailored to a specific job description",
+      "Cover letter drafts and application packs",
+      "Interview preparation prompts",
+      "CV data export and deletion controls",
+    ],
+    cta: "Build your CV",
+    href: "/cv/builder",
+  },
+  {
     name: "Business",
     price: "$49",
     period: "per month",
@@ -77,7 +94,7 @@ export default function PricingPage() {
         </p>
       </div>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
+      <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {PLANS.map((plan) => (
           <div
             key={plan.name}
