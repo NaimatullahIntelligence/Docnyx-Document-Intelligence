@@ -19,7 +19,8 @@
     "test": "bun run scripts/smoke.ts",
     "benchmark:ocr": "bun run scripts/ocr-benchmark.ts",
     "smoke:docx": "bun run scripts/docx-smoke.ts",
-    "verify:docx": "bun run scripts/docx-verify.ts"
+    "verify:docx": "bun run scripts/docx-verify.ts",
+    "smoke:mixed": "bun run scripts/mixed-smoke.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

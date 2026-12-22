@@ -1,6 +1,7 @@
 import { createCanvas } from "@napi-rs/canvas";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { openPdf } from "./extract";
+import { classifyImageRole, type ImageRole } from "./mixed";
 
 export type PdfImage = {
   page: number;
@@ -15,6 +16,12 @@ export type PdfImage = {
   displayHeight: number;
   /** Fraction of the page area covered by the image. */
   areaRatio: number;
+  /** Geometric/visual role: logo, stamp, signature or figure. */
+  role?: ImageRole;
+  /** Mean saturation of opaque pixels, 0-1 (0 for grayscale/bitmap images). */
+  meanSat?: number;
+  /** Fraction of opaque pixels with noticeable colour. */
+  coloredFrac?: number;
 };
 
 const OPS = (pdfjs as unknown as { OPS: Record<string, number> }).OPS;
@@ -80,6 +87,40 @@ function decodeToRgba(
     return rgba;
   }
   return null;
+}
+
+/**
+ * Cheap colour summary used to tell stamp ink apart from black signature ink.
+ * Grayscale and bitmap images have no colour, which is the honest default.
+ */
+function colourStats(
+  kind: number,
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+): { meanSat: number; coloredFrac: number } {
+  const components = kind === 3 ? 4 : kind === 2 ? 3 : 0;
+  const total = width * height;
+  if (components === 0 || total === 0) return { meanSat: 0, coloredFrac: 0 };
+  const step = Math.max(1, Math.floor(total / 150_000));
+  let samples = 0;
+  let saturation = 0;
+  let coloured = 0;
+  for (let pixel = 0; pixel < total; pixel += step) {
+    const p = pixel * components;
+    if (components === 4 && data[p + 3] < 20) continue;
+    const r = data[p];
+    const g = data[p + 1];
+    const b = data[p + 2];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const sat = max === 0 ? 0 : (max - min) / max;
+    saturation += sat;
+    if (sat > 0.25 && max > 40) coloured += 1;
+    samples += 1;
+  }
+  if (samples === 0) return { meanSat: 0, coloredFrac: 0 };
+  return { meanSat: saturation / samples, coloredFrac: coloured / samples };
 }
 
 async function encodePng(
@@ -224,6 +265,7 @@ export async function extractPdfImages(
           );
           if (!encoded) continue;
 
+          const stats = colourStats(object.kind ?? 0, object.data, object.width, object.height);
           images.push({
             page: number,
             data: encoded.buffer,
@@ -234,6 +276,11 @@ export async function extractPdfImages(
             displayWidth,
             displayHeight,
             areaRatio,
+            ...stats,
+            role: classifyImageRole(
+              { left, top, displayWidth, displayHeight, areaRatio, ...stats },
+              { width: viewport.width, height: viewport.height },
+            ),
           });
         } else if (fn === OPS.paintInlineImageXObject) {
           const object = args?.[0] as {
@@ -268,6 +315,7 @@ export async function extractPdfImages(
             object.data,
           );
           if (!encoded) continue;
+          const stats = colourStats(object.kind ?? 0, object.data, object.width, object.height);
           images.push({
             page: number,
             data: encoded.buffer,
@@ -278,6 +326,11 @@ export async function extractPdfImages(
             displayWidth,
             displayHeight,
             areaRatio,
+            ...stats,
+            role: classifyImageRole(
+              { left, top, displayWidth, displayHeight, areaRatio, ...stats },
+              { width: viewport.width, height: viewport.height },
+            ),
           });
         }
       }

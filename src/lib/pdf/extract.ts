@@ -3,6 +3,7 @@ import path from "node:path";
 import { readPageFonts, type PdfFontMeta } from "./fonts";
 import { colorForRun, extractPageGraphics, isUnderlined } from "./graphics";
 import { isVisualOrder, toLogicalText } from "./rtl";
+import { directionOf, hasArabicNumerals, type Direction } from "./mixed";
 import { repairToUnicode } from "./tounicode";
 
 export type TextItem = {
@@ -46,6 +47,10 @@ export type ExtractedLine = {
   runs: ExtractedRun[];
   underline: boolean;
   rtl: boolean;
+  /** Inferred script direction of the whole line. */
+  direction?: Direction;
+  /** True when the line contains Arabic-Indic numerals (٠-٩ / ۰-۹). */
+  arabicNumerals?: boolean;
 };
 
 export type ExtractedPage = {
@@ -473,8 +478,9 @@ function buildLine(
   const width = right - left;
   const underline = isUnderlined(thinRects, left, baseY, width, baseSize);
 
+  const text = lineText.trim();
   return {
-    text: lineText.trim(),
+    text,
     x: left,
     y: baseY,
     width,
@@ -483,6 +489,8 @@ function buildLine(
     runs,
     underline,
     rtl: clusters.every((cluster) => cluster[0].rtl),
+    direction: directionOf(text),
+    arabicNumerals: hasArabicNumerals(text) || undefined,
   };
 }
 

@@ -325,9 +325,17 @@ function tableElement(table: DetectedTable): Table {
 }
 
 function floatingImage(image: PdfImage): ImageRun {
+  const role = image.role && image.role !== "figure" ? image.role : undefined;
   return new ImageRun({
     type: "png",
     data: image.data,
+    altText: role
+      ? {
+          title: role,
+          description: `${role} placed from the source page`,
+          name: role,
+        }
+      : undefined,
     transformation: {
       width: Math.max(1, Math.round(ptToPx(image.displayWidth))),
       height: Math.max(1, Math.round(ptToPx(image.displayHeight))),
