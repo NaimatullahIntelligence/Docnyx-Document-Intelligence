@@ -68,11 +68,15 @@ export async function preprocessImage(
     return 255;
   };
 
-  const low = percentile(0.02);
-  const high = percentile(0.98);
-  const contrastGain = high > low ? 255 / (high - low) : 1;
+  // Use tail percentiles rather than 2%/98%: a sparse page can have less than
+  // 2% ink, which would put both bounds inside the paper and blow the whole
+  // background out. The minimum spread and gain cap stop noise being amplified.
+  const low = percentile(0.005);
+  const high = percentile(0.995);
+  const spread = high - low;
+  const contrastGain = contrast && spread >= 16 ? Math.min(255 / spread, 4) : 1;
 
-  if (contrast && high > low) {
+  if (contrastGain > 1.01) {
     for (let i = 0; i < pixels.length; i += 4) {
       const value = Math.max(0, Math.min(255, (pixels[i] - low) * contrastGain));
       pixels[i] = value;

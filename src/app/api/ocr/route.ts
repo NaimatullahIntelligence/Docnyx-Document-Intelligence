@@ -1,7 +1,8 @@
 import { renderPdfPages } from "@/lib/pdf/render";
+import { extractPdf } from "@/lib/pdf/extract";
 import { ocrImage, ocrPage, type OcrLanguage } from "@/lib/ocr";
 import { preprocessImage } from "@/lib/ocr/preprocess";
-import { buildSearchablePdf } from "@/lib/pdf/searchable";
+import { buildSearchablePdf, type SearchablePageInput } from "@/lib/pdf/searchable";
 import { base64, decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
 
 export const runtime = "nodejs";
@@ -53,14 +54,16 @@ export async function POST(request: Request) {
         }
       }
     } else if (body.op === "ocrPdf") {
+      const existing = await extractPdf(files[0].data).catch(() => null);
+      const nativeTextPages = new Set(
+        (existing?.pages ?? [])
+          .filter((page) => page.text.replace(/\s+/g, "").length > 5)
+          .map((page) => page.number),
+      );
+
       const rendered = await renderPdfPages(files[0].data, { scale: 2, format: "jpeg", quality: 0.92 });
 
-      const searchablePages: {
-        number: number;
-        image: Buffer;
-        words: { text: string; confidence: number; bbox: { x0: number; y0: number; x1: number; y1: number } }[];
-        text: string;
-      }[] = [];
+      const searchablePages: SearchablePageInput[] = [];
 
       for (const page of rendered) {
         const prepared = enhance
@@ -71,9 +74,11 @@ export async function POST(request: Request) {
         pages.push(result);
         searchablePages.push({
           number: page.number,
-          image: page.buffer,
           words: result.words,
           text: result.text,
+          hasText: nativeTextPages.has(page.number),
+          viewportTransform: page.viewportTransform,
+          scale: 2,
         });
         if (prepared) {
           preprocessing.push({
@@ -86,7 +91,7 @@ export async function POST(request: Request) {
         }
       }
 
-      const searchable = await buildSearchablePdf(searchablePages, { scale: 2, title: files[0].name });
+      const searchable = await buildSearchablePdf(files[0].data, searchablePages, { scale: 2, title: files[0].name });
       const text = pages
         .map((page) => `--- Page ${page.number} ---\n${page.text.trim()}`)
         .join("\n\n");

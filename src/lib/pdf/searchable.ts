@@ -1,50 +1,108 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 import type { OcrPageResult } from "@/lib/ocr";
+
+export type Matrix6 = [number, number, number, number, number, number];
 
 export type SearchablePageInput = {
   number: number;
-  image: Buffer;
   words: OcrPageResult["words"];
   text: string;
+  /** True when the page already has an embedded text layer that should be kept as-is. */
+  hasText?: boolean;
+  /** pdf.js viewport transform [a,b,c,d,e,f] used to render the page for OCR. */
+  viewportTransform?: Matrix6;
+  /** Render scale fallback when no viewport transform is available. */
+  scale?: number;
+};
+
+type InverseMatrix = {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
 };
 
 /**
- * Build a searchable PDF: the page image is placed as the visible layer and the
- * recognised words are drawn invisibly on top, positioned using the OCR boxes.
- * A text layer cannot be made selectable by search engines or PDF viewers
- * without this step, so this is what turns a scan into a searchable document.
+ * Inverts a pdf.js viewport transform. The forward transform maps PDF user
+ * space to rendered pixels:
+ *   x' = a*x + c*y + e
+ *   y' = b*x + d*y + f
+ * The inverse maps a point in rendered pixels back into PDF user space.
+ */
+function invertTransform([a, b, c, d, e, f]: Matrix6): InverseMatrix | null {
+  const det = a * d - b * c;
+  if (!Number.isFinite(det) || Math.abs(det) < 1e-9) return null;
+  return {
+    a: d / det,
+    b: -b / det,
+    c: -c / det,
+    d: a / det,
+    e: (c * f - d * e) / det,
+    f: (b * e - a * f) / det,
+  };
+}
+
+/**
+ * Adds an invisible OCR text layer to an existing PDF so the original pages,
+ * images, colours, fonts and resolution stay untouched. Only the recognised
+ * words are appended to each page as transparent text positioned over the
+ * corresponding scan. Pages with an existing text layer are left alone so the
+ * original text stays authoritative.
  */
 export async function buildSearchablePdf(
+  source: Uint8Array,
   pages: SearchablePageInput[],
   options: { scale?: number; title?: string } = {},
 ): Promise<Uint8Array> {
-  const scale = options.scale ?? 2;
-  const dpi = Math.round(72 * scale);
+  const targets = pages.filter((page) => !page.hasText && page.words.length > 0);
+  if (targets.length === 0) return source;
 
-  const doc = await PDFDocument.create();
+  const doc = await PDFDocument.load(source, { ignoreEncryption: true });
   const font = await doc.embedFont(StandardFonts.Helvetica);
+  const pageCount = doc.getPageCount();
+  const fallbackScale = options.scale ?? 2;
 
-  for (const page of pages) {
-    const image = await doc.embedJpg(page.image);
-    const width = (image.width / dpi) * 72;
-    const height = (image.height / dpi) * 72;
+  for (const input of targets) {
+    if (input.number < 1 || input.number > pageCount) continue;
+    const pdfPage = doc.getPage(input.number - 1);
 
-    const pdfPage = doc.addPage([width, height]);
-    pdfPage.drawImage(image, { x: 0, y: 0, width, height });
+    const inverse = input.viewportTransform ? invertTransform(input.viewportTransform) : null;
+    const pageSize = pdfPage.getSize();
+    const transformScale = input.viewportTransform
+      ? Math.hypot(input.viewportTransform[0], input.viewportTransform[1])
+      : fallbackScale;
+    const pixelsToPoints = transformScale > 0 ? 1 / transformScale : 1 / fallbackScale;
 
-    for (const word of page.words) {
+    for (const word of input.words) {
       const text = word.text?.trim();
       if (!text || word.confidence < 30) continue;
 
-      const boxWidth = word.bbox.x1 - word.bbox.x0;
-      const boxHeight = word.bbox.y1 - word.bbox.y0;
+      const { x0, y0, x1, y1 } = word.bbox;
+      const boxWidth = x1 - x0;
+      const boxHeight = y1 - y0;
       if (boxWidth <= 0 || boxHeight <= 0) continue;
 
-      const size = (boxHeight / dpi) * 72;
-      if (size <= 0.4 || size > 72) continue;
+      let x: number;
+      let y: number;
+      let rotation = 0;
 
-      const x = (word.bbox.x0 / dpi) * 72;
-      const y = height - (word.bbox.y1 / dpi) * 72;
+      if (inverse) {
+        x = inverse.a * x0 + inverse.c * y1 + inverse.e;
+        y = inverse.b * x0 + inverse.d * y1 + inverse.f;
+        // In viewport space the text baseline runs along +x. Map that
+        // direction into PDF user space so rotated pages stay aligned.
+        rotation = (Math.atan2(inverse.b, inverse.a) * 180) / Math.PI;
+      } else {
+        const scale = input.scale ?? fallbackScale;
+        x = x0 / scale;
+        y = pageSize.height - y1 / scale;
+      }
+
+      const size = boxHeight * pixelsToPoints;
+      if (!Number.isFinite(size) || size <= 0.4 || size > 72) continue;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
 
       try {
         pdfPage.drawText(text, {
@@ -54,16 +112,19 @@ export async function buildSearchablePdf(
           font,
           color: rgb(0, 0, 0),
           opacity: 0,
+          rotate: degrees(rotation),
         });
       } catch {
         // Standard fonts cannot encode some scripts (for example Arabic); the
-        // visible image still carries the content, so this word is skipped.
+        // original page still carries the visible content, so the word is
+        // skipped rather than corrupting the page.
       }
     }
   }
 
-  doc.setTitle(options.title ?? "Searchable PDF");
-  doc.setProducer("DOCNYX");
+  if (options.title && !doc.getTitle()) {
+    doc.setTitle(options.title);
+  }
 
   return doc.save({ useObjectStreams: true });
 }

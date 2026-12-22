@@ -71,6 +71,12 @@ async function main() {
     const extracted = await extractPdf(new Uint8Array(bytes));
     console.log("searchable pdf pages:", extracted.pageCount, "hasText:", extracted.hasText);
     console.log("searchable text:", JSON.stringify(extracted.pages[0].text.slice(0, 120)));
+    if (!extracted.hasText) throw new Error("searchable PDF is missing its invisible text layer");
+    if (extracted.pageCount !== 1) throw new Error(`searchable PDF changed the page count (${extracted.pageCount})`);
+    if (!extracted.pages[0].text.includes("HELLO")) throw new Error("searchable PDF text layer did not keep the OCR text");
+    if (bytes.length < scannedBytes.length * 0.5) {
+      throw new Error("searchable PDF shrank the original pages — the visual layer may have been recompressed");
+    }
   } else {
     console.log("ERROR: no searchable pdf returned");
   }

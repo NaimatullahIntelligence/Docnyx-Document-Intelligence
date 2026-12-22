@@ -13,6 +13,8 @@ export type RenderedPage = {
   mime: string;
   width: number;
   height: number;
+  /** pdf.js viewport transform [a,b,c,d,e,f] mapping PDF user space to rendered pixels. */
+  viewportTransform: [number, number, number, number, number, number];
 };
 
 export async function renderPdfPages(
@@ -45,7 +47,22 @@ export async function renderPdfPages(
       format === "jpeg"
         ? await canvas.encode("jpeg", { quality: options.quality ?? 0.9 })
         : await canvas.encode("png");
-    out.push({ number, buffer: Buffer.from(buffer), mime, width: canvas.width, height: canvas.height });
+    const transform = viewport.transform;
+    out.push({
+      number,
+      buffer: Buffer.from(buffer),
+      mime,
+      width: canvas.width,
+      height: canvas.height,
+      viewportTransform: [
+        transform[0],
+        transform[1],
+        transform[2],
+        transform[3],
+        transform[4],
+        transform[5],
+      ],
+    });
     page.cleanup();
   }
 
