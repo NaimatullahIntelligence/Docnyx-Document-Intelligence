@@ -18,6 +18,8 @@ export type OcrExportPage = {
   width?: number;
   height?: number;
   language?: string;
+  /** Tables already extracted by a vision model (rows of cells). */
+  tables?: string[][][];
 };
 
 export type OcrExportOptions = {
@@ -122,9 +124,42 @@ export function exportPageLines(page: OcrExportPage): string[] {
   return lines.filter(Boolean);
 }
 
+type SheetTable = { page: number; rows: string[][]; columns: number; confidence: number };
+
+function collectTables(pages: OcrExportPage[]): SheetTable[] {
+  const provided: SheetTable[] = pages.flatMap((page) =>
+    (page.tables ?? [])
+      .filter((rows) => rows.length >= 2 && Math.max(...rows.map((row) => row.length)) >= 2)
+      .map((rows) => {
+        const columns = Math.max(...rows.map((row) => row.length));
+        return {
+          page: page.number,
+          rows: rows.map((row) => {
+            const values = [...row];
+            while (values.length < columns) values.push("");
+            return values;
+          }),
+          columns,
+          confidence: 1,
+        };
+      }),
+  );
+  const detected: SheetTable[] = detectOcrTables(pages).map((table) => ({
+    page: table.page,
+    rows: table.rows,
+    columns: table.columns,
+    confidence: table.confidence,
+  }));
+  return [...provided, ...detected];
+}
+
+export function exportTableCount(pages: OcrExportPage[]): number {
+  return collectTables(pages).length;
+}
+
 export function buildOcrXlsx(pages: OcrExportPage[], options: OcrExportOptions = {}): Uint8Array {
   const workbook = XLSX.utils.book_new();
-  const tables = detectOcrTables(pages);
+  const tables = collectTables(pages);
 
   tables.slice(0, 20).forEach((table, index) => {
     const sheet = XLSX.utils.aoa_to_sheet(ocrTablesToSheet(table));
@@ -163,7 +198,7 @@ function csvCell(value: string): string {
 }
 
 export function buildOcrCsv(pages: OcrExportPage[]): string {
-  const tables = detectOcrTables(pages);
+  const tables = collectTables(pages);
   const rows: string[][] = [];
 
   if (tables.length > 0) {
@@ -213,6 +248,7 @@ export function buildOcrJson(pages: OcrExportPage[], options: OcrExportOptions =
         text: paragraph.text,
         confidence: Number(paragraph.confidence.toFixed(1)),
       })),
+      tables: (page.tables ?? []).map((table) => table),
       words: (page.words ?? []).map((word) => ({
         text: word.text,
         confidence: Number(word.confidence.toFixed(1)),

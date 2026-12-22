@@ -387,7 +387,7 @@ export const TOOLS: Tool[] = [
     name: "OCR Image",
     tagline: "Read text from photos and scans",
     description:
-      "Optical character recognition for images and scans in any Tesseract language, with automatic language and orientation detection, quality-aware preprocessing and best-result selection. Exports editable Word (.docx), HTML, Markdown, JSON, Excel (.xlsx), CSV and plain text.",
+      "Optical character recognition for images and scans in any Tesseract language, with automatic language and orientation detection, quality-aware preprocessing, best-result selection and optional AI vision escalation. Exports editable Word (.docx), HTML, Markdown, JSON, Excel (.xlsx), CSV and plain text.",
     category: "ocr",
     icon: "ScanText",
     op: "ocrImage",
@@ -418,6 +418,13 @@ export const TOOLS: Tool[] = [
         type: "toggle",
         default: true,
       },
+      {
+        key: "ai",
+        label: "AI vision OCR (premium)",
+        type: "toggle",
+        default: false,
+        help: "Escalates low-confidence pages to a vision model for handwriting, stamps and complex layouts. Needs an AI provider; falls back to the built-in OCR automatically.",
+      },
     ],
     seo: {
       title: "OCR Image Online — Any Language, Editable Word Export",
@@ -430,7 +437,7 @@ export const TOOLS: Tool[] = [
     name: "OCR PDF",
     tagline: "Make scanned PDFs searchable and editable",
     description:
-      "Run high-resolution OCR on every page of a scanned PDF in any Tesseract language, with automatic language and orientation detection, quality-aware preprocessing and best-result selection. Reuses existing digital text (ignoring junk text layers), keeps original pages untouched while adding a Unicode text layer, and exports a searchable PDF, editable Word (.docx), HTML, Markdown, JSON, Excel (.xlsx), CSV and plain text.",
+      "Run high-resolution OCR on every page of a scanned PDF in any Tesseract language, with automatic language and orientation detection, quality-aware preprocessing, best-result selection and optional AI vision escalation. Reuses existing digital text (ignoring junk text layers), keeps original pages untouched while adding a Unicode text layer, and exports a searchable PDF, editable Word (.docx), HTML, Markdown, JSON, Excel (.xlsx), CSV and plain text.",
     category: "ocr",
     icon: "FileSearch",
     op: "ocrPdf",
@@ -466,6 +473,13 @@ export const TOOLS: Tool[] = [
           { value: "maximum", label: "Maximum — 400 DPI (slowest)" },
         ],
         help: "Higher resolution reads small print and Arabic diacritics better. Maximum is the slowest.",
+      },
+      {
+        key: "ai",
+        label: "AI vision OCR (premium)",
+        type: "toggle",
+        default: false,
+        help: "Escalates low-confidence pages to a vision model for handwriting, stamps and complex layouts. Needs an AI provider; falls back to the built-in OCR automatically.",
       },
     ],
     seo: {

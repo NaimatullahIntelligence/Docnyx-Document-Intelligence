@@ -16,7 +16,8 @@
     "smoke:generate": "bun run scripts/generate-smoke.ts",
     "smoke:cv": "bun run scripts/cv-smoke.ts",
     "smoke:auth": "bun run scripts/auth-smoke.ts",
-    "test": "bun run scripts/smoke.ts"
+    "test": "bun run scripts/smoke.ts",
+    "benchmark:ocr": "bun run scripts/ocr-benchmark.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

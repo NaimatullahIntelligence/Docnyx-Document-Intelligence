@@ -9,13 +9,13 @@ grounded in the pages they came from.
 | --- | --- |
 | Conversion | PDF → Word, Excel, CSV, text, HTML, images · images → PDF · Word → PDF |
 | PDF operations | merge, split, extract pages, rotate, compress, page numbers, watermark |
-| OCR | images and scanned PDFs, English / Arabic / mixed, confidence scores |
+| OCR | images and scanned PDFs in any Tesseract language, auto language/orientation, confidence scores |
 | Intelligence | summarise, extract tables, extract entities, classify, extract fields to JSON/CSV, compare documents |
 | AI chat | multi-document question answering with page citations |
 | Batch | run one operation across many files, per-file status, results as a ZIP |
 | Spreadsheets | column typing, totals, averages, missing values, duplicates, anomaly and time-series detection |
 | Generation | structured brief to DOCX, XLSX, PPTX or PDF |
-| OCR upgrades | deskew, contrast normalisation, binarisation, searchable PDF export with an invisible text layer |
+| OCR upgrades | adaptive preprocessing, deskew, auto-rotation, native-text reuse, junk-layer cleanup, selectable-DPI searchable PDF, DOCX/HTML/Markdown/JSON/XLSX/CSV exports, optional AI vision escalation for low-confidence pages |
 
 Repository: `github.com/NaimatullahIntelligence/Docnyx-Document-Intelligence` (branch `master`)
 
@@ -54,6 +54,7 @@ Optional AI configuration:
 ```bash
 cp .env.example .env
 # set AI_PROVIDER and AI_API_KEY
+# optional: AI_VISION_MODEL for AI OCR escalation (must accept images)
 ```
 
 Accounts and the synced library:

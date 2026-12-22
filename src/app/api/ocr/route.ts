@@ -14,8 +14,8 @@ import {
   type ImageQuality,
 } from "@/lib/ocr/analyze";
 import { recognizeAdaptive, type AdaptiveRecognition } from "@/lib/ocr/recognize";
+import { aiOcrConfigured, recognizeWithVision } from "@/lib/ocr/ai";
 import { alphanumericCount, assessNativeText } from "@/lib/ocr/text";
-import { detectOcrTables } from "@/lib/ocr/tables";
 import { buildOcrDocx } from "@/lib/ocr/docx";
 import {
   buildOcrCsv,
@@ -23,6 +23,7 @@ import {
   buildOcrJson,
   buildOcrMarkdown,
   buildOcrXlsx,
+  exportTableCount,
   type OcrExportPage,
 } from "@/lib/ocr/exports";
 import { buildSearchablePdf, type SearchablePageInput } from "@/lib/pdf/searchable";
@@ -50,13 +51,17 @@ type OcrRequest = {
   options?: Record<string, unknown>;
 };
 
+type PageEngine = "tesseract" | "ai" | "native";
+
 type DocumentPage = {
   number: number;
   text: string;
   confidence: number;
   paragraphs: OcrParagraph[];
   source: "native" | "ocr";
+  engine: PageEngine;
   words: OcrWord[];
+  tables?: string[][][];
   width?: number;
   height?: number;
   language?: string;
@@ -101,6 +106,7 @@ function exportPages(pages: DocumentPage[]): OcrExportPage[] {
     source: page.source,
     paragraphs: page.paragraphs,
     words: page.words,
+    tables: page.tables,
     width: page.width,
     height: page.height,
     language: page.language,
@@ -121,6 +127,21 @@ function pageQuality(quality: ImageQuality): Record<string, unknown> {
 
 function scoreRecognition(result: { confidence: number; text: string }): number {
   return result.confidence + Math.min(6, alphanumericCount(result.text) / 80);
+}
+
+/** Local OCR below this quality is escalated to the optional vision model. */
+const AI_ESCALATION_CONFIDENCE = 80;
+
+function shouldEscalate(result: { confidence: number; text: string }): boolean {
+  return result.confidence < AI_ESCALATION_CONFIDENCE || alphanumericCount(result.text) < 20;
+}
+
+function aiParagraphs(text: string): OcrParagraph[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((block) => block.replace(/\s*\n\s*/g, " ").trim())
+    .filter(Boolean)
+    .map((block) => ({ text: block, confidence: 0, lines: [] }));
 }
 
 function encodeText(value: string): string {
@@ -147,9 +168,18 @@ export async function POST(request: Request) {
     const deskew = body.options?.deskew !== false;
     const upscale = body.options?.upscale !== false;
     const autoRotate = body.options?.autoRotate !== false;
+    const aiRequested = body.options?.ai === true;
 
     const warnings: string[] = [];
     const preprocessing: Record<string, unknown>[] = [];
+    const aiAvailable = aiRequested && aiOcrConfigured();
+    if (aiRequested && !aiAvailable) {
+      warnings.push(
+        "AI vision OCR is enabled but no AI provider is configured, so the built-in OCR was used. Set AI_PROVIDER and AI_API_KEY to turn it on.",
+      );
+    }
+    let aiPages = 0;
+    const aiFailures: number[] = [];
 
     if (body.op === "ocrImage") {
       const documentPages: DocumentPage[] = [];
@@ -170,6 +200,7 @@ export async function POST(request: Request) {
           rotation: number;
           quality: ImageQuality;
           recognition: AdaptiveRecognition;
+          oriented: Buffer;
         }> => {
           const oriented = rotation ? await rotateImageBuffer(source, rotation) : source;
           const quality = await analyzeImageQuality(oriented);
@@ -178,7 +209,7 @@ export async function POST(request: Request) {
             width: quality.width,
             height: quality.height,
           });
-          return { rotation, quality, recognition };
+          return { rotation, quality, recognition, oriented };
         };
 
         let best = await recognizeAt(initialRotation);
@@ -194,13 +225,38 @@ export async function POST(request: Request) {
 
         const { recognition, quality, rotation } = best;
         const stats = recognition.preprocessing ?? NO_STATS;
+        const notes = [...recognition.notes];
+        let engine: PageEngine = "tesseract";
+        let text = recognition.text;
+        let paragraphs = recognition.paragraphs;
+        let words = recognition.words;
+        let pageTables: string[][][] | undefined;
+
+        if (aiAvailable && shouldEscalate(recognition)) {
+          const vision = await recognizeWithVision(best.oriented, language);
+          if (vision.ok) {
+            engine = "ai";
+            text = vision.text;
+            paragraphs = aiParagraphs(vision.text);
+            words = [];
+            pageTables = vision.tables.length > 0 ? vision.tables : undefined;
+            notes.push(`AI vision OCR via ${vision.provider ?? "AI"} (${vision.model ?? "vision model"})`);
+            aiPages += 1;
+          } else {
+            aiFailures.push(index + 1);
+            notes.push(`AI vision OCR failed: ${vision.error ?? "unknown error"}`);
+          }
+        }
+
         const page: DocumentPage = {
           number: index + 1,
-          text: recognition.text,
+          text,
           confidence: recognition.confidence,
-          paragraphs: recognition.paragraphs,
+          paragraphs,
           source: "ocr",
-          words: recognition.words,
+          engine,
+          words,
+          tables: pageTables,
           width: recognition.width || quality.width,
           height: recognition.height || quality.height,
           language,
@@ -219,7 +275,7 @@ export async function POST(request: Request) {
           width: page.width,
           height: page.height,
           quality: pageQuality(quality),
-          notes: recognition.notes,
+          notes,
         });
       }
 
@@ -228,7 +284,7 @@ export async function POST(request: Request) {
       const languageSummary = summarizeLanguage(
         documentPages.map((page) => page.language ?? ""),
       );
-      const tablesCount = detectOcrTables(exportPageList).length;
+      const tablesCount = exportTableCount(exportPageList);
       const docx = await buildOcrDocx(documentPages, { title });
       const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
       const markdown = buildOcrMarkdown(exportPageList, { title });
@@ -243,9 +299,14 @@ export async function POST(request: Request) {
           ? documentPages.reduce((acc, page) => acc + page.confidence, 0) / documentPages.length
           : 0;
 
-      if (averageConfidence < 70) {
+      if (averageConfidence < 70 && aiPages === 0) {
         warnings.push(
           "The average OCR confidence is below 70%. Low-quality scans, handwriting and unusual fonts reduce accuracy — review the extracted text before relying on it.",
+        );
+      }
+      if (aiFailures.length > 0) {
+        warnings.push(
+          `AI vision OCR could not process page(s) ${aiFailures.join(", ")}; the built-in OCR result was kept for those pages.`,
         );
       }
 
@@ -258,12 +319,14 @@ export async function POST(request: Request) {
             text: page.text,
             confidence: page.confidence,
             source: page.source,
+            engine: page.engine,
             language: page.language,
             rotation: page.rotation,
           })),
           averageConfidence: Number(averageConfidence.toFixed(1)),
           characters: text.length,
           tables: tablesCount,
+          aiPages,
           preprocessing,
           language: languageSummary,
           editableDocx: true,
@@ -375,14 +438,40 @@ export async function POST(request: Request) {
         const stats = recognition.preprocessing ?? NO_STATS;
         const width = recognition.width || best.rendered.width;
         const height = recognition.height || best.rendered.height;
+        const notes = [...recognition.notes];
+        let engine: PageEngine = "tesseract";
+        let text = recognition.text;
+        let paragraphs = recognition.paragraphs;
+        let words = recognition.words;
+        let pageTables: string[][][] | undefined;
+
+        if (aiAvailable && shouldEscalate(recognition)) {
+          const vision = await recognizeWithVision(best.rendered.buffer, language);
+          if (vision.ok) {
+            engine = "ai";
+            text = vision.text;
+            paragraphs = aiParagraphs(vision.text);
+            words = [];
+            pageTables = vision.tables.length > 0 ? vision.tables : undefined;
+            notes.push(
+              `AI vision OCR via ${vision.provider ?? "AI"} (${vision.model ?? "vision model"}); the searchable PDF layer still uses the local OCR boxes`,
+            );
+            aiPages += 1;
+          } else {
+            aiFailures.push(page.number);
+            notes.push(`AI vision OCR failed: ${vision.error ?? "unknown error"}`);
+          }
+        }
 
         ocrPages.set(page.number, {
           number: page.number,
-          text: recognition.text,
+          text,
           confidence: recognition.confidence,
-          paragraphs: recognition.paragraphs,
+          paragraphs,
           source: "ocr",
-          words: recognition.words,
+          engine,
+          words,
+          tables: pageTables,
           width,
           height,
           language,
@@ -415,7 +504,7 @@ export async function POST(request: Request) {
           contrastGain: stats.contrastGain,
           width,
           height,
-          notes: recognition.notes,
+          notes,
         });
       }
 
@@ -456,6 +545,7 @@ export async function POST(request: Request) {
               lines: [],
             })),
             source: "native",
+            engine: "native",
             words: nativeWords,
             width: extracted.width,
             height: extracted.height,
@@ -473,7 +563,7 @@ export async function POST(request: Request) {
       const languageSummary = summarizeLanguage(
         ocrDocumentPages.map((page) => page.language ?? ""),
       );
-      const tablesCount = detectOcrTables(exportPageList).length;
+      const tablesCount = exportTableCount(exportPageList);
       const docx = await buildOcrDocx(documentPages, { title });
       const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
       const markdown = buildOcrMarkdown(exportPageList, { title });
@@ -490,9 +580,14 @@ export async function POST(request: Request) {
             ocrDocumentPages.length
           : 100;
 
-      if (ocrDocumentPages.length > 0 && averageConfidence < 70) {
+      if (ocrDocumentPages.length > 0 && averageConfidence < 70 && aiPages === 0) {
         warnings.push(
           "The average OCR confidence is below 70%. Low-quality scans, handwriting and unusual fonts reduce accuracy — review the extracted text before relying on it.",
+        );
+      }
+      if (aiFailures.length > 0) {
+        warnings.push(
+          `AI vision OCR could not process page(s) ${aiFailures.join(", ")}; the built-in OCR result was kept for those pages.`,
         );
       }
 
@@ -505,12 +600,14 @@ export async function POST(request: Request) {
             text: page.text,
             confidence: page.confidence,
             source: page.source,
+            engine: page.engine,
             language: page.language,
             rotation: page.rotation,
           })),
           averageConfidence: Number(averageConfidence.toFixed(1)),
           characters: text.length,
           tables: tablesCount,
+          aiPages,
           preprocessing,
           language: languageSummary,
           dpi,

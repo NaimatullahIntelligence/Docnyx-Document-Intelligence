@@ -1,6 +1,10 @@
 export type ChatRole = "system" | "user" | "assistant";
 
-export type ChatMessage = { role: ChatRole; content: string };
+export type ChatContentPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } };
+
+export type ChatMessage = { role: ChatRole; content: string | ChatContentPart[] };
 
 export type ProviderPreset = {
   id: string;
@@ -81,7 +85,7 @@ export type AiResult = {
 
 export async function chatCompletion(
   messages: ChatMessage[],
-  options: { temperature?: number; maxTokens?: number; json?: boolean } = {},
+  options: { temperature?: number; maxTokens?: number; json?: boolean; model?: string } = {},
 ): Promise<AiResult> {
   const provider = resolveProvider();
 
@@ -95,8 +99,9 @@ export async function chatCompletion(
     };
   }
 
+  const model = options.model ?? provider.model;
   const body: Record<string, unknown> = {
-    model: provider.model,
+    model,
     messages,
     temperature: options.temperature ?? 0.2,
   };
@@ -118,7 +123,7 @@ export async function chatCompletion(
       return {
         ok: false,
         text: "",
-        model: provider.model,
+        model,
         provider: provider.label,
         error: `Provider returned ${response.status}: ${detail.slice(0, 300)}`,
       };
@@ -126,12 +131,12 @@ export async function chatCompletion(
 
     const data = (await response.json()) as { choices?: { message?: { content?: string } }[] };
     const text = data.choices?.[0]?.message?.content ?? "";
-    return { ok: true, text, model: provider.model, provider: provider.label };
+    return { ok: true, text, model, provider: provider.label };
   } catch (error) {
     return {
       ok: false,
       text: "",
-      model: provider.model,
+      model,
       provider: provider.label,
       error: error instanceof Error ? error.message : "Unknown provider error",
     };
@@ -160,4 +165,41 @@ export async function chatJson<T>(
     }
     return { ok: false, data: null, error: "Provider did not return valid JSON.", model: result.model, provider: result.provider };
   }
+}
+
+/** Model used for image understanding; override with AI_VISION_MODEL. */
+export function resolveVisionModel(provider = resolveProvider()): string {
+  if (process.env.AI_VISION_MODEL) return process.env.AI_VISION_MODEL;
+  if (process.env.AI_MODEL) return process.env.AI_MODEL;
+  if (provider.id === "openai") return "gpt-4o-mini";
+  if (provider.id === "ollama") return "llava";
+  return provider.model;
+}
+
+/**
+ * Sends one image plus a prompt to a vision-capable model using the
+ * OpenAI-compatible chat format, so any compatible provider can back it.
+ */
+export async function visionCompletion(
+  prompt: string,
+  imageDataUrl: string,
+  options: { system?: string; temperature?: number; maxTokens?: number } = {},
+): Promise<AiResult> {
+  const provider = resolveProvider();
+  const model = resolveVisionModel(provider);
+  const messages: ChatMessage[] = [
+    ...(options.system ? [{ role: "system" as const, content: options.system }] : []),
+    {
+      role: "user",
+      content: [
+        { type: "text", text: prompt },
+        { type: "image_url", image_url: { url: imageDataUrl } },
+      ],
+    },
+  ];
+  return chatCompletion(messages, {
+    model,
+    temperature: options.temperature ?? 0,
+    maxTokens: options.maxTokens ?? 4000,
+  });
 }

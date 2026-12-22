@@ -551,11 +551,15 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
       text: string;
       confidence: number;
       source?: string;
+      engine?: string;
     }[];
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
           Average OCR confidence: {(result.averageConfidence as number).toFixed(1)}%
+          {typeof result.aiPages === "number" && result.aiPages > 0
+            ? ` · ${result.aiPages} page${result.aiPages === 1 ? "" : "s"} via AI vision`
+            : ""}
           {typeof result.tables === "number" && result.tables > 0
             ? ` · ${result.tables} table${result.tables === 1 ? "" : "s"} detected (see XLSX/CSV)`
             : ""}
@@ -564,9 +568,11 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
           <div key={page.number} className="rounded-xl border bg-card p-4">
             <p className="text-xs font-medium text-muted-foreground">
               Page {page.number} —{" "}
-              {page.source === "native"
-                ? "native text"
-                : `confidence ${page.confidence.toFixed(0)}%`}
+              {page.engine === "ai"
+                ? "AI vision"
+                : page.source === "native"
+                  ? "native text"
+                  : `confidence ${page.confidence.toFixed(0)}%`}
             </p>
             <p className="mt-2 text-sm whitespace-pre-wrap">{page.text.trim() || "(no text detected)"}</p>
           </div>
