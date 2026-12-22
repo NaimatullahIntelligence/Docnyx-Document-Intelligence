@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/cv/intelligence",
     "/cv/job-match",
     "/cv/cover-letter",
+    "/cv/outreach",
   ].map((route) => ({
     url: `${BASE}${route}`,
     lastModified: now,

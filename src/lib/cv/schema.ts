@@ -122,6 +122,15 @@ export const cvPackSchema = z.object({
   format: z.enum(["pdf", "docx"]),
 });
 
+export const cvOutreachSchema = z.object({
+  cv: cvDocumentSchema,
+  mode: z.enum(["application-email", "follow-up"]),
+  jobTitle: z.string().max(200).optional(),
+  company: z.string().max(200).optional(),
+  recipientName: z.string().max(120).optional(),
+  interviewDate: z.string().max(80).optional(),
+});
+
 export const cvParseSchema = z.object({
   files: z
     .array(

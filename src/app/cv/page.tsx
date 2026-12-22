@@ -53,6 +53,12 @@ const AREAS = [
     description:
       "Draft a cover letter from your CV and the job description, using only facts you have actually supplied.",
   },
+  {
+    href: "/cv/outreach",
+    title: "Application email & follow-up",
+    description:
+      "Generate a short application email or a polite follow-up letter from your CV. No invented achievements or assumed interviews.",
+  },
 ];
 
 export default function CvHubPage() {

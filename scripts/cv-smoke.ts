@@ -3,6 +3,7 @@ import { createEmptyCv } from "../src/lib/cv/model";
 import { renderCvHtml } from "../src/lib/cv/render";
 import { exportCv } from "../src/lib/cv/export";
 import { buildApplicationPack, renderCoverLetterText } from "../src/lib/cv/pack";
+import { buildApplicationEmail, buildFollowUpEmail, outreachToPlainText } from "../src/lib/cv/outreach";
 import { matchJob } from "../src/lib/cv/job-match";
 import { buildInterviewPrep } from "../src/lib/cv/interview";
 import { CV_TEMPLATES } from "../src/lib/cv/templates";
@@ -122,3 +123,54 @@ for (const format of ["pdf", "docx"] as const) {
   if (!text.includes("Dear Hiring Team")) throw new Error(`pack/${format} text letter is empty`);
   console.log("application pack", format, "ok:", names.join(", "));
 }
+
+const email = buildApplicationEmail(parsed.cv, {
+  jobTitle: "Senior Data Engineer",
+  company: "Example Co",
+  recipientName: "Priya Nair",
+});
+if (!email.subject.startsWith("Application: Senior Data Engineer")) {
+  throw new Error(`application email has the wrong subject: ${email.subject}`);
+}
+if (!email.body.includes("Dear Priya Nair")) throw new Error("application email greeting is missing");
+if (!email.body.includes("the Senior Data Engineer position at Example Co")) {
+  throw new Error("application email does not name the role and company");
+}
+if (!email.body.includes("reducing failed runs from 30 per week to 2")) {
+  throw new Error("application email does not reuse a quantified CV achievement");
+}
+if (!email.body.includes("Amina Haddad")) throw new Error("application email is missing the sign-off");
+if (email.notes.some((note) => note.includes("no quantified achievement"))) {
+  throw new Error("application email wrongly claims there is no quantified achievement");
+}
+if (!outreachToPlainText(email).startsWith(email.subject)) {
+  throw new Error("plain-text outreach does not start with the subject");
+}
+console.log("application email ok:", email.subject);
+
+const anonymous = buildApplicationEmail(parsed.cv, {});
+if (anonymous.subject !== "Application for the advertised position") {
+  throw new Error(`application email without a role has the wrong subject: ${anonymous.subject}`);
+}
+if (!anonymous.notes.some((note) => note.includes("No job title was provided"))) {
+  throw new Error("application email does not flag the missing job title");
+}
+
+const followUp = buildFollowUpEmail(parsed.cv, { jobTitle: "Senior Data Engineer" });
+if (!followUp.subject.includes("Following up")) throw new Error("follow-up has the wrong subject");
+if (followUp.body.includes("meet with me")) {
+  throw new Error("follow-up invents an interview when no date was provided");
+}
+if (!followUp.notes.some((note) => note.includes("No interview date"))) {
+  throw new Error("follow-up does not flag the missing interview date");
+}
+
+const interviewFollowUp = buildFollowUpEmail(parsed.cv, {
+  jobTitle: "Senior Data Engineer",
+  company: "Example Co",
+  interviewDate: "12 March 2026",
+});
+if (!interviewFollowUp.body.includes("12 March 2026")) {
+  throw new Error("follow-up does not reference the supplied interview date");
+}
+console.log("follow-up ok:", followUp.subject);
