@@ -7,7 +7,7 @@ grounded in the pages they came from.
 
 | Area | Tools |
 | --- | --- |
-| Conversion | PDF → Word, Excel, CSV, text, HTML, images · images → PDF · Word → PDF |
+| Conversion | PDF → Word (editable text + embedded images and real Word tables, scanned pages kept as images, visual-order Arabic fixed to logical order) · PDF → Excel, CSV, text, HTML, images · images → PDF · Word → PDF |
 | PDF operations | merge, split, extract pages, rotate, compress, page numbers, watermark |
 | OCR | images and scanned PDFs in any Tesseract language, auto language/orientation, confidence scores |
 | Intelligence | summarise, extract tables, extract entities, classify, extract fields to JSON/CSV, compare documents |
@@ -15,7 +15,7 @@ grounded in the pages they came from.
 | Batch | run one operation across many files, per-file status, results as a ZIP |
 | Spreadsheets | column typing, totals, averages, missing values, duplicates, anomaly and time-series detection |
 | Generation | structured brief to DOCX, XLSX, PPTX or PDF |
-| OCR upgrades | adaptive preprocessing, deskew, auto-rotation, native-text reuse, junk-layer cleanup, selectable-DPI searchable PDF, DOCX/HTML/Markdown/JSON/XLSX/CSV exports, optional AI vision escalation for low-confidence pages |
+| OCR upgrades | adaptive preprocessing, deskew, auto-rotation, native-text reuse, junk-layer cleanup, visual-order Arabic correction, selectable-DPI searchable PDF, DOCX with embedded page images plus HTML/Markdown/JSON/XLSX/CSV exports, optional AI vision escalation for low-confidence pages |
 
 Repository: `github.com/NaimatullahIntelligence/Docnyx-Document-Intelligence` (branch `master`)
 

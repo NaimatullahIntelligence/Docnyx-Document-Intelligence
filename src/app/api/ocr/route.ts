@@ -1,5 +1,6 @@
 import { renderPdfPages, type RenderedPage } from "@/lib/pdf/render";
 import { extractPdf, openPdf } from "@/lib/pdf/extract";
+import { extractPdfImages, type PdfImage } from "@/lib/pdf/images";
 import {
   detectPage,
   resolvePageLanguage,
@@ -168,6 +169,7 @@ export async function POST(request: Request) {
     const deskew = body.options?.deskew !== false;
     const upscale = body.options?.upscale !== false;
     const autoRotate = body.options?.autoRotate !== false;
+    const embedImages = body.options?.embedImages !== false;
     const aiRequested = body.options?.ai === true;
 
     const warnings: string[] = [];
@@ -183,6 +185,7 @@ export async function POST(request: Request) {
 
     if (body.op === "ocrImage") {
       const documentPages: DocumentPage[] = [];
+      const pageImages = new Map<number, { data: Buffer }[]>();
 
       for (const [index, file] of files.entries()) {
         const source = Buffer.from(file.data);
@@ -226,6 +229,7 @@ export async function POST(request: Request) {
         const { recognition, quality, rotation } = best;
         const stats = recognition.preprocessing ?? NO_STATS;
         const notes = [...recognition.notes];
+        if (embedImages) pageImages.set(index + 1, [{ data: best.oriented }]);
         let engine: PageEngine = "tesseract";
         let text = recognition.text;
         let paragraphs = recognition.paragraphs;
@@ -285,7 +289,7 @@ export async function POST(request: Request) {
         documentPages.map((page) => page.language ?? ""),
       );
       const tablesCount = exportTableCount(exportPageList);
-      const docx = await buildOcrDocx(documentPages, { title });
+      const docx = await buildOcrDocx(documentPages, { title, images: embedImages ? pageImages : undefined });
       const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
       const markdown = buildOcrMarkdown(exportPageList, { title });
       const json = buildOcrJson(exportPageList, { title, language: languageSummary });
@@ -401,6 +405,7 @@ export async function POST(request: Request) {
 
       const searchablePages: SearchablePageInput[] = [];
       const ocrPages = new Map<number, DocumentPage>();
+      const pageImages = new Map<number, { data: Buffer }[]>();
 
       for (const page of rendered) {
         const language = languageMap.get(page.number) ?? "eng";
@@ -439,6 +444,7 @@ export async function POST(request: Request) {
         const width = recognition.width || best.rendered.width;
         const height = recognition.height || best.rendered.height;
         const notes = [...recognition.notes];
+        if (embedImages) pageImages.set(page.number, [{ data: best.rendered.buffer }]);
         let engine: PageEngine = "tesseract";
         let text = recognition.text;
         let paragraphs = recognition.paragraphs;
@@ -508,6 +514,12 @@ export async function POST(request: Request) {
         });
       }
 
+      const nativeNumbers = Array.from(nativePages.keys());
+      const nativeImages: Map<number, PdfImage[]> =
+        embedImages && nativeNumbers.length > 0
+          ? await extractPdfImages(pdfData, nativeNumbers).catch(() => new Map<number, PdfImage[]>())
+          : new Map<number, PdfImage[]>();
+
       const documentPages: DocumentPage[] = [];
       for (let number = 1; number <= totalPages; number++) {
         const ocrPageResult = ocrPages.get(number);
@@ -534,6 +546,13 @@ export async function POST(request: Request) {
                 },
               });
             }
+          }
+          if (embedImages) {
+            const pictures = (nativeImages.get(number) ?? [])
+              .filter((image) => image.areaRatio <= 0.75 && image.displayWidth >= 24)
+              .slice(0, 8)
+              .map((image) => ({ data: image.data }));
+            if (pictures.length > 0) pageImages.set(number, pictures);
           }
           documentPages.push({
             number,
@@ -564,7 +583,7 @@ export async function POST(request: Request) {
         ocrDocumentPages.map((page) => page.language ?? ""),
       );
       const tablesCount = exportTableCount(exportPageList);
-      const docx = await buildOcrDocx(documentPages, { title });
+      const docx = await buildOcrDocx(documentPages, { title, images: embedImages ? pageImages : undefined });
       const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
       const markdown = buildOcrMarkdown(exportPageList, { title });
       const json = buildOcrJson(exportPageList, { title, language: languageSummary });

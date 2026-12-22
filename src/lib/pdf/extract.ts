@@ -1,5 +1,6 @@
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import path from "node:path";
+import { toLogicalText } from "./rtl";
 
 export type TextItem = {
   text: string;
@@ -68,7 +69,7 @@ function groupIntoLines(items: TextItem[]): ExtractedLine[] {
   for (const line of lines) {
     line.items.sort((a, b) => a.x - b.x);
     line.x = line.items[0].x;
-    line.text = mergeItemsIntoText(line.items);
+    line.text = toLogicalText(mergeItemsIntoText(line.items));
   }
   return lines;
 }

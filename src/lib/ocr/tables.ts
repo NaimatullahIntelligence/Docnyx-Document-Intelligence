@@ -52,6 +52,24 @@ function groupWordsIntoRows(words: BoxWord[]): { y: number; height: number; word
   return rows;
 }
 
+const ARABIC_LETTER = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g;
+const LATIN_LETTER = /[A-Za-z]/g;
+
+/**
+ * Word boxes are laid out left-to-right, which puts the words of a
+ * right-to-left cell in reverse reading order. Restore logical order for
+ * RTL-dominant cells by reversing the word sequence (the words themselves are
+ * already logical from the recogniser).
+ */
+function orientCellText(text: string): string {
+  const arabic = (text.match(ARABIC_LETTER) ?? []).length;
+  const latin = (text.match(LATIN_LETTER) ?? []).length;
+  if (arabic === 0 || arabic < latin) return text;
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length < 2) return text;
+  return words.reverse().join(" ");
+}
+
 function splitRowIntoColumns(
   row: { height: number; words: BoxWord[] },
   medianHeight: number,
@@ -76,7 +94,10 @@ function splitRowIntoColumns(
     }
   }
   if (current) cells.push({ text: current.text, x: current.x });
-  return cells.map((cell) => ({ text: cell.text.replace(/\s+/g, " ").trim(), x: cell.x }));
+  return cells.map((cell) => ({
+    text: orientCellText(cell.text.replace(/\s+/g, " ").trim()),
+    x: cell.x,
+  }));
 }
 
 /** Cluster cell start positions into shared table columns. */

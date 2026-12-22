@@ -1,4 +1,5 @@
-import type { ExtractedLine, ExtractedPage } from "./extract";
+import { mergeItemsIntoText, type ExtractedLine, type ExtractedPage } from "./extract";
+import { toLogicalText } from "./rtl";
 
 export type TableCell = { text: string; x: number; width: number };
 export type TableRow = { cells: TableCell[]; y: number };
@@ -16,24 +17,28 @@ const MIN_ROWS = 2;
 
 /** Split a line into visual columns using horizontal gaps between text items. */
 function splitLineIntoColumns(line: ExtractedLine): TableCell[] {
-  const cells: TableCell[] = [];
-  let current: { text: string; x: number; width: number } | null = null;
+  const cells: { items: ExtractedLine["items"]; x: number; width: number }[] = [];
+  let current: { items: ExtractedLine["items"]; x: number; width: number } | null = null;
   for (const item of line.items) {
     if (!current) {
-      current = { text: item.text, x: item.x, width: item.width };
+      current = { items: [item], x: item.x, width: item.width };
       continue;
     }
     const gap = item.x - (current.x + current.width);
     if (gap >= MIN_GAP) {
       cells.push(current);
-      current = { text: item.text, x: item.x, width: item.width };
+      current = { items: [item], x: item.x, width: item.width };
     } else {
-      current.text = current.text ? `${current.text} ${item.text}` : item.text;
+      current.items.push(item);
       current.width = Math.max(current.width, item.x + item.width - current.x);
     }
   }
   if (current) cells.push(current);
-  return cells.map((c) => ({ ...c, text: c.text.replace(/\s+/g, " ").trim() }));
+  return cells.map((c) => ({
+    x: c.x,
+    width: c.width,
+    text: toLogicalText(mergeItemsIntoText(c.items)),
+  }));
 }
 
 export function detectTables(pages: ExtractedPage[]): DetectedTable[] {

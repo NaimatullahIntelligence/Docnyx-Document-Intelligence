@@ -53,15 +53,18 @@ export async function runOperation(
       const pdf = await extractPdf(files[0].data);
       if (!pdf.hasText) {
         warnings.push(
-          "No embedded text layer was found — this looks like a scanned PDF. Use the OCR tool instead.",
+          "No embedded text layer was found — scanned pages were embedded as page images so the Word file matches the PDF. Run the OCR tool to also make their text editable.",
         );
       }
       outputs.push({
         name: "docnyx-document.docx",
         mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        data: base64(await pdfToDocx(pdf)),
+        data: base64(await pdfToDocx(pdf, { data: files[0].data })),
       });
-      meta = { pages: pdf.pageCount, fidelity: pdf.hasText ? "text-layer" : "limited" };
+      meta = {
+        pages: pdf.pageCount,
+        fidelity: pdf.hasText ? "editable-text-and-images" : "page-images",
+      };
       break;
     }
     case "pdfToXlsx": {

@@ -63,7 +63,7 @@ export const TOOLS: Tool[] = [
     name: "PDF to Word",
     tagline: "Turn PDFs into editable .docx files",
     description:
-      "Convert a PDF into an editable Microsoft Word document. Text, reading order and heading structure are rebuilt from the PDF content stream, and every paragraph keeps its page reference.",
+      "Convert a PDF into an editable Microsoft Word document that keeps its content: text, reading order and headings are rebuilt, photos, logos and stamps are embedded as images, and scanned pages are included as full-page images so nothing is lost. Use OCR PDF when scanned text also needs to be editable.",
     category: "convert",
     icon: "FileText",
     op: "pdfToDocx",
@@ -75,8 +75,8 @@ export const TOOLS: Tool[] = [
     options: [],
     seo: {
       title: "PDF to Word Converter — Free DOCX Conversion Online",
-      description: "Convert PDF files to editable Word documents online for free. Keeps text order, headings and page structure.",
-      keywords: ["pdf to word", "pdf to docx", "convert pdf to word", "free pdf converter"],
+      description: "Convert PDF files to editable Word documents online for free. Keeps text order, headings, photos, stamps and scanned page images.",
+      keywords: ["pdf to word", "pdf to docx", "convert pdf to word", "free pdf converter", "pdf images to word"],
     },
   },
   {
@@ -387,7 +387,7 @@ export const TOOLS: Tool[] = [
     name: "OCR Image",
     tagline: "Read text from photos and scans",
     description:
-      "Optical character recognition for images and scans in any Tesseract language, with automatic language and orientation detection, quality-aware preprocessing, best-result selection and optional AI vision escalation. Exports editable Word (.docx), HTML, Markdown, JSON, Excel (.xlsx), CSV and plain text.",
+      "Optical character recognition for images and scans in any Tesseract language, with automatic language and orientation detection, quality-aware preprocessing, best-result selection and optional AI vision escalation. The editable Word export also embeds the source page images and extracted stamps/logos so nothing is lost. Exports editable Word (.docx), HTML, Markdown, JSON, Excel (.xlsx), CSV and plain text.",
     category: "ocr",
     icon: "ScanText",
     op: "ocrImage",
@@ -424,6 +424,13 @@ export const TOOLS: Tool[] = [
         type: "toggle",
         default: false,
         help: "Escalates low-confidence pages to a vision model for handwriting, stamps and complex layouts. Needs an AI provider; falls back to the built-in OCR automatically.",
+      },
+      {
+        key: "embedImages",
+        label: "Embed page images in Word",
+        type: "toggle",
+        default: true,
+        help: "Keeps the scanned page image in the .docx next to the editable text, so photos, stamps and seals are not lost.",
       },
     ],
     seo: {
@@ -480,6 +487,13 @@ export const TOOLS: Tool[] = [
         type: "toggle",
         default: false,
         help: "Escalates low-confidence pages to a vision model for handwriting, stamps and complex layouts. Needs an AI provider; falls back to the built-in OCR automatically.",
+      },
+      {
+        key: "embedImages",
+        label: "Embed page images in Word",
+        type: "toggle",
+        default: true,
+        help: "Keeps the scanned page image in the .docx next to the editable text, so photos, stamps and seals are not lost.",
       },
     ],
     seo: {
