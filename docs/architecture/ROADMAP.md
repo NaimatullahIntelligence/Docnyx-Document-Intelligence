@@ -17,7 +17,7 @@ Shipped:
 - Mixed Arabic/English document analysis: per-line direction (RTL, LTR, bidi or neutral) where weak Arabic-Indic digits never flip a line, Arabic-Indic and Extended Arabic-Indic numeral normalisation, and geometric/colour classification of embedded images into logo, stamp, signature or figure (surfaced as Word alt text)
 - Labelled OCR benchmark harness (`bun run benchmark:ocr <folder>`) reporting confidence, timing, AI-page counts and character error rate against `<name>.txt` ground truth
 - Spreadsheet analysis: column typing, numeric statistics, missing values, duplicate rows, z-score anomalies and time-series detection, with a JSON export
-- Document generation studio: structured brief to DOCX, XLSX, PPTX or PDF
+- Document generation studio: structured brief to DOCX, XLSX, PPTX or PDF, with corporate/minimal/mono themes applied to headings, tables and charts, an optional table of contents (Word TOC field, PowerPoint contents slide, PDF contents list, Excel Contents sheet), and bar/line/pie charts (PowerPoint native charts; Word and PDF drawn as embedded images; Excel data sheet)
 - Custom extraction templates: named field schemas saved in the browser and selectable in the extract-fields tool
 
 Still to build:
@@ -27,7 +27,6 @@ Still to build:
 - Broader benchmark corpus (Arabic, Urdu, mixed RTL/LTR, handwriting) comparing Tesseract, CPU models and vision providers
 - Translation export that preserves the original page layout (PDF in, translated PDF out)
 - Arabic-English mixed pipelines beyond analysis: automatic RTL/LTR layout arbitration for edited output, and stamp/signature detection inside OCR-only scans where no image is embedded
-- Generation themes, table of contents and chart generation
 
 ## Phase 3B — CV, resume and career intelligence (shipped)
 

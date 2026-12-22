@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -21,6 +22,13 @@ type Section = {
   heading: string;
   body: string;
   bullets: string;
+};
+
+type ChartDraft = {
+  title: string;
+  type: "bar" | "line" | "pie";
+  labels: string;
+  values: string;
 };
 
 type OutputFile = { name: string; mime: string; data: string };
@@ -40,6 +48,18 @@ const FORMATS = [
   { value: "pdf", label: "PDF (.pdf)" },
 ];
 
+const THEMES = [
+  { value: "corporate", label: "Corporate (navy)" },
+  { value: "minimal", label: "Minimal (charcoal)" },
+  { value: "mono", label: "Mono (grey)" },
+];
+
+const CHART_TYPES = [
+  { value: "bar", label: "Bar" },
+  { value: "line", label: "Line" },
+  { value: "pie", label: "Pie" },
+];
+
 export function DocumentGenerator() {
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
@@ -47,9 +67,12 @@ export function DocumentGenerator() {
   const [reference, setReference] = useState("");
   const [date, setDate] = useState("");
   const [format, setFormat] = useState("docx");
+  const [theme, setTheme] = useState("corporate");
+  const [tableOfContents, setTableOfContents] = useState(false);
   const [sections, setSections] = useState<Section[]>([{ heading: "", body: "", bullets: "" }]);
   const [headers, setHeaders] = useState("");
   const [rows, setRows] = useState("");
+  const [charts, setCharts] = useState<ChartDraft[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -63,6 +86,14 @@ export function DocumentGenerator() {
 
   function removeSection(index: number) {
     setSections((current) => (current.length === 1 ? current : current.filter((_, i) => i !== index)));
+  }
+
+  function updateChart(index: number, patch: Partial<ChartDraft>) {
+    setCharts((current) => current.map((chart, i) => (i === index ? { ...chart, ...patch } : chart)));
+  }
+
+  function removeChart(index: number) {
+    setCharts((current) => current.filter((_, i) => i !== index));
   }
 
   async function generate() {
@@ -92,6 +123,23 @@ export function DocumentGenerator() {
           reference: reference.trim() || undefined,
           date: date.trim() || undefined,
           format,
+          theme,
+          tableOfContents,
+          charts: charts
+            .filter((chart) => chart.values.trim())
+            .map((chart) => ({
+              title: chart.title.trim() || undefined,
+              type: chart.type,
+              labels: chart.labels
+                .split(",")
+                .map((label) => label.trim())
+                .filter(Boolean),
+              values: chart.values
+                .split(",")
+                .map((value) => Number(value.trim()))
+                .filter((value) => Number.isFinite(value)),
+            }))
+            .filter((chart) => chart.values.length > 0),
           sections: sections
             .filter((section) => section.heading.trim() || section.body.trim() || section.bullets.trim())
             .map((section) => ({
@@ -223,6 +271,31 @@ export function DocumentGenerator() {
               </SelectContent>
             </Select>
           </div>
+          <div>
+            <Label>Theme</Label>
+            <Select value={theme} onValueChange={setTheme}>
+              <SelectTrigger className="mt-1">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {THEMES.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-2 pt-6">
+            <Checkbox
+              id="gen-toc"
+              checked={tableOfContents}
+              onCheckedChange={(checked) => setTableOfContents(checked === true)}
+            />
+            <Label htmlFor="gen-toc" className="font-normal">
+              Include table of contents
+            </Label>
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -297,6 +370,75 @@ export function DocumentGenerator() {
               className="mt-1"
             />
           </div>
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold">Charts</h3>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setCharts((current) => [...current, { title: "", type: "bar", labels: "", values: "" }])}
+            >
+              <Plus className="mr-1 h-3.5 w-3.5" /> Add chart
+            </Button>
+          </div>
+          {charts.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Optional. Word and PDF charts are drawn as images; PowerPoint uses native charts.
+            </p>
+          ) : null}
+          {charts.map((chart, index) => (
+            <div key={index} className="space-y-2 rounded-lg border p-3">
+              <div className="flex items-center gap-2">
+                <Input
+                  value={chart.title}
+                  onChange={(event) => updateChart(index, { title: event.target.value })}
+                  placeholder="Chart title"
+                  aria-label={`Chart ${index + 1} title`}
+                />
+                <Select
+                  value={chart.type}
+                  onValueChange={(value) => updateChart(index, { type: value as ChartDraft["type"] })}
+                >
+                  <SelectTrigger className="w-32" aria-label={`Chart ${index + 1} type`}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CHART_TYPES.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => removeChart(index)}
+                  aria-label="Remove chart"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Input
+                  value={chart.labels}
+                  onChange={(event) => updateChart(index, { labels: event.target.value })}
+                  placeholder="Labels: Q1, Q2, Q3"
+                  aria-label={`Chart ${index + 1} labels`}
+                />
+                <Input
+                  value={chart.values}
+                  onChange={(event) => updateChart(index, { values: event.target.value })}
+                  placeholder="Values: 12, 19, 8"
+                  aria-label={`Chart ${index + 1} values`}
+                />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

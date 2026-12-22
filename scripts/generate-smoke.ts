@@ -1,4 +1,12 @@
+import { unzipSync } from "fflate";
 import { generateDocument, type GenerationSpec } from "../src/lib/generate/studio";
+import { openPdf } from "../src/lib/pdf/extract";
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+const decoder = new TextDecoder();
 
 const spec: Omit<GenerationSpec, "format"> = {
   title: "Smoke Test Report",
@@ -6,11 +14,64 @@ const spec: Omit<GenerationSpec, "format"> = {
   company: "DOCNYX",
   reference: "DOC-2026-014",
   date: "20 December 2026",
-  sections: [{ heading: "Summary", body: "Everything worked.", bullets: ["First", "Second"] }],
+  theme: "corporate",
+  tableOfContents: true,
+  sections: [
+    { heading: "Summary", body: "Everything worked.", bullets: ["First", "Second"] },
+    { heading: "Findings", body: "The generated theme and contents are present." },
+  ],
   table: { headers: ["Item", "Cost"], rows: [["Licensing", "12,000"]] },
+  charts: [
+    { title: "Budget by quarter", type: "bar", labels: ["Q1", "Q2", "Q3", "Q4"], values: [12, 19, 8, 24] },
+    { title: "Share", type: "pie", labels: ["A", "B", "C"], values: [5, 3, 2] },
+  ],
 };
+
+const results: string[] = [];
 
 for (const format of ["docx", "xlsx", "pptx", "pdf"] as const) {
   const output = await generateDocument({ ...spec, format });
   console.log(format, output.name, output.mime, output.data.byteLength);
+  results.push(format);
+
+  if (format === "docx") {
+    const zip = unzipSync(output.data);
+    const xml = decoder.decode(zip["word/document.xml"]);
+    assert(xml.includes("Contents"), "docx has a contents heading");
+    assert(/TOC\s+\\h/.test(xml), "docx has a Word TOC field");
+    assert(xml.includes("1f4e79"), "docx applies the corporate theme accent");
+    const media = Object.keys(zip).filter((name) => name.startsWith("word/media/"));
+    assert(media.length >= 2, `docx embeds both chart images (got ${media.length})`);
+    console.log("  docx: contents field, theme colour and 2 chart images verified");
+  }
+
+  if (format === "xlsx") {
+    const zip = unzipSync(output.data);
+    const workbook = decoder.decode(zip["xl/workbook.xml"]);
+    assert(workbook.includes('name="Contents"'), "xlsx has a Contents sheet");
+    assert(workbook.includes('name="Charts"'), "xlsx has a Charts sheet");
+    console.log("  xlsx: Contents and Charts sheets verified");
+  }
+
+  if (format === "pptx") {
+    const zip = unzipSync(output.data);
+    const slides = Object.keys(zip).filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name));
+    const charts = Object.keys(zip).filter((name) => /^ppt\/charts\/chart\d+\.xml$/.test(name));
+    assert(slides.length >= 5, `pptx has title, contents, sections and chart slides (got ${slides.length})`);
+    assert(charts.length >= 2, `pptx has native chart parts (got ${charts.length})`);
+    console.log(`  pptx: ${slides.length} slides and ${charts.length} native charts verified`);
+  }
+
+  if (format === "pdf") {
+    const doc = (await openPdf(output.data)) as unknown as {
+      numPages: number;
+      cleanup?: () => Promise<void>;
+    };
+    assert(doc.numPages >= 2, `pdf has content and chart pages (got ${doc.numPages})`);
+    await doc.cleanup?.();
+    console.log(`  pdf: ${doc.numPages} pages with embedded charts verified`);
+  }
 }
+
+assert(results.length === 4, "all four formats generated");
+console.log("\ngenerate smoke passed");

@@ -32,10 +32,13 @@ export async function POST(request: Request) {
       op: "generateDocument",
       files: [{ name: output.name, mime: output.mime, data: base64(output.data) }],
       warnings: [
-        "Generated documents use a clean default template. Import the result into Word, Excel or PowerPoint to apply your own branding.",
+        "Generated documents use the selected theme. Import the result into Word, Excel or PowerPoint for further branding.",
       ],
       meta: {
         format: spec.format,
+        theme: spec.theme ?? "corporate",
+        tableOfContents: Boolean(spec.tableOfContents),
+        charts: spec.charts?.length ?? 0,
         sections: spec.sections?.length ?? 0,
         hasTable: Boolean(spec.table?.rows?.length),
       },
