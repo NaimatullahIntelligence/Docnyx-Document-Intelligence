@@ -3,7 +3,16 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { chatJson } from "@/lib/ai/provider";
 import { shapeArabic } from "./arabic";
 import type { ExtractedLine, ExtractedPdf } from "./extract";
+import {
+  arbitrateParagraphLayout,
+  arbitrateTextLayout,
+  groupIntoParagraphs,
+  isCenteredLine,
+  type TextAlignment,
+} from "./layout";
 import { loadUnicodeFont } from "./searchable";
+
+const ARABIC_GLYPH = /[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]/;
 
 export class TranslatePdfError extends Error {
   constructor(message: string, readonly code: "no_text" | "no_font" | "parse_failed") {
@@ -15,6 +24,12 @@ export type LayoutTranslateStats = {
   translated: number;
   kept: number;
   pages: number;
+  /** Rewritten lines laid out right-to-left. */
+  rtl: number;
+  /** Rewritten lines laid out left-to-right. */
+  ltr: number;
+  /** Rewritten lines kept centred on their source axis. */
+  centered: number;
 };
 
 export type LayoutTranslateOutput = {
@@ -91,10 +106,26 @@ export async function buildLayoutTranslatedPdf(
 
   let translated = 0;
   let kept = 0;
+  let rtlLines = 0;
+  let ltrLines = 0;
+  let centeredLines = 0;
 
   for (const page of extracted.pages) {
     const pdfPage = doc.getPages()[page.number - 1];
     if (!pdfPage) continue;
+
+    // Arbitrate alignment per paragraph so a short mixed line cannot invert the
+    // whole block; each line still takes its own base direction for shaping.
+    const paragraphAlignment = new Map<ExtractedLine, TextAlignment>();
+    for (const group of groupIntoParagraphs(page.lines)) {
+      const decision = arbitrateParagraphLayout(
+        group.map((line) => ({
+          text: translations.get(line.text) ?? line.text,
+          sourceAlignment: isCenteredLine(line, page.width) ? "center" : undefined,
+        })),
+      );
+      for (const line of group) paragraphAlignment.set(line, decision.alignment);
+    }
 
     for (const line of page.lines) {
       if (!isTranslatable(line.text)) continue;
@@ -120,16 +151,20 @@ export async function buildLayoutTranslatedPdf(
         color: rgb(1, 1, 1),
       });
 
-      const arabic = /[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]/.test(text);
-      if (arabic && !unicodeFont) {
+      const containsArabic = ARABIC_GLYPH.test(text);
+      if (containsArabic && !unicodeFont) {
         // Without a Unicode font an Arabic translation would render as blanks.
         throw new TranslatePdfError(
           "Arabic text needs the bundled Unicode font, but it was not found.",
           "no_font",
         );
       }
-      const font = arabic ? (unicodeFont as PDFFont) : latinFont;
-      const shaped = arabic ? shapeArabic(text) : text;
+      const decision = arbitrateTextLayout(text, {
+        sourceAlignment: isCenteredLine(line, page.width) ? "center" : undefined,
+      });
+      const alignment = paragraphAlignment.get(line) ?? decision.alignment;
+      const font = containsArabic ? (unicodeFont as PDFFont) : latinFont;
+      const shaped = containsArabic ? shapeArabic(text) : text;
 
       let fontSize = size;
       let drawnWidth = font.widthOfTextAtSize(shaped, fontSize);
@@ -138,7 +173,9 @@ export async function buildLayoutTranslatedPdf(
         fontSize = Math.max(4, (fontSize * maxWidth) / drawnWidth);
         drawnWidth = font.widthOfTextAtSize(shaped, fontSize);
       }
-      const x = arabic ? line.x + Math.max(width - drawnWidth, 0) : line.x;
+      let x = line.x;
+      if (alignment === "right") x = line.x + Math.max(width - drawnWidth, 0);
+      else if (alignment === "center") x = line.x + Math.max((width - drawnWidth) / 2, 0);
       const color = lineColor(line);
 
       pdfPage.drawText(shaped, {
@@ -149,11 +186,24 @@ export async function buildLayoutTranslatedPdf(
         color: rgb(color.r, color.g, color.b),
       });
       translated += 1;
+      if (decision.direction === "rtl") rtlLines += 1;
+      else ltrLines += 1;
+      if (alignment === "center") centeredLines += 1;
     }
   }
 
   const bytes = await doc.save({ useObjectStreams: true });
-  return { pdf: bytes, stats: { translated, kept, pages: extracted.pages.length } };
+  return {
+    pdf: bytes,
+    stats: {
+      translated,
+      kept,
+      pages: extracted.pages.length,
+      rtl: rtlLines,
+      ltr: ltrLines,
+      centered: centeredLines,
+    },
+  };
 }
 
 export type LinesTranslateResult = {

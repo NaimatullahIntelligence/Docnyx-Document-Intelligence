@@ -22,11 +22,11 @@ Shipped:
 - Custom extraction templates: named field schemas saved in the browser and selectable in the extract-fields tool
 - Table extraction with confidence scoring: every table reports a blended score from ruling-line support, column alignment, row-pitch continuity and page-width coverage, plus the method that found it; when an AI provider is connected, low-confidence tables get a guarded second pass that can re-balance cells but is rejected unless it preserves the exact multiset of source words and numbers, so values can never be invented or lost
 - Stamp and signature detection on OCR-only scans: pages that are a single raster (no embedded image objects) are analysed for saturated ink (stamps) and isolated wide dark marks in the lower page (signatures), with recognised word boxes used to reject printed text rows; normalised boxes and confidence values are returned per page and in the JSON export
+- RTL/LTR layout arbitration for edited output: rewritten text (translated or edited lines) is laid out from its own strong-letter vote rather than the source, so an English→Arabic rewrite right-aligns while a Latin-majority mixed line stays left-aligned even when it contains Arabic words; lines are grouped into paragraphs and the block's combined vote decides alignment so a short mixed line cannot invert the whole block, a centred heading keeps its centre, and an Arabic→English rewrite flips the source's right alignment back to left; direction and centring counts are reported in the translation stats
 
 Still to build:
 
 - Self-hosted/GPU document-VLM worker (Oracle Cloud) for offline, high-volume vision OCR, keeping the API-provider tier as the zero-hardware default
-- Arabic-English mixed pipelines beyond analysis: automatic RTL/LTR layout arbitration for edited output
 
 ## Phase 3B — CV, resume and career intelligence (shipped)
 
