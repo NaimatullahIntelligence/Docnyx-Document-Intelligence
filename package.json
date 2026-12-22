@@ -22,7 +22,8 @@
     "verify:docx": "bun run scripts/docx-verify.ts",
     "smoke:mixed": "bun run scripts/mixed-smoke.ts",
     "smoke:translate": "bun run scripts/translate-smoke.ts",
-    "smoke:tables": "bun run scripts/table-smoke.ts"
+    "smoke:tables": "bun run scripts/table-smoke.ts",
+    "smoke:marks": "bun run scripts/marks-smoke.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

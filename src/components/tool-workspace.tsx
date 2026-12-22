@@ -574,6 +574,7 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
       confidence: number;
       source?: string;
       engine?: string;
+      marks?: { kind: string; confidence: number }[];
     }[];
     return (
       <div className="space-y-3">
@@ -586,19 +587,25 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
             ? ` · ${result.tables} table${result.tables === 1 ? "" : "s"} detected (see XLSX/CSV)`
             : ""}
         </p>
-        {pages.map((page) => (
-          <div key={page.number} className="rounded-xl border bg-card p-4">
-            <p className="text-xs font-medium text-muted-foreground">
-              Page {page.number} —{" "}
-              {page.engine === "ai"
-                ? "AI vision"
-                : page.source === "native"
-                  ? "native text"
-                  : `confidence ${page.confidence.toFixed(0)}%`}
-            </p>
-            <p className="mt-2 text-sm whitespace-pre-wrap">{page.text.trim() || "(no text detected)"}</p>
-          </div>
-        ))}
+        {pages.map((page) => {
+          const stamps = (page.marks ?? []).filter((mark) => mark.kind === "stamp").length;
+          const signatures = (page.marks ?? []).filter((mark) => mark.kind === "signature").length;
+          return (
+            <div key={page.number} className="rounded-xl border bg-card p-4">
+              <p className="text-xs font-medium text-muted-foreground">
+                Page {page.number} —{" "}
+                {page.engine === "ai"
+                  ? "AI vision"
+                  : page.source === "native"
+                    ? "native text"
+                    : `confidence ${page.confidence.toFixed(0)}%`}
+                {stamps > 0 ? ` · ${stamps} stamp${stamps === 1 ? "" : "s"}` : ""}
+                {signatures > 0 ? ` · ${signatures} signature${signatures === 1 ? "" : "s"}` : ""}
+              </p>
+              <p className="mt-2 text-sm whitespace-pre-wrap">{page.text.trim() || "(no text detected)"}</p>
+            </div>
+          );
+        })}
       </div>
     );
   }

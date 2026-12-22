@@ -21,12 +21,13 @@ Shipped:
 - Document generation studio: structured brief to DOCX, XLSX, PPTX or PDF, with corporate/minimal/mono themes applied to headings, tables and charts, an optional table of contents (Word TOC field, PowerPoint contents slide, PDF contents list, Excel Contents sheet), and bar/line/pie charts (PowerPoint native charts; Word and PDF drawn as embedded images; Excel data sheet)
 - Custom extraction templates: named field schemas saved in the browser and selectable in the extract-fields tool
 - Table extraction with confidence scoring: every table reports a blended score from ruling-line support, column alignment, row-pitch continuity and page-width coverage, plus the method that found it; when an AI provider is connected, low-confidence tables get a guarded second pass that can re-balance cells but is rejected unless it preserves the exact multiset of source words and numbers, so values can never be invented or lost
+- Stamp and signature detection on OCR-only scans: pages that are a single raster (no embedded image objects) are analysed for saturated ink (stamps) and isolated wide dark marks in the lower page (signatures), with recognised word boxes used to reject printed text rows; normalised boxes and confidence values are returned per page and in the JSON export
 
 Still to build:
 
 - Self-hosted/GPU document-VLM worker (Oracle Cloud) for offline, high-volume vision OCR, keeping the API-provider tier as the zero-hardware default
 - Broader benchmark corpus (Arabic, Urdu, mixed RTL/LTR, handwriting) comparing Tesseract, CPU models and vision providers
-- Arabic-English mixed pipelines beyond analysis: automatic RTL/LTR layout arbitration for edited output, and stamp/signature detection inside OCR-only scans where no image is embedded
+- Arabic-English mixed pipelines beyond analysis: automatic RTL/LTR layout arbitration for edited output
 
 ## Phase 3B — CV, resume and career intelligence (shipped)
 

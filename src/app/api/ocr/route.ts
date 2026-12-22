@@ -16,6 +16,7 @@ import {
 } from "@/lib/ocr/analyze";
 import { recognizeAdaptive, type AdaptiveRecognition } from "@/lib/ocr/recognize";
 import { aiOcrConfigured, recognizeWithVision } from "@/lib/ocr/ai";
+import { detectPageMarks, summarizeMarks, type DetectedMark } from "@/lib/ocr/marks";
 import { alphanumericCount, assessNativeText } from "@/lib/ocr/text";
 import { buildOcrDocx } from "@/lib/ocr/docx";
 import {
@@ -63,6 +64,8 @@ type DocumentPage = {
   engine: PageEngine;
   words: OcrWord[];
   tables?: string[][][];
+  /** Stamps and signatures found in the page raster (OCR-only pages). */
+  marks?: DetectedMark[];
   width?: number;
   height?: number;
   language?: string;
@@ -108,6 +111,7 @@ function exportPages(pages: DocumentPage[]): OcrExportPage[] {
     paragraphs: page.paragraphs,
     words: page.words,
     tables: page.tables,
+    marks: page.marks,
     width: page.width,
     height: page.height,
     language: page.language,
@@ -252,6 +256,11 @@ export async function POST(request: Request) {
           }
         }
 
+        const marks = await detectPageMarks(best.oriented, {
+          words: recognition.words,
+          pageWidth: recognition.width || quality.width,
+          pageHeight: recognition.height || quality.height,
+        });
         const page: DocumentPage = {
           number: index + 1,
           text,
@@ -261,6 +270,7 @@ export async function POST(request: Request) {
           engine,
           words,
           tables: pageTables,
+          marks,
           width: recognition.width || quality.width,
           height: recognition.height || quality.height,
           language,
@@ -289,6 +299,7 @@ export async function POST(request: Request) {
         documentPages.map((page) => page.language ?? ""),
       );
       const tablesCount = exportTableCount(exportPageList);
+      const markSummary = summarizeMarks(documentPages.flatMap((page) => page.marks ?? []));
       const docx = await buildOcrDocx(documentPages, { title, images: embedImages ? pageImages : undefined });
       const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
       const markdown = buildOcrMarkdown(exportPageList, { title });
@@ -326,10 +337,12 @@ export async function POST(request: Request) {
             engine: page.engine,
             language: page.language,
             rotation: page.rotation,
+            marks: page.marks,
           })),
           averageConfidence: Number(averageConfidence.toFixed(1)),
           characters: text.length,
           tables: tablesCount,
+          marks: markSummary,
           aiPages,
           preprocessing,
           language: languageSummary,
@@ -469,6 +482,11 @@ export async function POST(request: Request) {
           }
         }
 
+        const marks = await detectPageMarks(best.rendered.buffer, {
+          words: recognition.words,
+          pageWidth: width,
+          pageHeight: height,
+        });
         ocrPages.set(page.number, {
           number: page.number,
           text,
@@ -478,6 +496,7 @@ export async function POST(request: Request) {
           engine,
           words,
           tables: pageTables,
+          marks,
           width,
           height,
           language,
@@ -583,6 +602,7 @@ export async function POST(request: Request) {
         ocrDocumentPages.map((page) => page.language ?? ""),
       );
       const tablesCount = exportTableCount(exportPageList);
+      const markSummary = summarizeMarks(documentPages.flatMap((page) => page.marks ?? []));
       const docx = await buildOcrDocx(documentPages, { title, images: embedImages ? pageImages : undefined });
       const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
       const markdown = buildOcrMarkdown(exportPageList, { title });
@@ -622,10 +642,12 @@ export async function POST(request: Request) {
             engine: page.engine,
             language: page.language,
             rotation: page.rotation,
+            marks: page.marks,
           })),
           averageConfidence: Number(averageConfidence.toFixed(1)),
           characters: text.length,
           tables: tablesCount,
+          marks: markSummary,
           aiPages,
           preprocessing,
           language: languageSummary,

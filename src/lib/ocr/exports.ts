@@ -8,6 +8,16 @@ export type ExportWord = {
   bbox: { x0: number; y0: number; x1: number; y1: number };
 };
 
+export type ExportMark = {
+  kind: "stamp" | "signature";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  confidence: number;
+  saturation: number;
+};
+
 export type OcrExportPage = {
   number: number;
   text: string;
@@ -15,6 +25,7 @@ export type OcrExportPage = {
   source?: "native" | "ocr";
   paragraphs?: OcrParagraph[];
   words?: ExportWord[];
+  marks?: ExportMark[];
   width?: number;
   height?: number;
   language?: string;
@@ -253,6 +264,15 @@ export function buildOcrJson(pages: OcrExportPage[], options: OcrExportOptions =
         text: word.text,
         confidence: Number(word.confidence.toFixed(1)),
         bbox: word.bbox,
+      })),
+      marks: (page.marks ?? []).map((mark) => ({
+        kind: mark.kind,
+        x: mark.x,
+        y: mark.y,
+        width: mark.width,
+        height: mark.height,
+        confidence: Number(mark.confidence.toFixed(2)),
+        saturation: mark.saturation,
       })),
     })),
   };
