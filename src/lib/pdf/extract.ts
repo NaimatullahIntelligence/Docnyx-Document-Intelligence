@@ -57,7 +57,7 @@ export type ExtractedPage = {
   /** True when the page stores Arabic text in visual glyph order. */
   visualOrder?: boolean;
   /** Thin horizontal rules used for underlines and table borders. */
-  thinRects?: { x0: number; y0: number; x1: number; y1: number }[];
+  thinRects?: { x0: number; y0: number; x1: number; y1: number; color?: string }[];
 };
 
 export type ExtractedPdf = {
@@ -104,14 +104,23 @@ function isNumericText(text: string): boolean {
   return /^[0-9\u0660-\u0669\u06f0-\u06f9\s.,:/-]+$/.test(text.trim());
 }
 
+const ARABIC_LETTER =
+  /[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
+function hasArabicLetter(text: string): boolean {
+  return ARABIC_LETTER.test(text);
+}
+
 function isRtlText(text: string): boolean {
   let rtl = 0;
-  let letters = 0;
+  let latin = 0;
   for (const char of text) {
-    if (RTL_CHAR.test(char)) rtl += 1;
-    if (/[A-Za-z\u00C0-\u024F]/.test(char)) letters += 1;
+    // Arabic-Indic digits are weak characters: they read left-to-right even
+    // inside right-to-left text, so they must not flip a run's direction.
+    if (ARABIC_LETTER.test(char)) rtl += 1;
+    if (/[A-Za-z\u00C0-\u024F]/.test(char)) latin += 1;
   }
-  return rtl > 0 && rtl >= letters;
+  return rtl > 0 && rtl >= latin;
 }
 
 type Bucket = {
@@ -121,7 +130,7 @@ type Bucket = {
   fontSize: number;
 };
 
-function groupIntoLines(items: TextItem[], visualOrder: boolean, thinRects: { x0: number; y0: number; x1: number; y1: number }[]): ExtractedLine[] {
+function groupIntoLines(items: TextItem[], visualOrder: boolean, thinRects: { x0: number; y0: number; x1: number; y1: number; color?: string }[]): ExtractedLine[] {
   const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
   const buckets: Bucket[] = [];
 
@@ -162,10 +171,105 @@ function groupIntoLines(items: TextItem[], visualOrder: boolean, thinRects: { x0
   return lines;
 }
 
+type StyledItem = {
+  item: TextItem;
+  rtl: boolean;
+  superscript: boolean;
+  subscript: boolean;
+};
+
+function makeRun(text: string, entry: StyledItem, baseSize: number, rtl: boolean): ExtractedRun {
+  const item = entry.item;
+  return {
+    text,
+    fontSize: item.fontSize || baseSize,
+    bold: item.bold || undefined,
+    italic: item.italic || undefined,
+    color: item.color && item.color !== "000000" ? item.color : undefined,
+    fontFamily: item.fontFamily,
+    superscript: entry.superscript || undefined,
+    subscript: entry.subscript || undefined,
+    rtl: rtl || undefined,
+  };
+}
+
+/**
+ * Rebuild the right-hand (Arabic) side of a bilingual line. PDF generators
+ * place right-to-left words in visual order but keep embedded LTR tokens
+ * (numbers, emails, phone prefixes) left-to-right, so the items are reversed
+ * as a whole while those LTR tokens are kept intact and re-joined.
+ */
+function assembleRtlSegment(
+  segment: StyledItem[],
+  visualOrder: boolean,
+  baseSize: number,
+): { text: string; runs: ExtractedRun[] } {
+  type Atom = { text: string; entry: StyledItem; rtl: boolean };
+  const atoms: Atom[] = [];
+  let ltr: StyledItem[] = [];
+  const flushLtr = () => {
+    if (ltr.length === 0) return;
+    atoms.push({
+      text: ltr.map((entry) => logicalItemText(entry.item, visualOrder)).join(""),
+      entry: ltr[0],
+      rtl: false,
+    });
+    ltr = [];
+  };
+
+  for (const entry of segment) {
+    if (hasArabicLetter(entry.item.text)) {
+      flushLtr();
+      atoms.push({ text: logicalItemText(entry.item, visualOrder), entry, rtl: true });
+    } else {
+      ltr.push(entry);
+    }
+  }
+  flushLtr();
+
+  // A trailing colon sits on the right of an LTR token in visual order but
+  // belongs before it in logical order (e.g. "email :" -> ": email").
+  for (const atom of atoms) {
+    if (atom.rtl) continue;
+    const match = atom.text.match(/^(.+?)\s*([:،])\s*$/);
+    if (match) atom.text = `${match[2]} ${match[1]}`;
+  }
+
+  atoms.reverse();
+  return {
+    text: atoms.map((atom) => atom.text).join(" ").trim(),
+    runs: atoms.map((atom) => makeRun(atom.text, atom.entry, baseSize, atom.rtl)),
+  };
+}
+
+const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+
+function dedupeEmails(runs: ExtractedRun[], text: string): string {
+  const seenInRuns = new Set<string>();
+  for (const run of runs) {
+    run.text = run.text.replace(EMAIL_PATTERN, (match) => {
+      const key = match.toLowerCase();
+      if (seenInRuns.has(key)) return "";
+      seenInRuns.add(key);
+      return match;
+    });
+  }
+  const seenInText = new Set<string>();
+  return text
+    .replace(EMAIL_PATTERN, (match) => {
+      const key = match.toLowerCase();
+      if (seenInText.has(key)) return "";
+      seenInText.add(key);
+      return match;
+    })
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
 function buildLine(
   items: TextItem[],
   visualOrder: boolean,
-  thinRects: { x0: number; y0: number; x1: number; y1: number }[],
+  thinRects: { x0: number; y0: number; x1: number; y1: number; color?: string }[],
 ): ExtractedLine | null {
   const usable = items.filter((item) => item.text.length > 0);
   if (usable.length === 0) return null;
@@ -200,6 +304,53 @@ function buildLine(
     };
   });
 
+  // Bilingual lines (an English block on the left, an Arabic block on the
+  // right) need the right block reversed as a unit so embedded numbers and
+  // emails inside it are not scrambled by the per-item direction heuristic.
+  let splitAt = -1;
+  let splitGap = 0;
+  for (let i = 1; i < enriched.length; i++) {
+    const previous = enriched[i - 1].item;
+    const current = enriched[i].item;
+    const gap = current.x - (previous.x + previous.width);
+    if (gap < baseSize * 2.5 || gap <= splitGap) continue;
+    const left = enriched.slice(0, i);
+    const right = enriched.slice(i);
+    if (!left.some((entry) => hasArabicLetter(entry.item.text)) &&
+        right.some((entry) => hasArabicLetter(entry.item.text))) {
+      splitAt = i;
+      splitGap = gap;
+    }
+  }
+
+  let runs: ExtractedRun[] = [];
+  let lineText = "";
+
+  if (splitAt > 0) {
+    const left = enriched.slice(0, splitAt);
+    const right = enriched.slice(splitAt);
+    const leftRuns: ExtractedRun[] = [];
+    let leftText = "";
+    let previousEnd: number | null = null;
+    for (const entry of left) {
+      const text = logicalItemText(entry.item, visualOrder);
+      if (!text) continue;
+      if (previousEnd !== null && entry.item.x - previousEnd > Math.max(1, entry.item.fontSize * 0.18)) {
+        if (leftText && !leftText.endsWith(" ")) leftText += " ";
+      }
+      leftText += text;
+      previousEnd = entry.item.x + entry.item.width;
+      const last = leftRuns[leftRuns.length - 1];
+      const styleKey = [entry.item.fontName, entry.item.bold, entry.item.color, entry.item.fontSize].join("|");
+      if (last && (last as ExtractedRun & { key?: string }).key === styleKey) last.text += text;
+      else leftRuns.push({ ...makeRun(text, entry, baseSize, false), key: styleKey } as ExtractedRun & { key: string });
+    }
+    const rightPart = assembleRtlSegment(right, visualOrder, baseSize);
+    runs = [...leftRuns, ...rightPart.runs];
+    lineText = [leftText.trim(), rightPart.text].filter(Boolean).join(" ");
+    lineText = dedupeEmails(runs, lineText);
+  }
+
   const clusters: typeof enriched[] = [];
   for (const entry of enriched) {
     const last = clusters[clusters.length - 1];
@@ -207,11 +358,9 @@ function buildLine(
     else clusters.push([entry]);
   }
 
-  const runs: ExtractedRun[] = [];
-  let lineText = "";
   let previousRight: number | null = null;
 
-  for (const cluster of clusters) {
+  for (const cluster of splitAt > 0 ? [] : clusters) {
     const rtl = cluster[0].rtl;
     const ordered = rtl ? [...cluster].sort((a, b) => b.item.x - a.item.x) : [...cluster];
     if (rtl) {
@@ -281,6 +430,8 @@ function buildLine(
     }
     previousRight = Math.max(...cluster.map((entry) => entry.item.x + entry.item.width));
   }
+
+  if (splitAt <= 0) lineText = dedupeEmails(runs, lineText);
 
   const left = Math.min(...usable.map((item) => item.x));
   const right = Math.max(...usable.map((item) => item.x + item.width));

@@ -19,7 +19,7 @@ function apply(m: Matrix, x: number, y: number): [number, number] {
 }
 
 export type ColorSample = { x: number; y: number; color: string };
-export type ThinRect = { x0: number; y0: number; x1: number; y1: number };
+export type ThinRect = { x0: number; y0: number; x1: number; y1: number; color?: string };
 
 export type PageGraphics = {
   colors: ColorSample[];
@@ -106,7 +106,7 @@ export async function extractPageGraphics(
         const width = x1 - x0;
         const height = y1 - y0;
         if ((height <= 2.6 && width >= 8) || (width <= 2.6 && height >= 8)) {
-          thinRects.push({ x0, y0, x1, y1 });
+          thinRects.push({ x0, y0, x1, y1, color: fill });
         }
       }
     }

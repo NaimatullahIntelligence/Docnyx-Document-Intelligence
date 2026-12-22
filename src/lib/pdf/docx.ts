@@ -18,7 +18,7 @@ import {
   VerticalPositionRelativeFrom,
   WidthType,
 } from "docx";
-import type { ExtractedLine, ExtractedPage, ExtractedPdf } from "./extract";
+import { openPdf, type ExtractedLine, type ExtractedPage, type ExtractedPdf } from "./extract";
 import { extractPdfImages, type PdfImage } from "./images";
 import { renderPdfPages } from "./render";
 import { detectTables, type DetectedTable } from "./tables";
@@ -84,6 +84,92 @@ function alignmentFor(lines: ExtractedLine[], pageWidth: number): Align {
     if (spread <= Math.max(6, contentWidth * 0.03)) return "justify";
   }
   return "left";
+}
+
+type Rule = { x0: number; y0: number; x1: number; y1: number; color?: string };
+
+/**
+ * The letterhead's thin green rules are not underlines, so they are emitted as
+ * a paragraph border at the measured position and colour instead.
+ */
+function dividerBorder(
+  page: ExtractedPage,
+  lines: ExtractedLine[],
+  pageWidth: number,
+): { top?: object; bottom?: object } | undefined {
+  const rules = ((page.thinRects ?? []) as Rule[]).filter(
+    (rule) => rule.x1 - rule.x0 >= pageWidth * 0.7 && Math.abs(rule.y1 - rule.y0) <= 3,
+  );
+  if (rules.length === 0) return undefined;
+  const topY = Math.max(...lines.map((line) => line.y));
+  const bottomY = Math.min(...lines.map((line) => line.y));
+  const left = Math.min(...lines.map((line) => line.x));
+  const right = Math.max(...lines.map((line) => line.x + line.width));
+
+  for (const rule of rules) {
+    if (rule.x1 < left - 4 || rule.x0 > right + 4) continue;
+    const color = rule.color ?? "000000";
+    // Rule sits just below this paragraph.
+    if (bottomY - rule.y1 >= -1.5 && bottomY - rule.y1 <= 12) {
+      return { bottom: { style: BorderStyle.SINGLE, size: 8, color, space: 1 } };
+    }
+    // Rule sits just above this paragraph (footer divider).
+    if (rule.y0 - topY >= -1.5 && rule.y0 - topY <= 16) {
+      return { top: { style: BorderStyle.SINGLE, size: 8, color, space: 1 } };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Read the real colour of wide letterhead rules from a rendered page. The
+ * fill/stroke state tracked from the operator list can be stale when the rule
+ * is painted inside a form, and a wrong rule colour is visible in Word.
+ */
+async function sampleRuleColors(data: Uint8Array, pages: ExtractedPage[]): Promise<void> {
+  const targets = pages
+    .map((page) => ({
+      page,
+      rules: ((page.thinRects ?? []) as Rule[]).filter(
+        (rule) => rule.x1 - rule.x0 >= page.width * 0.7 && Math.abs(rule.y1 - rule.y0) <= 3,
+      ),
+    }))
+    .filter((entry) => entry.rules.length > 0);
+  if (targets.length === 0) return;
+
+  const doc = await openPdf(data).catch(() => null);
+  if (!doc) return;
+  try {
+    for (const { page, rules } of targets) {
+      const pdfPage = await doc.getPage(page.number);
+      const scale = 3;
+      const viewport = pdfPage.getViewport({ scale });
+      const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+      const ctx = canvas.getContext("2d");
+      await pdfPage.render({ canvasContext: ctx, viewport } as never).promise;
+      for (const rule of rules) {
+        const x = Math.round((rule.x0 + rule.x1) * 0.5 * scale);
+        const centerY = Math.round((page.height - (rule.y0 + rule.y1) * 0.5) * scale);
+        let best = "000000";
+        let bestScore = -1;
+        for (let dy = -3; dy <= 3; dy++) {
+          const y = Math.min(viewport.height - 1, Math.max(0, centerY + dy));
+          const pixel = ctx.getImageData(Math.min(x, Math.floor(viewport.width) - 1), y, 1, 1).data;
+          const score = 765 - (pixel[0] + pixel[1] + pixel[2]);
+          if (score > bestScore) {
+            bestScore = score;
+            best = [pixel[0], pixel[1], pixel[2]]
+              .map((value) => value.toString(16).padStart(2, "0"))
+              .join("");
+          }
+        }
+        rule.color = best;
+      }
+      pdfPage.cleanup();
+    }
+  } finally {
+    await doc.cleanup().catch(() => {});
+  }
 }
 
 function runFont(fontFamily: string | undefined, rtl: boolean): string {
@@ -218,6 +304,8 @@ export async function pdfToDocx(
   const marginPt = Math.min(margins.left, margins.right);
   const contentWidthPt = pageWidthPt - marginPt * 2;
   const contentWidthTwip = ptToTwip(contentWidthPt);
+
+  if (options.data) await sampleRuleColors(options.data, pdf.pages).catch(() => undefined);
 
   const imagesByPage = includeImages && options.data
     ? await extractPdfImages(options.data).catch(() => new Map<number, PdfImage[]>())
@@ -361,10 +449,16 @@ export async function pdfToDocx(
       const bilingual = lines.some(
         (line) => line.runs.some((run) => run.rtl) && line.runs.some((run) => !run.rtl),
       );
+      const topY = Math.max(...lines.map((line) => line.y));
+      const isHeader = topY >= page.height * 0.88;
       children.push(
         new Paragraph({
           pageBreakBefore: firstParagraphOnPage ? breakFor() : undefined,
           bidirectional: lines.every((line) => line.rtl) || undefined,
+          indent: isHeader
+            ? { right: -ptToTwip(Math.min(36, marginPt)) }
+            : undefined,
+          border: dividerBorder(page, lines, pageWidthPt) as never,
           alignment: (() => {
             const bidi = lines.every((line) => line.rtl);
             if (alignment === "center") return AlignmentType.CENTER;

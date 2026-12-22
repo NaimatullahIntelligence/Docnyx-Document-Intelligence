@@ -4,8 +4,12 @@ import { createCanvas } from "@napi-rs/canvas";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 
-/** Small generated PNG used for the logo, stamp and signature boxes. */
-async function makePng(
+/**
+ * Small generated JPEG used for the logo, stamp and signature boxes. JPEGs are
+ * embedded as DCTDecode and reach the extractor as raw RGB (kind 2), which is
+ * the path the DOCX smoke must regression-test.
+ */
+async function makeJpeg(
   width: number,
   height: number,
   draw: (ctx: ReturnType<ReturnType<typeof createCanvas>["getContext"]>) => void,
@@ -15,7 +19,7 @@ async function makePng(
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, width, height);
   draw(ctx);
-  return Buffer.from(await canvas.encode("png"));
+  return Buffer.from(await canvas.encode("jpeg", 92));
 }
 
 /**
@@ -34,16 +38,16 @@ export async function createLetterheadPdf(): Promise<Uint8Array> {
   const green = rgb(0.392, 0.608, 0.247);
   const black = rgb(0, 0, 0);
 
-  const logo = await pdf.embedPng(
-    await makePng(120, 60, (ctx) => {
+  const logo = await pdf.embedJpg(
+    await makeJpeg(120, 60, (ctx) => {
       ctx.fillStyle = "#649b3f";
       ctx.fillRect(4, 4, 112, 52);
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(12, 12, 96, 36);
     }),
   );
-  const stamp = await pdf.embedPng(
-    await makePng(140, 140, (ctx) => {
+  const stamp = await pdf.embedJpg(
+    await makeJpeg(140, 140, (ctx) => {
       ctx.strokeStyle = "#2f6f9f";
       ctx.lineWidth = 6;
       ctx.beginPath();
@@ -53,8 +57,8 @@ export async function createLetterheadPdf(): Promise<Uint8Array> {
       ctx.fillRect(40, 64, 60, 10);
     }),
   );
-  const signature = await pdf.embedPng(
-    await makePng(150, 70, (ctx) => {
+  const signature = await pdf.embedJpg(
+    await makeJpeg(150, 70, (ctx) => {
       ctx.strokeStyle = "#1f2937";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -176,6 +180,12 @@ export async function createLetterheadPdf(): Promise<Uint8Array> {
     });
   });
 
+  page.drawLine({
+    start: { x: 54, y: 78 },
+    end: { x: 558, y: 78 },
+    thickness: 0.8,
+    color: green,
+  });
   page.drawText("P.O Box 2165 - Al-khobar 34413 - Kingdom of Saudi Arabia", {
     x: 54,
     y: 64,
@@ -183,18 +193,41 @@ export async function createLetterheadPdf(): Promise<Uint8Array> {
     font: regular,
     color: green,
   });
-  page.drawText("المملكة العربية السعودية - الخبر", {
+  // RTL footer: the Arabic label sits to the right of the email, so the
+  // visual order is "info@example.com" then the label.
+  page.drawText("info@example.com", {
     x: 330,
+    y: 64,
+    size: 8,
+    font: regular,
+    color: green,
+  });
+  page.drawText("المملكة العربية السعودية - الخبر", {
+    x: 430,
     y: 64,
     size: 8,
     font: arabic,
     color: green,
   });
-  page.drawText("Tel: +966-13-8204311  E-mail: info@example.com", {
+  page.drawText("Tel: +966-13-8204311  Fax: +966-13-8204312", {
     x: 54,
     y: 50,
     size: 8,
     font: regular,
+    color: green,
+  });
+  page.drawText("+966-13-8204311", {
+    x: 430,
+    y: 50,
+    size: 8,
+    font: regular,
+    color: green,
+  });
+  page.drawText("هاتف", {
+    x: 530,
+    y: 50,
+    size: 8,
+    font: arabic,
     color: green,
   });
 

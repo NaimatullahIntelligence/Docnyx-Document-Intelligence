@@ -1,6 +1,6 @@
+import { inflateSync } from "node:zlib";
 import { unzipSync } from "fflate";
 import mammoth from "mammoth";
-import { loadImage } from "@napi-rs/canvas";
 import { runOperation } from "../src/lib/server/operations";
 import { extractPdf } from "../src/lib/pdf/extract";
 import { createLetterheadPdf } from "./fixtures/letterhead";
@@ -23,6 +23,119 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
+type DecodedPng = { width: number; height: number; colorType: number; data: Buffer };
+
+/**
+ * Decode the RGBA PNGs the converter embeds. Pure Node (`zlib`) so the pixel
+ * assertions are deterministic and do not depend on a native canvas binding.
+ */
+function decodePng(buffer: Buffer): DecodedPng {
+  const signature = buffer.subarray(0, 8).toString("hex");
+  assert(signature === "89504e470d0a1a0a", "embedded image is not a PNG");
+  let offset = 8;
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = 0;
+  let interlace = 0;
+  const idat: Buffer[] = [];
+  while (offset < buffer.length) {
+    const length = buffer.readUInt32BE(offset);
+    const type = buffer.toString("ascii", offset + 4, offset + 8);
+    const data = buffer.subarray(offset + 8, offset + 8 + length);
+    if (type === "IHDR") {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      bitDepth = data[8];
+      colorType = data[9];
+      interlace = data[12];
+    } else if (type === "IDAT") {
+      idat.push(data);
+    } else if (type === "IEND") {
+      break;
+    }
+    offset += 12 + length;
+  }
+  assert(bitDepth === 8 && colorType === 6 && interlace === 0, "unexpected PNG format");
+  const raw = inflateSync(Buffer.concat(idat));
+  const bpp = 4;
+  const stride = width * bpp;
+  const out = Buffer.alloc(height * stride);
+  let cursor = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[cursor++];
+    const row = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const value = raw[cursor++];
+      const left = x >= bpp ? out[row + x - bpp] : 0;
+      const up = y > 0 ? out[row - stride + x] : 0;
+      const upLeft = x >= bpp && y > 0 ? out[row - stride + x - bpp] : 0;
+      let result: number;
+      switch (filter) {
+        case 0:
+          result = value;
+          break;
+        case 1:
+          result = value + left;
+          break;
+        case 2:
+          result = value + up;
+          break;
+        case 3:
+          result = value + ((left + up) >> 1);
+          break;
+        case 4: {
+          const p = left + up - upLeft;
+          const pa = Math.abs(p - left);
+          const pb = Math.abs(p - up);
+          const pc = Math.abs(p - upLeft);
+          result = value + (pa <= pb && pa <= pc ? left : pb <= pc ? up : upLeft);
+          break;
+        }
+        default:
+          throw new Error(`unsupported PNG filter ${filter}`);
+      }
+      out[row + x] = result & 255;
+    }
+  }
+  return { width, height, colorType, data: out };
+}
+
+/** Measure how much of an embedded image is actual (opaque, non-white) ink. */
+function pixelStats(buffer: Buffer) {
+  const { width, height, data } = decodePng(buffer);
+  let ink = 0;
+  let bottomInk = 0;
+  let transparent = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const p = (y * width + x) * 4;
+      if (data[p + 3] < 16) {
+        transparent++;
+        continue;
+      }
+      const inkPixel = data[p] < 240 || data[p + 1] < 240 || data[p + 2] < 240;
+      if (!inkPixel) continue;
+      ink++;
+      if (y >= height / 2) bottomInk++;
+    }
+  }
+  return {
+    width,
+    height,
+    ratio: ink / (width * height),
+    bottomRatio: bottomInk / ((width * height) / 2),
+    transparent,
+  };
+}
+
+function isGreen(hex: string): boolean {
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  return Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b) && g > r && g > b;
+}
+
 async function main() {
   const data = await fixture();
   const pdf = await extractPdf(data);
@@ -43,9 +156,22 @@ async function main() {
   assert(coverage >= 99, `character coverage ${coverage.toFixed(1)}% is below 99%`);
   console.log(`coverage ${coverage.toFixed(1)}% (${sourceChars} -> ${outputChars})`);
 
-  // 2. Arabic header survives.
-  assert(/[\u0600-\u06FF]/.test(text), "Arabic header text is missing");
-  console.log("Arabic header: present");
+  // 2. Bilingual header: Arabic line present, both company names on one line
+  //    each at their real point size (half-points), in the letterhead green.
+  const arabicHeader = find("شركة النموذج للتجارة");
+  assert(arabicHeader, "Arabic header text is missing");
+  assert(textOf(arabicHeader).trim() === "شركة النموذج للتجارة", "Arabic header wrapped or merged");
+  assert(/<w:sz w:val="30"\/>/.test(arabicHeader), "Arabic header is not 15pt (30 half-points)");
+  assert(/<w:color w:val="649b3f"\/>/.test(arabicHeader), "Arabic header lost its green colour");
+  const englishHeader = find("Sample Trading Company Ltd.");
+  assert(englishHeader, "English header text is missing");
+  assert(
+    textOf(englishHeader).trim() === "Sample Trading Company Ltd.",
+    "English header wrapped or merged",
+  );
+  assert(!/<w:br/.test(englishHeader), "English header contains a manual line break");
+  assert(/<w:sz w:val="26"\/>/.test(englishHeader), "English header is not 13pt (26 half-points)");
+  console.log("header: Arabic and English each on one line, correct size");
 
   // 3. Title centred, bold and underlined.
   const title = find("TO WHOM IT MAY CONCERN");
@@ -69,7 +195,8 @@ async function main() {
   assert(/May 2026/.test(textOf(date)), "superscript broke onto its own paragraph");
   console.log("superscript: inline");
 
-  // 6. Images present, floating, uncropped.
+  // 6. Images present, floating, uncropped, and carrying real pixels in their
+  //    lower half (the RGBA decode bug used to blank everything below ~25%).
   const media = Object.keys(zip).filter((key) => key.startsWith("word/media/"));
   const anchors = (xml.match(/<wp:anchor/g) ?? []).length;
   const extents = [...xml.matchAll(/<wp:extent cx="(\d+)" cy="(\d+)"\/>/g)].map(
@@ -78,31 +205,59 @@ async function main() {
   assert(media.length === 3, `expected 3 images, found ${media.length}`);
   assert(anchors === 3, `expected 3 anchored images, found ${anchors}`);
   const expected = [2, 1, 150 / 70];
+  let mediaIndex = 0;
+  for (const key of media) {
+    const stats = pixelStats(Buffer.from(zip[key]));
+    mediaIndex++;
+    assert(stats.transparent === 0, `${key} has transparent pixels — decode was partial`);
+    assert(stats.ratio > 0.03, `${key} is nearly blank (ink ${(stats.ratio * 100).toFixed(1)}%)`);
+    assert(
+      stats.bottomRatio > 0.02,
+      `${key} has no ink in its lower half (bottom ${(stats.bottomRatio * 100).toFixed(1)}%)`,
+    );
+    const aspect = stats.width / stats.height;
+    assert(
+      expected.some((ratio) => Math.abs(aspect - ratio) / ratio < 0.03),
+      `${key} aspect ${aspect.toFixed(2)} does not match source`,
+    );
+  }
   for (const ratio of expected) {
     assert(
       extents.some((value) => Math.abs(value - ratio) / ratio < 0.03),
       `image with aspect ${ratio.toFixed(2)} missing or distorted`,
     );
   }
-  const sizes = await Promise.all(
-    media.map(async (key) => {
-      const image = await loadImage(Buffer.from(zip[key]));
-      return image.width / image.height;
-    }),
-  );
-  assert(sizes.length === 3, "image bitmaps missing");
-  console.log(`images ${media.length} anchored, ${sizes.length} bitmaps uncropped`);
+  console.log(`images ${media.length} anchored, ${mediaIndex} with full pixel content`);
 
-  // 7. Only the real ruled table is a table; the footer is paragraphs.
+  // 7. Letterhead divider rules survive as coloured paragraph borders.
+  const headerBorder = /<w:pBdr>[\s\S]*?<\/w:pBdr>/.exec(englishHeader)?.[0] ?? "";
+  assert(/<w:bottom /.test(headerBorder), "header divider (bottom border) missing");
+  const headerColor = /<w:bottom [^>]*w:color="([0-9a-fA-F]{6})"/.exec(headerBorder)?.[1] ?? "";
+  assert(isGreen(headerColor), `header divider colour ${headerColor || "none"} is not green`);
+  const footerParagraph = find("P.O Box 2165");
+  const footerBorder = /<w:pBdr>[\s\S]*?<\/w:pBdr>/.exec(footerParagraph)?.[0] ?? "";
+  assert(/<w:top /.test(footerBorder), "footer divider (top border) missing");
+  const footerColor = /<w:top [^>]*w:color="([0-9a-fA-F]{6})"/.exec(footerBorder)?.[1] ?? "";
+  assert(isGreen(footerColor), `footer divider colour ${footerColor || "none"} is not green`);
+  console.log(`dividers: header #${headerColor}, footer #${footerColor}`);
+
+  // 8. Bilingual footer keeps its LTR tokens intact and only once.
+  assert(/P\.O Box 2165/.test(text), "footer P.O. Box missing");
+  assert(/[\u0600-\u06FF]/.test(footerParagraph), "bilingual footer Arabic missing");
+  const emails = (text.match(/info@example\.com/gi) ?? []).length;
+  assert(emails === 1, `footer email appeared ${emails} times`);
+  assert(/\+966-13-8204311/.test(text), "footer phone number lost");
+  assert(/\+966-13-8204312/.test(text), "footer fax number lost");
+  console.log("footer: phone, fax and a single email preserved");
+
+  // 9. Only the real ruled table is a table.
   const tableCount = (xml.match(/<w:tbl>/g) ?? []).length;
   assert(tableCount === 1, `expected 1 real table, found ${tableCount}`);
   const tables = [...xml.matchAll(/<w:tbl>[\s\S]*?<\/w:tbl>/g)].map((match) => match[0]);
   assert(!tables.some((table) => /P\.O Box/.test(textOf(table))), "footer became a table");
-  assert(/P\.O Box/.test(text), "footer text missing");
-  assert(/[\u0600-\u06FF]/.test(find("P.O Box")), "bilingual footer Arabic missing");
   console.log("footer: paragraphs, not a table");
 
-  // 8. One page in, one page out.
+  // 10. One page in, one page out.
   const sections = (xml.match(/<w:sectPr/g) ?? []).length;
   const pageBreaks = (xml.match(/w:type="page"/g) ?? []).length;
   assert(sections === 1, `expected 1 section, found ${sections}`);

@@ -44,12 +44,18 @@ function decodeToRgba(
   data: Uint8ClampedArray,
 ): Uint8ClampedArray | null {
   const rgba = new Uint8ClampedArray(width * height * 4);
+  // Refuse partially decoded bitmaps instead of embedding corrupted crops.
+  const components = kind === 3 ? 4 : kind === 2 ? 3 : 0;
+  if (components > 0 && data.length < width * height * components) return null;
   if (kind === 3 || data.length === width * height * 4) {
     rgba.set(data.subarray(0, rgba.length));
     return rgba;
   }
   if (kind === 2 || data.length === width * height * 3) {
-    for (let i = 0, p = 0; p < width * height; i += 3, p += 4) {
+    // p walks the RGBA destination, so it must run to width*height*4, not to
+    // the pixel count — otherwise only the first quarter of the image is
+    // filled and the rest turns transparent/black.
+    for (let i = 0, p = 0; p < width * height * 4; i += 3, p += 4) {
       rgba[p] = data[i];
       rgba[p + 1] = data[i + 1];
       rgba[p + 2] = data[i + 2];
