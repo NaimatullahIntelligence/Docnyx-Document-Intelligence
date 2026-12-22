@@ -3,11 +3,27 @@ import { toLogicalText } from "./rtl";
 
 export type TableCell = { text: string; x: number; width: number };
 export type TableRow = { cells: TableCell[]; y: number };
+export type TableSignals = {
+  /** Column starts line up: 1 = perfect, 0 = at the 12pt rejection threshold. */
+  alignment: number;
+  /** Row baselines follow an even pitch: 1 = perfect, 0 = very irregular. */
+  continuity: number;
+  /** Page coverage, normalised so a table spanning 60% of the width scores 1. */
+  width: number;
+  rows: number;
+  columns: number;
+  /** Final blended confidence, 0.2–0.98. */
+  score: number;
+};
+export type TableMethod = "rules" | "alignment" | "ai";
 export type DetectedTable = {
   page: number;
   rows: TableRow[];
   columns: number;
   confidence: number;
+  signals?: TableSignals;
+  /** How the table was found: ruling lines, column alignment, or AI repair. */
+  method?: TableMethod;
   header?: string[];
   /** True when the original page draws ruling lines around the table. */
   bordered: boolean;
@@ -66,6 +82,53 @@ function hasRuling(
   });
 }
 
+function median(values: number[]): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle];
+}
+
+function round(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/**
+ * Scores how much the geometry supports a real table: ruling lines, evenly
+ * spaced rows, consistent column starts and a width that spans the page.
+ */
+function confidenceSignals(
+  rows: TableRow[],
+  columns: number,
+  maxDeviation: number,
+  pageWidth: number,
+  tableWidth: number,
+  bordered: boolean,
+): TableSignals {
+  const alignment = Math.max(0, 1 - maxDeviation / 12);
+  const ys = rows.map((row) => row.y).sort((a, b) => b - a);
+  const gaps = ys.slice(1).map((y, index) => ys[index] - y).filter((gap) => gap > 0);
+  const pitch = median(gaps);
+  const jitter =
+    gaps.length > 0 ? gaps.reduce((sum, gap) => sum + Math.abs(gap - pitch), 0) / gaps.length : 0;
+  const continuity = pitch > 0 ? Math.max(0, 1 - jitter / (pitch * 0.4)) : 0.4;
+  const width = Math.min(1, tableWidth / Math.max(pageWidth, 1) / 0.6);
+
+  let score = 0.3 + 0.2 * alignment + 0.12 * continuity + 0.06 * width;
+  if (bordered) score += 0.32;
+  if (columns > 10) score -= 0.05;
+  score = Math.min(0.98, Math.max(0.2, score));
+
+  return {
+    alignment: round(alignment),
+    continuity: round(continuity),
+    width: round(width),
+    rows: rows.length,
+    columns,
+    score: round(score),
+  };
+}
+
 export function detectTables(pages: ExtractedPage[]): DetectedTable[] {
   const tables: DetectedTable[] = [];
 
@@ -110,10 +173,12 @@ export function detectTables(pages: ExtractedPage[]): DetectedTable[] {
       const columns = rows[0].cells.length;
       if (rows.some((row) => row.cells.length !== columns)) continue;
       // Column starts must line up across rows (within 12pt).
+      let maxDeviation = 0;
       if (columns > 0) {
         for (let column = 0; column < columns; column++) {
           const xs = rows.map((row) => row.cells[column].x);
-          if (Math.max(...xs) - Math.min(...xs) > 12) {
+          maxDeviation = Math.max(maxDeviation, Math.max(...xs) - Math.min(...xs));
+          if (maxDeviation > 12) {
             rows.length = 0;
             break;
           }
@@ -129,11 +194,14 @@ export function detectTables(pages: ExtractedPage[]): DetectedTable[] {
       if (!bordered && rows.length < MIN_ROWS) continue;
 
       const header = rows[0].cells.map((cell) => cell.text);
+      const signals = confidenceSignals(rows, columns, maxDeviation, page.width, right - left, bordered);
       tables.push({
         page: page.number,
         rows,
         columns,
-        confidence: bordered ? 0.9 : 0.7,
+        confidence: signals.score,
+        signals,
+        method: bordered ? "rules" : "alignment",
         header,
         bordered,
       });

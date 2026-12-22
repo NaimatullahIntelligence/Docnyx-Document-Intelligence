@@ -20,10 +20,10 @@ Shipped:
 - Spreadsheet analysis: column typing, numeric statistics, missing values, duplicate rows, z-score anomalies and time-series detection, with a JSON export
 - Document generation studio: structured brief to DOCX, XLSX, PPTX or PDF, with corporate/minimal/mono themes applied to headings, tables and charts, an optional table of contents (Word TOC field, PowerPoint contents slide, PDF contents list, Excel Contents sheet), and bar/line/pie charts (PowerPoint native charts; Word and PDF drawn as embedded images; Excel data sheet)
 - Custom extraction templates: named field schemas saved in the browser and selectable in the extract-fields tool
+- Table extraction with confidence scoring: every table reports a blended score from ruling-line support, column alignment, row-pitch continuity and page-width coverage, plus the method that found it; when an AI provider is connected, low-confidence tables get a guarded second pass that can re-balance cells but is rejected unless it preserves the exact multiset of source words and numbers, so values can never be invented or lost
 
 Still to build:
 
-- Table reconstruction upgraded from layout heuristics to a model-assisted pass with confidence scoring
 - Self-hosted/GPU document-VLM worker (Oracle Cloud) for offline, high-volume vision OCR, keeping the API-provider tier as the zero-hardware default
 - Broader benchmark corpus (Arabic, Urdu, mixed RTL/LTR, handwriting) comparing Tesseract, CPU models and vision providers
 - Arabic-English mixed pipelines beyond analysis: automatic RTL/LTR layout arbitration for edited output, and stamp/signature detection inside OCR-only scans where no image is embedded

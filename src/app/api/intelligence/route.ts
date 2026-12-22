@@ -5,6 +5,7 @@ import { extractLabelledFields } from "@/lib/ai/fields";
 import { tokenize } from "@/lib/ai/retrieval";
 import { diffDocuments, compareKeyValues } from "@/lib/ai/compare";
 import { aiConfigured, chatCompletion, chatJson } from "@/lib/ai/provider";
+import { repairTablesWithAi } from "@/lib/ai/table-repair";
 import { buildLayoutTranslatedPdf, translateLinesWithAi, TranslatePdfError } from "@/lib/pdf/translate";
 import { base64, decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
 
@@ -138,22 +139,39 @@ export async function POST(request: Request) {
       case "extractTables": {
         const pdf = document.pdf;
         if (!pdf) return jsonResponse({ ok: false, error: "Table extraction currently supports PDF files." }, 422);
-        const tables = detectTables(pdf.pages).map((table) => ({
+        let detected = detectTables(pdf.pages);
+        const tableWarnings: string[] = [];
+        let repairProvider: string | undefined;
+        if (aiConfigured() && options.aiRepair !== false && detected.length > 0) {
+          const repair = await repairTablesWithAi(detected);
+          detected = repair.tables;
+          repairProvider = repair.provider;
+          if (repair.failed > 0) {
+            tableWarnings.push(
+              `${repair.failed} table(s) kept the geometry-based result because the AI check could not confirm it.`,
+            );
+          }
+        }
+        const tables = detected.map((table) => ({
           page: table.page,
           columns: table.columns,
           confidence: table.confidence,
+          method: table.method ?? (table.bordered ? "rules" : "alignment"),
           header: table.header,
           rows: tablesToMatrix(table),
         }));
         const csv = tables
           .map((table, index) => `# Table ${index + 1} (page ${table.page})\n${table.rows.map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(",")).join("\n")}`)
           .join("\n\n");
+        if (tables.length === 0) {
+          tableWarnings.push("No tables were detected with the layout heuristic. Try PDF to Excel for the full text export.");
+        }
         return jsonResponse({
           ok: true,
           op: body.op,
-          result: { tables },
+          result: { tables, provider: repairProvider },
           files: [{ name: "docnyx-tables.csv", mime: "text/csv", data: base64(new TextEncoder().encode(csv)) }],
-          warnings: tables.length === 0 ? ["No tables were detected with the layout heuristic. Try PDF to Excel for the full text export."] : [],
+          warnings: tableWarnings,
           timingMs: Date.now() - started,
         });
       }

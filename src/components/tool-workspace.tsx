@@ -406,14 +406,36 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
   }
 
   if (Array.isArray(result.tables)) {
-    const tables = result.tables as { page: number; columns: number; rows: string[][] }[];
+    const tables = result.tables as {
+      page: number;
+      columns: number;
+      rows: string[][];
+      confidence?: number;
+      method?: string;
+    }[];
     if (tables.length === 0) return null;
     return (
       <div className="space-y-4">
         {tables.map((table, index) => (
           <div key={index} className="overflow-x-auto rounded-xl border bg-card p-4">
-            <p className="mb-2 text-xs font-medium text-muted-foreground">
-              Table {index + 1} — page {table.page} — {table.columns} columns
+            <p className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <span>
+                Table {index + 1} — page {table.page} — {table.columns} columns
+              </span>
+              {typeof table.confidence === "number" ? (
+                <Badge variant="secondary" className="text-[10px]">
+                  confidence {(table.confidence * 100).toFixed(0)}%
+                </Badge>
+              ) : null}
+              {table.method ? (
+                <Badge variant="outline" className="text-[10px]">
+                  {table.method === "ai"
+                    ? "AI checked"
+                    : table.method === "rules"
+                      ? "ruled grid"
+                      : "aligned columns"}
+                </Badge>
+              ) : null}
             </p>
             <table className="w-full border-collapse text-sm">
               <tbody>

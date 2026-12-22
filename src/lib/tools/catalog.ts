@@ -543,7 +543,15 @@ export const TOOLS: Tool[] = [
     multiple: false,
     featured: true,
     requiresAi: false,
-    options: [],
+    options: [
+      {
+        key: "aiRepair",
+        label: "Verify tables with AI",
+        type: "toggle",
+        default: true,
+        help: "When an AI provider is connected, low-confidence tables get a second pass that can re-balance cells. Values can never be added or removed.",
+      },
+    ],
     seo: {
       title: "Extract Tables from PDF — CSV & JSON Export",
       description: "Detect and extract tables from PDF documents. Download CSV or JSON with page references.",
