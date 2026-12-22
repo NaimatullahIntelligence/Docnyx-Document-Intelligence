@@ -450,6 +450,24 @@ function buildLine(
 
   if (splitAt <= 0) lineText = dedupeEmails(runs, lineText);
 
+  // Never lose an address that exists in the source line: the direction
+  // heuristics can drop an email that sits between Arabic glyphs, so re-attach
+  // any source address missing from the rebuilt text exactly once.
+  const sourceEmails = new Map<string, string>();
+  for (const item of usable) {
+    for (const match of item.text.matchAll(EMAIL_PATTERN)) {
+      sourceEmails.set(match[0].toLowerCase(), match[0]);
+    }
+  }
+  if (sourceEmails.size > 0) {
+    const present = lineText.toLowerCase();
+    for (const [key, email] of sourceEmails) {
+      if (present.includes(key)) continue;
+      lineText += `${lineText ? " " : ""}${email}`;
+      runs.push({ text: `${runs.length ? " " : ""}${email}`, fontSize: baseSize, rtl: false });
+    }
+  }
+
   const left = Math.min(...usable.map((item) => item.x));
   const right = Math.max(...usable.map((item) => item.x + item.width));
   const width = right - left;

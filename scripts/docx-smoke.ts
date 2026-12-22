@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { inflateSync } from "node:zlib";
 import { unzipSync } from "fflate";
@@ -7,10 +9,48 @@ import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { runOperation } from "../src/lib/server/operations";
 import { extractPdf, openPdf } from "../src/lib/pdf/extract";
-import { createLetterheadPdf } from "./fixtures/letterhead";
+import { pdfToDocx } from "../src/lib/pdf/docx";
+import { createLetterheadPdf, createLongBodyLetterheadPdf } from "./fixtures/letterhead";
 
 async function fixture(): Promise<Uint8Array> {
   return createLetterheadPdf();
+}
+
+/**
+ * Render a DOCX with LibreOffice headless and report its page count. Returns
+ * null when LibreOffice is unavailable, so the smoke falls back to structural
+ * checks instead of pretending it rendered anything.
+ */
+async function renderedPages(docx: Uint8Array): Promise<number | null> {
+  let dir: string;
+  try {
+    dir = mkdtempSync(path.join(tmpdir(), "docnyx-pagefit-"));
+  } catch {
+    return null;
+  }
+  try {
+    execFileSync("soffice", ["--version"], { stdio: "ignore", timeout: 20000 });
+  } catch {
+    return null;
+  }
+  const docxPath = path.join(dir, "out.docx");
+  writeFileSync(docxPath, docx);
+  try {
+    execFileSync(
+      "soffice",
+      ["--headless", "--convert-to", "pdf", "--outdir", dir, docxPath],
+      { stdio: "ignore", timeout: 180000 },
+    );
+    const doc = (await openPdf(new Uint8Array(readFileSync(path.join(dir, "out.pdf"))))) as unknown as {
+      numPages: number;
+      cleanup?: () => Promise<void>;
+    };
+    const pages = doc.numPages;
+    await doc.cleanup?.();
+    return pages;
+  } catch {
+    return null;
+  }
 }
 
 function paragraphs(xml: string): string[] {
@@ -203,6 +243,56 @@ async function checkDigitRepair(): Promise<void> {
   console.log("ToUnicode: corrupted digit table repaired from embedded cmap");
 }
 
+async function checkPageFit(): Promise<void> {
+  const data = await createLongBodyLetterheadPdf();
+  const pdf = await extractPdf(data);
+  assert(pdf.pages.length === 1, "long-body fixture must be one source page");
+  const fitted = Buffer.from(await pdfToDocx(pdf, { data }));
+
+  process.env.DISABLE_FIT = "1";
+  const unfitted = Buffer.from(await pdfToDocx(pdf, { data }));
+  delete process.env.DISABLE_FIT;
+
+  const zip = unzipSync(new Uint8Array(fitted));
+  const xml = new TextDecoder().decode(zip["word/document.xml"]);
+  const text = (await mammoth.extractRawText({ buffer: fitted })).value;
+  const paras = paragraphs(xml);
+
+  const arabicHeader =
+    paras.find((paragraph) => textOf(paragraph).includes("شركة النموذج للتجارة المحدودة")) ?? "";
+  assert(arabicHeader, "long body: Arabic header missing");
+  assert(!/<w:br/.test(arabicHeader), "long body: Arabic header wrapped to a second line");
+  const englishHeader =
+    paras.find((paragraph) => textOf(paragraph).includes("Sample Trading Company Ltd.")) ?? "";
+  assert(englishHeader && !/<w:br/.test(englishHeader), "long body: English header wrapped");
+  assert(/P\.O Box 2165/.test(text), "long body: footer lost after page fit");
+  assert(
+    (text.match(/info@example\.com/gi) ?? []).length === 1,
+    "long body: footer email is not present exactly once",
+  );
+  const sections = (xml.match(/<w:sectPr/g) ?? []).length;
+  assert(sections === 1, `long body: expected 1 section, found ${sections}`);
+  assert(!/w:type="page"/.test(xml), "long body: unexpected explicit page break");
+  console.log("page-fit: long body headers intact, footer present, single section");
+
+  const fittedPages = await renderedPages(fitted);
+  if (fittedPages === null) {
+    console.log("page-fit: LibreOffice unavailable — visual page count NOT verified");
+    return;
+  }
+  assert(fittedPages === 1, `long body rendered ${fittedPages} pages, expected 1`);
+  const unfittedPages = await renderedPages(unfitted);
+  if (unfittedPages === null) {
+    console.log("page-fit: without-fit comparison could not be rendered");
+    return;
+  }
+  assert(
+    unfittedPages > 1,
+    `long-body fixture no longer spills without page-fit (${unfittedPages} pages)`,
+  );
+  console.log(`page-fit: 1 page with fit, ${unfittedPages} without — regression exercised`);
+}
+
 async function main() {
   const data = await fixture();
   const pdf = await extractPdf(data);
@@ -327,6 +417,15 @@ async function main() {
   );
   console.log("footer: phone, fax and a single, separately-spaced email preserved");
 
+  // 8a. The Arabic label survives and the email is an LTR run, not part of the
+  //     right-to-left cluster (which is how it was getting dropped/scrambled).
+  assert(/المملكة العربية السعودية/.test(footerText), "footer Arabic place label missing");
+  const footerRuns = [...footerParagraph.matchAll(/<w:r[ >][\s\S]*?<\/w:r>/g)].map((match) => match[0]);
+  const emailRun = footerRuns.find((run) => /info@example\.com/.test(textOf(run)));
+  assert(emailRun, "footer email run missing");
+  assert(!/<w:rtl\/>/.test(emailRun), "footer email run is right-to-left");
+  console.log("footer: Arabic label and left-to-right email run verified");
+
   // 8b. Page-anchored images must live in their own non-bidirectional
   //     paragraph; RTL paragraphs mirror page-relative offsets in Word and
   //     LibreOffice, which flips the whole letterhead.
@@ -363,6 +462,10 @@ async function main() {
 
   // 11. A wrong embedded ToUnicode digit table is repaired from the font cmap.
   await checkDigitRepair();
+
+  // 12. Page-fit budgeting: a long one-page letter must stay one page, and the
+  //     fixture must actually spill without the fit pass so it keeps testing it.
+  await checkPageFit();
 
   console.log("\ndocx smoke passed");
 }

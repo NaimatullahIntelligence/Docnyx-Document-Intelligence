@@ -233,3 +233,128 @@ export async function createLetterheadPdf(): Promise<Uint8Array> {
 
   return pdf.save();
 }
+
+/**
+ * A one-page bilingual letter with a longer body laid out as many separate
+ * paragraphs. Faithful spacing makes the reflowed Word flow taller than the
+ * page (each single-line paragraph inflates its block gap), so the page-fit
+ * pass has to compress it back to one page. Without that pass the footer
+ * spills alone onto a second page — the regression this guards against.
+ */
+export async function createLongBodyLetterheadPdf(): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  pdf.registerFontkit(fontkit);
+  const page = pdf.addPage([595.56, 842.52]);
+  const regular = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const arabicBytes = readFileSync(path.join(process.cwd(), "src/assets/fonts/DejaVuSans.ttf"));
+  const arabic = await pdf.embedFont(arabicBytes, { subset: true });
+  const green = rgb(0.392, 0.608, 0.247);
+  const black = rgb(0, 0, 0);
+
+  const logo = await pdf.embedJpg(
+    await makeJpeg(120, 60, (ctx) => {
+      ctx.fillStyle = "#649b3f";
+      ctx.fillRect(4, 4, 112, 52);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(12, 12, 96, 36);
+    }),
+  );
+  const stamp = await pdf.embedJpg(
+    await makeJpeg(140, 140, (ctx) => {
+      ctx.strokeStyle = "#2f6f9f";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(70, 70, 58, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#2f6f9f";
+      ctx.fillRect(40, 64, 60, 10);
+    }),
+  );
+  const signature = await pdf.embedJpg(
+    await makeJpeg(150, 70, (ctx) => {
+      ctx.strokeStyle = "#1f2937";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(10, 50);
+      ctx.bezierCurveTo(40, 10, 70, 65, 100, 30);
+      ctx.stroke();
+    }),
+  );
+
+  page.drawImage(logo, { x: 40, y: 754, width: 50, height: 25 });
+  page.drawText("شركة النموذج للتجارة المحدودة", {
+    x: 300,
+    y: 778,
+    size: 16,
+    font: arabic,
+    color: green,
+  });
+  page.drawText("Sample Trading Company Ltd.", {
+    x: 120,
+    y: 756,
+    size: 13,
+    font: bold,
+    color: green,
+  });
+  page.drawLine({ start: { x: 54, y: 746 }, end: { x: 558, y: 746 }, thickness: 0.8, color: green });
+
+  page.drawText("17th May 2026", { x: 54, y: 706, size: 12, font: regular, color: black });
+  page.drawText("TO WHOM IT MAY CONCERN", { x: 54, y: 676, size: 13, font: bold, color: black });
+
+  const phrases = [
+    "This is to certify that Mr. Naimatullah, holding ID No. 2611055829, was employed with our organisation.",
+    "During his tenure he was deployed on the Al Waha DBN Project at the Sipchem West Park, Al Jubail.",
+    "He effectively coordinated manpower, monitored installation activities and ensured compliance.",
+    "Throughout his employment he demonstrated strong leadership and technical knowledge.",
+    "He proved to be a reliable, hardworking and dedicated professional whose contributions were valued.",
+  ];
+  let y = 650;
+  for (let index = 0; index < 18; index++) {
+    page.drawText(phrases[index % phrases.length].slice(0, 96), {
+      x: 54,
+      y,
+      size: 10,
+      font: regular,
+      color: black,
+    });
+    y -= 22;
+  }
+
+  const signY = y - 14;
+  page.drawText("For and on behalf of", { x: 54, y: signY, size: 10, font: bold, color: black });
+  page.drawText("Sample Trading Company Ltd.", { x: 54, y: signY - 16, size: 10, font: bold, color: black });
+  page.drawImage(signature, { x: 54, y: signY - 60, width: 60, height: 28 });
+  page.drawImage(stamp, { x: 150, y: signY - 88, width: 70, height: 70 });
+  page.drawText("___________________", { x: 54, y: signY - 96, size: 10, font: regular, color: black });
+  page.drawText("Yan Weibing", { x: 54, y: signY - 110, size: 10, font: regular, color: black });
+  page.drawText("Project Manager", { x: 54, y: signY - 124, size: 10, font: regular, color: black });
+
+  page.drawLine({ start: { x: 54, y: 78 }, end: { x: 558, y: 78 }, thickness: 0.8, color: green });
+  page.drawText("P.O Box 2165 - Al-khobar 34413 - Kingdom of Saudi Arabia", {
+    x: 54,
+    y: 64,
+    size: 8,
+    font: regular,
+    color: green,
+  });
+  page.drawText("info@example.com", { x: 330, y: 64, size: 8, font: regular, color: green });
+  page.drawText("المملكة العربية السعودية - الخبر", {
+    x: 430,
+    y: 64,
+    size: 8,
+    font: arabic,
+    color: green,
+  });
+  page.drawText("Tel: +966-13-8204311  Fax: +966-13-8204312", {
+    x: 54,
+    y: 50,
+    size: 8,
+    font: regular,
+    color: green,
+  });
+  page.drawText("+966-13-8204311", { x: 430, y: 50, size: 8, font: regular, color: green });
+  page.drawText("هاتف", { x: 530, y: 50, size: 8, font: arabic, color: green });
+
+  return pdf.save();
+}

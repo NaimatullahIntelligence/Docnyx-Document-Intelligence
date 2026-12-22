@@ -7,7 +7,7 @@ grounded in the pages they came from.
 
 | Area | Tools |
 | --- | --- |
-| Conversion | PDF → Word (editable styled text with bold/italic/underline/colour, centred/justified paragraphs, floating logo/stamp/signature images, real Word tables, scanned pages kept as images, visual-order Arabic fixed to logical order) · PDF → Excel, CSV, text, HTML, images · images → PDF · Word → PDF |
+| Conversion | PDF → Word (editable styled text with bold/italic/underline/colour, centred/justified paragraphs, floating logo/stamp/signature images, real Word tables, scanned pages kept as images, visual-order Arabic fixed to logical order, longer letters compressed to keep their original page count with sign-off and footer intact) · PDF → Excel, CSV, text, HTML, images · images → PDF · Word → PDF |
 | PDF operations | merge, split, extract pages, rotate, compress, page numbers, watermark |
 | OCR | images and scanned PDFs in any Tesseract language, auto language/orientation, confidence scores |
 | Intelligence | summarise, extract tables, extract entities, classify, extract fields to JSON/CSV, compare documents |

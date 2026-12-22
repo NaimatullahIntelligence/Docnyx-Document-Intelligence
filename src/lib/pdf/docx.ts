@@ -177,7 +177,53 @@ function runFont(fontFamily: string | undefined, rtl: boolean): string {
   return fontFamily === "serif" ? SERIF_FONT : SANS_FONT;
 }
 
-function buildRuns(line: ExtractedLine): TextRun[] {
+/**
+ * Measure how wide a line will be with the fonts Word/LibreOffice actually
+ * substitute. The source lines were authored for their original fonts; a wider
+ * substitute (or a different Arabic face) makes a header wrap and pushes the
+ * whole page over its budget. We keep a metric-compatible face per target font
+ * (Carlito for Calibri, Liberation Serif for Times New Roman) so the estimate
+ * matches the rendered result without needing the proprietary originals.
+ */
+const measureCanvas = createCanvas(8, 8);
+const measureContext = measureCanvas.getContext("2d");
+const METRIC_FONT: Record<string, string> = {
+  Calibri: "Carlito",
+  "Times New Roman": "Liberation Serif",
+  Arial: "Arial",
+};
+let measureAvailable = true;
+
+function measureRunsWidth(line: ExtractedLine, sizeScale = 1): number {
+  if (!measureAvailable) return 0;
+  let width = 0;
+  try {
+    for (const run of line.runs) {
+      if (!run.text.trim()) continue;
+      const size = Math.max(1, (run.fontSize || line.fontSize) * sizeScale);
+      const family = METRIC_FONT[runFont(run.fontFamily, Boolean(run.rtl))] ?? runFont(run.fontFamily, Boolean(run.rtl));
+      measureContext.font = `${run.bold ? "bold " : ""}${size}px "${family}"`;
+      width += measureContext.measureText(run.text).width;
+    }
+  } catch {
+    measureAvailable = false;
+    return 0;
+  }
+  return width;
+}
+
+/**
+ * Scale a line down (never below 92% of the source size) so it fits the
+ * available text width and does not wrap. Returns 1 when it already fits or
+ * when metrics are unavailable.
+ */
+function fitScale(line: ExtractedLine, availableWidthPt: number): number {
+  const width = measureRunsWidth(line);
+  if (!width || width <= availableWidthPt) return 1;
+  return Math.min(1, Math.max(0.92, availableWidthPt / width));
+}
+
+function buildRuns(line: ExtractedLine, sizeScale = 1): TextRun[] {
   const runs: TextRun[] = [];
   let sawLtr = false;
   let insertedTab = false;
@@ -195,7 +241,7 @@ function buildRuns(line: ExtractedLine): TextRun[] {
         italics: run.italic || undefined,
         underline: line.underline ? { type: UnderlineType.SINGLE } : undefined,
         color: run.color,
-        size: Math.max(2, Math.round((run.fontSize || line.fontSize) * 2)),
+        size: Math.max(2, Math.round((run.fontSize || line.fontSize) * sizeScale * 2)),
         superScript: run.superscript || undefined,
         subScript: run.subscript || undefined,
         rightToLeft: run.rtl || undefined,
@@ -206,7 +252,7 @@ function buildRuns(line: ExtractedLine): TextRun[] {
     );
   }
   if (runs.length === 0) {
-    runs.push(new TextRun({ text: line.text, size: Math.max(2, Math.round(line.fontSize * 2)) }));
+    runs.push(new TextRun({ text: line.text, size: Math.max(2, Math.round(line.fontSize * sizeScale * 2)) }));
   }
   return runs;
 }
@@ -318,6 +364,144 @@ function imageParagraph(images: PdfImage[], pageBreakBefore: boolean): Paragraph
   });
 }
 
+type ParagraphSpec = {
+  kind: "paragraph";
+  lines: ExtractedLine[];
+  alignment: Align;
+  afterTwip: number;
+  lineTwip: number;
+  exact: boolean;
+  baseSize: number;
+  keepNext: boolean;
+  indentTwip: number;
+  availablePt: number;
+  scales: number[];
+  pageBreakBefore: boolean;
+  border: object | undefined;
+  bilingual: boolean;
+  bidi: boolean;
+};
+
+type FlowItem =
+  | ParagraphSpec
+  | { kind: "raw"; node: Paragraph | Table; heightPt: number };
+
+/** Natural height of one visual line in points for a paragraph spec. */
+function naturalLineHeight(spec: ParagraphSpec): number {
+  if (spec.exact) return Math.max(spec.baseSize, spec.lineTwip / 20);
+  return Math.max(spec.baseSize, (spec.lineTwip / 240) * 1.2 * spec.baseSize);
+}
+
+/** Height of the minimum (fully compressed) line in points. */
+function minimumLineHeight(spec: ParagraphSpec): number {
+  return spec.exact ? spec.baseSize : 1.2 * spec.baseSize;
+}
+
+function paragraphHeight(spec: ParagraphSpec, afterScale: number, lineScale: number): number {
+  const natural = naturalLineHeight(spec);
+  const min = Math.min(natural, minimumLineHeight(spec));
+  const lineHeight = min + (natural - min) * lineScale;
+  let visualLines = 0;
+  spec.lines.forEach((line, index) => {
+    const width = measureRunsWidth(line, spec.scales[index] ?? 1);
+    const available = spec.availablePt;
+    visualLines += width > 0 && width > available ? Math.max(1, Math.ceil(width / available)) : 1;
+  });
+  return visualLines * lineHeight + (spec.afterTwip / 20) * afterScale;
+}
+
+/**
+ * Fit each reconstructed page to the usable height of the Word page. The main
+ * failure mode is a longer letter whose reflowed content (wrapped source lines,
+ * accumulated block spacing) exceeds one page and spills the footer onto a
+ * second page. Spacing is compressed first (never below 40% of the measured
+ * value), then line height toward single spacing; font size is left to the
+ * width fit so headers never shrink twice.
+ */
+function fitPage(flow: FlowItem[], usableHeightPt: number): { afterScale: number; lineScale: number } {
+  const paragraphs = flow.filter((item): item is ParagraphSpec => item.kind === "paragraph");
+  if (paragraphs.length === 0) return { afterScale: 1, lineScale: 1 };
+  if (process.env.DISABLE_FIT === "1") return { afterScale: 1, lineScale: 1 };
+  const total = (afterScale: number, lineScale: number) =>
+    flow.reduce(
+      (sum, item) =>
+        sum + (item.kind === "paragraph" ? paragraphHeight(item, afterScale, lineScale) : item.heightPt),
+      0,
+    );
+  if (process.env.DEBUG_FIT) {
+    console.error(
+      `[fit] estimated ${total(1, 1).toFixed(1)}pt vs usable ${usableHeightPt.toFixed(1)}pt`,
+    );
+  }
+  if (total(1, 1) <= usableHeightPt + 0.5) return { afterScale: 1, lineScale: 1 };
+
+  let afterScale = 1;
+  for (let candidate = 1; candidate >= 0.4; candidate -= 0.05) {
+    afterScale = candidate;
+    if (total(candidate, 1) <= usableHeightPt + 0.5) return { afterScale, lineScale: 1 };
+  }
+  afterScale = 0.4;
+  for (let candidate = 1; candidate >= 0; candidate -= 0.05) {
+    if (total(afterScale, candidate) <= usableHeightPt + 0.5) {
+      return { afterScale, lineScale: candidate };
+    }
+  }
+  return { afterScale, lineScale: 0 };
+}
+
+function materializeParagraph(spec: ParagraphSpec, afterScale: number, lineScale: number): Paragraph {
+  let lineValue: number;
+  let lineRule: (typeof LineRuleType)[keyof typeof LineRuleType];
+  if (spec.exact) {
+    const natural = naturalLineHeight(spec);
+    const min = Math.min(natural, minimumLineHeight(spec));
+    const fitted = min + (natural - min) * lineScale;
+    lineValue = Math.max(1, Math.round(fitted * 20));
+    lineRule = LineRuleType.EXACT;
+  } else {
+    const minMultiplier = 240;
+    lineValue = Math.max(minMultiplier, Math.round(minMultiplier + (spec.lineTwip - minMultiplier) * lineScale));
+    lineRule = LineRuleType.AUTO;
+  }
+
+  const runs: TextRun[] = [];
+  const joinWithBreaks = spec.alignment !== "justify";
+  spec.lines.forEach((line, index) => {
+    const scale = spec.scales[index] ?? 1;
+    if (index > 0) {
+      runs.push(
+        joinWithBreaks
+          ? new TextRun({ break: 1 })
+          : new TextRun({ text: " ", size: Math.round(line.fontSize * scale * 2) }),
+      );
+    }
+    runs.push(...buildRuns(line, scale));
+  });
+
+  return new Paragraph({
+    pageBreakBefore: spec.pageBreakBefore || undefined,
+    bidirectional: spec.bidi || undefined,
+    keepNext: spec.keepNext || undefined,
+    border: spec.border as never,
+    alignment: (() => {
+      if (spec.alignment === "center") return AlignmentType.CENTER;
+      if (spec.alignment === "right") return spec.bidi ? AlignmentType.START : AlignmentType.END;
+      if (spec.alignment === "justify") return AlignmentType.BOTH;
+      return AlignmentType.START;
+    })(),
+    indent: spec.indentTwip > 0 ? { left: spec.indentTwip } : undefined,
+    tabStops: spec.bilingual
+      ? [{ type: "right" as const, position: ptToTwip(spec.availablePt) }]
+      : undefined,
+    spacing: {
+      after: Math.max(0, Math.round(spec.afterTwip * afterScale)),
+      line: lineValue,
+      lineRule,
+    },
+    children: runs.length > 0 ? runs : [new TextRun({ text: "" })],
+  });
+}
+
 /**
  * Rebuild a Word document that keeps the PDF's content: styled editable text
  * (bold, italic, colour, underline, superscript), reconstructed paragraphs with
@@ -342,8 +526,11 @@ export async function pdfToDocx(
     return { left: clamp(left), right: clamp(right) };
   })();
   const marginPt = Math.min(margins.left, margins.right);
-  const contentWidthPt = pageWidthPt - marginPt * 2;
-  const contentWidthTwip = ptToTwip(contentWidthPt);
+  const topMarginPt = Math.max(36, marginPt);
+  const bottomMarginPt = Math.max(24, Math.min(36, marginPt));
+  const textWidthPt =
+    pageWidthPt - Math.max(36, margins.left) - Math.max(36, margins.right);
+  const usableHeightPt = pageHeightPt - topMarginPt - bottomMarginPt;
 
   if (options.data) await sampleRuleColors(options.data, pdf.pages).catch(() => undefined);
 
@@ -370,23 +557,22 @@ export async function pdfToDocx(
   }
 
   const children: (Paragraph | Table)[] = [];
-  let firstBlockOnPage = true;
 
   for (const page of pdf.pages) {
-    firstBlockOnPage = true;
-    const breakFor = () => {
-      const value = firstBlockOnPage && children.length > 0;
-      firstBlockOnPage = false;
-      return value;
+    let breakAvailable = children.length > 0;
+    const takeBreak = () => {
+      if (!breakAvailable) return false;
+      breakAvailable = false;
+      return true;
     };
 
     if (renderedScans.has(page.number)) {
       const scan = renderedScans.get(page.number)!;
       const prepared = await shrinkImage(scan, 1300, 1800);
-      const fit = Math.min(1, ptToPx(contentWidthPt) / prepared.width);
+      const fit = Math.min(1, ptToPx(textWidthPt) / prepared.width);
       children.push(
         new Paragraph({
-          pageBreakBefore: breakFor(),
+          pageBreakBefore: takeBreak() || undefined,
           alignment: AlignmentType.CENTER,
           children: [
             new ImageRun({
@@ -425,17 +611,30 @@ export async function pdfToDocx(
     ].sort((a, b) => b.y - a.y || a.kind.localeCompare(b.kind));
 
     const images = includeImages ? imagesByPage.get(page.number) ?? [] : [];
-    let firstParagraphOnPage = true;
+    const rightEdgePt = pageWidthPt - Math.max(36, margins.right);
+    // Reserve the logo's horizontal extent so a right-aligned Arabic header can
+    // never start over it, even when a wider substitute font is used.
+    let logoRightPt = 0;
+    for (const image of images) {
+      if (image.top <= pageHeightPt * 0.22 && image.left < pageWidthPt * 0.5) {
+        logoRightPt = Math.max(logoRightPt, image.left + image.displayWidth);
+      }
+    }
+    const headerWidthPt = Math.max(
+      60,
+      rightEdgePt - Math.max(Math.max(36, margins.left), logoRightPt > 0 ? logoRightPt + 6 : 0),
+    );
+
+    const flow: FlowItem[] = [];
 
     // Emit page-anchored images first, in a non-bidirectional paragraph, so
     // their page-relative offsets are honoured instead of mirrored.
     if (images.length > 0) {
-      children.push(imageParagraph(images, breakFor()));
-      firstParagraphOnPage = false;
+      flow.push({ kind: "raw", node: imageParagraph(images, takeBreak()), heightPt: 2 });
     }
 
     let pending: ExtractedLine[] = [];
-    let nextY: number | null = null;
+    let firstFlush = true;
 
     const flush = (nextTop: number | null) => {
       if (pending.length === 0) return;
@@ -467,54 +666,74 @@ export async function pdfToDocx(
           ? Math.max(200, Math.min(420, Math.round((medianGap / baseSize) * 240)))
           : 276;
 
-      const runs: TextRun[] = [];
-
-      const joinWithBreaks = alignment !== "justify";
-      lines.forEach((line, index) => {
-        if (index > 0) {
-          runs.push(
-            joinWithBreaks
-              ? new TextRun({ break: 1 })
-              : new TextRun({ text: " ", size: Math.round(line.fontSize * 2) }),
-          );
-        }
-        runs.push(...buildRuns(line));
-      });
+      // Fit each source line's width so a wider substitute font does not wrap
+      // it (a wrapped header both breaks the letterhead and overflows the page).
+      // Header lines also reserve their measured left indent so an English
+      // company name stays clear of the logo, exactly as in the source.
+      const leftMarginPt = Math.max(36, margins.left);
+      const singleHeader = lines.length === 1 && lines[0].y >= pageHeightPt * 0.85;
+      const rtlHeader = singleHeader && Boolean(lines[0].rtl);
+      const indentTwip =
+        singleHeader && !rtlHeader && lines[0].x - leftMarginPt > 4
+          ? ptToTwip(lines[0].x - leftMarginPt)
+          : 0;
+      const ltrHeaderAvailable = Math.max(60, textWidthPt - indentTwip / 20);
+      const availableFor = (line: ExtractedLine, rtl: boolean) =>
+        line.y >= pageHeightPt * 0.85
+          ? rtl
+            ? headerWidthPt
+            : ltrHeaderAvailable
+          : textWidthPt;
+      const scales = lines.map((line) => fitScale(line, availableFor(line, Boolean(line.rtl))));
+      const availablePt = singleHeader
+        ? rtlHeader
+          ? headerWidthPt
+          : ltrHeaderAvailable
+        : textWidthPt;
 
       const bilingual = lines.some(
         (line) => line.runs.some((run) => run.rtl) && line.runs.some((run) => !run.rtl),
       );
-      children.push(
-        new Paragraph({
-          pageBreakBefore: firstParagraphOnPage ? breakFor() : undefined,
-          bidirectional: lines.every((line) => line.rtl) || undefined,
-          border: dividerBorder(page, lines, pageWidthPt) as never,
-          alignment: (() => {
-            const bidi = lines.every((line) => line.rtl);
-            if (alignment === "center") return AlignmentType.CENTER;
-            if (alignment === "right") return bidi ? AlignmentType.START : AlignmentType.END;
-            if (alignment === "justify") return AlignmentType.BOTH;
-            return AlignmentType.START;
-          })(),
-          tabStops: bilingual
-            ? [{ type: "right" as const, position: contentWidthTwip }]
-            : undefined,
-          spacing: {
-            after,
-            line: lineValue,
-            lineRule: exactLine ? LineRuleType.EXACT : LineRuleType.AUTO,
-          },
-          children: runs.length > 0 ? runs : [new TextRun({ text: "" })],
-        }),
-      );
-      firstParagraphOnPage = false;
+      // Keep the sign-off block (company line, name, title) and the footer
+      // together so page-fit compression or a reflow cannot split them.
+      const lowestY = Math.min(...lines.map((line) => line.y));
+      const joined = lines.map((line) => line.text).join(" ");
+      const signoffText =
+        /for and on behalf of|sincerely|project manager|general manager/i.test(joined) ||
+        /^_{3,}$/.test(lines[0].text.trim());
+      // Keep only the short sign-off/footer lines together; never pin a long
+      // body paragraph to the next block, or it jumps wholesale to page two.
+      const keepNext = lines.length <= 2 && (lowestY < pageHeightPt * 0.3 || signoffText);
+
+      flow.push({
+        kind: "paragraph",
+        lines,
+        alignment,
+        afterTwip: after,
+        lineTwip: lineValue,
+        exact: exactLine,
+        baseSize,
+        keepNext,
+        indentTwip,
+        availablePt,
+        scales,
+        pageBreakBefore: firstFlush ? takeBreak() : false,
+        border: dividerBorder(page, lines, pageWidthPt),
+        bilingual,
+        bidi: lines.every((line) => line.rtl),
+      });
+      firstFlush = false;
     };
 
     for (const block of blocks) {
       if (block.kind === "table") {
         flush(block.y + 8);
-        if (breakFor()) children.push(new Paragraph({ pageBreakBefore: true, text: "" }));
-        children.push(tableElement(block.table));
+        if (takeBreak()) {
+          flow.push({ kind: "raw", node: new Paragraph({ pageBreakBefore: true, text: "" }), heightPt: 0 });
+        }
+        const rowYs = block.table.rows.map((row) => row.y);
+        const heightPt = Math.max(...rowYs) - Math.min(...rowYs) + 24;
+        flow.push({ kind: "raw", node: tableElement(block.table), heightPt });
         continue;
       }
       const line = block.line;
@@ -525,37 +744,23 @@ export async function pdfToDocx(
     }
     flush(null);
 
-    if (pending.length === 0 && firstParagraphOnPage) {
+    if (flow.length === 0) {
       // Blank page: keep the page break and any floating images alive.
-      const runs: ImageRun[] = images.map(
-        (image) =>
-          new ImageRun({
-            type: "png",
-            data: image.data,
-            transformation: {
-              width: Math.max(1, Math.round(ptToPx(image.displayWidth))),
-              height: Math.max(1, Math.round(ptToPx(image.displayHeight))),
-            },
-            floating: {
-              horizontalPosition: {
-                relative: HorizontalPositionRelativeFrom.PAGE,
-                offset: ptToEmu(Math.max(0, image.left)),
-              },
-              verticalPosition: {
-                relative: VerticalPositionRelativeFrom.PAGE,
-                offset: ptToEmu(Math.max(0, image.top)),
-              },
-              behindDocument: true,
-              allowOverlap: true,
-              wrap: { type: TextWrappingType.NONE },
-            },
-          }),
-      );
-      children.push(
-        new Paragraph({
-          pageBreakBefore: breakFor(),
+      const runs: ImageRun[] = images.map(floatingImage);
+      flow.push({
+        kind: "raw",
+        node: new Paragraph({
+          pageBreakBefore: takeBreak() || undefined,
           children: runs.length > 0 ? runs : [new TextRun({ text: "" })],
         }),
+        heightPt: 0,
+      });
+    }
+
+    const { afterScale, lineScale } = fitPage(flow, usableHeightPt);
+    for (const item of flow) {
+      children.push(
+        item.kind === "paragraph" ? materializeParagraph(item, afterScale, lineScale) : item.node,
       );
     }
   }
@@ -575,12 +780,12 @@ export async function pdfToDocx(
               orientation: pageWidthPt > pageHeightPt ? "landscape" : "portrait",
             },
             margin: {
-              top: ptToTwip(Math.max(36, marginPt)),
+              top: ptToTwip(topMarginPt),
               right: ptToTwip(Math.max(36, margins.right)),
               // The footer often sits inside the measured side margin; keep a
               // slimmer bottom margin so it stays on page one instead of being
               // pushed onto a second page.
-              bottom: ptToTwip(Math.max(24, Math.min(36, marginPt))),
+              bottom: ptToTwip(bottomMarginPt),
               left: ptToTwip(Math.max(36, margins.left)),
             },
           },
