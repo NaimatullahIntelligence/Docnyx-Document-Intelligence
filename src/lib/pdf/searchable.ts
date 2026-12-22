@@ -11,7 +11,7 @@ const UNICODE_FONT_PATHS = [
 
 let cachedUnicodeFont: Uint8Array | null | undefined;
 
-function loadUnicodeFont(): Uint8Array | null {
+export function loadUnicodeFont(): Uint8Array | null {
   if (cachedUnicodeFont !== undefined) return cachedUnicodeFont;
   for (const candidate of UNICODE_FONT_PATHS) {
     try {

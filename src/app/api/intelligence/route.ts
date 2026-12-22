@@ -5,6 +5,7 @@ import { extractLabelledFields } from "@/lib/ai/fields";
 import { tokenize } from "@/lib/ai/retrieval";
 import { diffDocuments, compareKeyValues } from "@/lib/ai/compare";
 import { aiConfigured, chatCompletion, chatJson } from "@/lib/ai/provider";
+import { buildLayoutTranslatedPdf, translateLinesWithAi, TranslatePdfError } from "@/lib/pdf/translate";
 import { base64, decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
 
 export const runtime = "nodejs";
@@ -257,6 +258,59 @@ export async function POST(request: Request) {
             422,
           );
         }
+        // PDFs are translated line-by-line and redrawn in place so the page
+        // layout, images and rules survive the translation.
+        if (files[0]?.mime === "application/pdf" && target !== "zho") {
+          try {
+            const extracted = document.pdf ?? (await extractPdf(files[0].data));
+            const lines = extracted.pages.flatMap((page) => page.lines.map((line) => line.text));
+            const translated = await translateLinesWithAi(lines, names[target] ?? target);
+            const translatable = lines.filter((line) => line.trim().length > 1).length;
+            if (translatable > 0 && translated.failed >= translatable) {
+              return jsonResponse(
+                { ok: false, error: translated.error ?? "The provider did not translate the document." },
+                502,
+              );
+            }
+            const map = new Map<string, string>();
+            lines.forEach((line, index) => map.set(line, translated.translations[index] ?? line));
+            const built = await buildLayoutTranslatedPdf(files[0].data, extracted, map);
+            const warnings = translated.failed
+              ? [`${translated.failed} line(s) could not be translated and kept their source text.`]
+              : undefined;
+            return jsonResponse({
+              ok: true,
+              op: body.op,
+              result: {
+                translation: translated.translations.join("\n"),
+                mode: "layout",
+                target: names[target] ?? target,
+                provider: translated.provider,
+              },
+              meta: {
+                pages: built.stats.pages,
+                translatedLines: built.stats.translated,
+                keptLines: built.stats.kept,
+                target: names[target] ?? target,
+              },
+              warnings,
+              files: [
+                {
+                  name: `docnyx-translated-${target}.pdf`,
+                  mime: "application/pdf",
+                  data: base64(built.pdf),
+                },
+              ],
+              timingMs: Date.now() - started,
+            });
+          } catch (error) {
+            if (error instanceof TranslatePdfError) {
+              return jsonResponse({ ok: false, error: error.message }, error.code === "parse_failed" ? 500 : 422);
+            }
+            throw error;
+          }
+        }
+
         const context = contextOf(pages);
         const result = await chatCompletion(
           [

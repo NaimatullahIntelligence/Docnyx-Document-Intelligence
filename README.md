@@ -48,6 +48,7 @@ bun run smoke        # PDF engine checks (no server needed)
 bun run smoke:docx   # PDF → Word fidelity checks (no server needed)
 bun run verify:docx <file.pdf|dir>  # per-document pages/coverage/footer report
 bun run smoke:mixed  # RTL/LTR direction, Arabic numerals, image roles
+bun run smoke:translate # layout-preserving PDF translation checks (no server needed)
 bun run smoke:api    # live API checks against the dev server
 bun run smoke:generate # document generation checks (no server needed)
 ```
