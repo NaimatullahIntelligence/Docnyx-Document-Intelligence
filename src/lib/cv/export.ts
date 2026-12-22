@@ -4,7 +4,7 @@ import type { CvDocument } from "./model";
 
 export type CvExportOutput = { name: string; mime: string; data: Uint8Array };
 
-function safeFileName(name: string): string {
+export function safeFileName(name: string): string {
   const base = (name || "cv")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")

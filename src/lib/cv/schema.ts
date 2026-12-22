@@ -109,6 +109,19 @@ export const cvExportSchema = z.object({
   format: z.enum(["docx", "pdf", "html"]),
 });
 
+export const coverLetterSchema = z.object({
+  subject: z.string().max(300).optional(),
+  body: z.string().min(1).max(20_000),
+  company: z.string().max(200).optional(),
+  jobTitle: z.string().max(200).optional(),
+});
+
+export const cvPackSchema = z.object({
+  cv: cvDocumentSchema,
+  letter: coverLetterSchema,
+  format: z.enum(["pdf", "docx"]),
+});
+
 export const cvParseSchema = z.object({
   files: z
     .array(

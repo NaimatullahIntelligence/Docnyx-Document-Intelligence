@@ -2,6 +2,7 @@ import { parseCvText, analyseCv } from "../src/lib/cv/analysis";
 import { createEmptyCv } from "../src/lib/cv/model";
 import { renderCvHtml } from "../src/lib/cv/render";
 import { exportCv } from "../src/lib/cv/export";
+import { buildApplicationPack, renderCoverLetterText } from "../src/lib/cv/pack";
 import { matchJob } from "../src/lib/cv/job-match";
 import { buildInterviewPrep } from "../src/lib/cv/interview";
 import { CV_TEMPLATES } from "../src/lib/cv/templates";
@@ -86,3 +87,38 @@ for (const template of CV_TEMPLATES) {
 const empty = createEmptyCv();
 const emptyAnalysis = analyseCv(empty);
 console.log("empty score:", emptyAnalysis.score, "findings:", emptyAnalysis.findings.length);
+
+const letter = {
+  subject: "Application for Senior Data Engineer",
+  company: "Example Co",
+  jobTitle: "Senior Data Engineer",
+  body: "Dear Hiring Team,\n\nI am writing to apply for the Senior Data Engineer role. My work with Kafka and Airflow matches the requirements.\n\nKind regards,",
+};
+
+const letterText = renderCoverLetterText(parsed.cv, letter);
+if (!letterText.includes("Subject: Application for Senior Data Engineer")) {
+  throw new Error("Cover letter text is missing its subject");
+}
+if (!letterText.includes("Amina Haddad")) {
+  throw new Error("Cover letter text is missing the candidate name");
+}
+
+const JSZip = (await import("jszip")).default;
+for (const format of ["pdf", "docx"] as const) {
+  const pack = await buildApplicationPack(parsed.cv, letter, format);
+  if (pack.mime !== "application/zip") throw new Error(`pack/${format} did not return a zip`);
+  if (!pack.name.endsWith("-application-pack.zip")) throw new Error(`pack/${format} has an unexpected name`);
+  const zip = await JSZip.loadAsync(pack.data);
+  const names = Object.keys(zip.files).filter((name) => !zip.files[name].dir);
+  const cvEntry = names.find((name) => name.endsWith(`cv.${format}`));
+  const letterEntry = names.find((name) => name.endsWith(`cover-letter.${format}`));
+  const textEntry = names.find((name) => name.endsWith("cover-letter.txt"));
+  if (!cvEntry || !letterEntry || !textEntry) {
+    throw new Error(`pack/${format} is missing a file: ${names.join(", ")}`);
+  }
+  const cvBytes = await zip.file(cvEntry)!.async("uint8array");
+  if (cvBytes.byteLength < 500) throw new Error(`pack/${format} CV is empty`);
+  const text = await zip.file(textEntry)!.async("string");
+  if (!text.includes("Dear Hiring Team")) throw new Error(`pack/${format} text letter is empty`);
+  console.log("application pack", format, "ok:", names.join(", "));
+}

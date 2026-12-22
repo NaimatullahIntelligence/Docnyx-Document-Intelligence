@@ -228,7 +228,7 @@ export function CoverLetterComposer({
   onGenerated,
 }: {
   cv: CvDocument;
-  onGenerated: (letter: { subject: string; body: string; notes: string[] }) => void;
+  onGenerated: (letter: { subject: string; body: string; notes: string[]; company?: string; jobTitle?: string }) => void;
 }) {
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
@@ -260,7 +260,13 @@ export function CoverLetterComposer({
         setError(data.error ?? "The cover letter could not be drafted.");
         return;
       }
-      onGenerated({ subject: data.subject ?? "", body: data.body, notes: data.notes ?? [] });
+      onGenerated({
+        subject: data.subject ?? "",
+        body: data.body,
+        notes: data.notes ?? [],
+        company: company || undefined,
+        jobTitle: jobTitle || undefined,
+      });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The cover letter could not be drafted.");
     } finally {
