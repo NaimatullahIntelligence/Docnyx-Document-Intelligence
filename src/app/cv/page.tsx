@@ -18,6 +18,12 @@ const AREAS = [
       "Write your CV section by section with a live preview, keep multiple versions, and export to PDF or Word.",
   },
   {
+    href: "/cv/versions",
+    title: "My CV versions",
+    description:
+      "Open, duplicate or delete the CVs saved to your account. Tailor a copy for each role without changing the original.",
+  },
+  {
     href: "/cv/templates",
     title: "Template library",
     description:
@@ -39,7 +45,7 @@ const AREAS = [
     href: "/cv/job-match",
     title: "CV and job matcher",
     description:
-      "Paste a job description and see which requirements your CV already covers, which terms are missing and the evidence behind each match.",
+      "Paste a job description and see which requirements your CV already covers, which terms are missing, the evidence behind each match and practice interview questions.",
   },
   {
     href: "/cv/cover-letter",

@@ -3,6 +3,7 @@ import { createEmptyCv } from "../src/lib/cv/model";
 import { renderCvHtml } from "../src/lib/cv/render";
 import { exportCv } from "../src/lib/cv/export";
 import { matchJob } from "../src/lib/cv/job-match";
+import { buildInterviewPrep } from "../src/lib/cv/interview";
 import { CV_TEMPLATES } from "../src/lib/cv/templates";
 
 const SAMPLE = `Amina Haddad
@@ -62,6 +63,14 @@ const match = matchJob(parsed.cv, { title: "Senior Data Engineer", text: job });
 console.log("match score:", match.score);
 console.log("matched:", match.matchedKeywords.slice(0, 12));
 console.log("missing:", match.missingKeywords.slice(0, 12));
+
+const prep = buildInterviewPrep(parsed.cv, {
+  title: "Senior Data Engineer",
+  company: "Example Co",
+  text: job,
+});
+if (prep.questions.length === 0) throw new Error("Interview prep produced no questions");
+console.log("interview questions:", prep.questions.length, "groups:", [...new Set(prep.questions.map((q) => q.group))]);
 
 for (const template of CV_TEMPLATES) {
   const cv = { ...parsed.cv, templateId: template.id, id: "smoke" };

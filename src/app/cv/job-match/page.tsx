@@ -5,8 +5,8 @@ import { CvJobMatchClient } from "./cv-job-match-client";
 export const metadata: Metadata = {
   title: "Compare Your CV with a Job Description — DOCNYX",
   description:
-    "Paste a job description and see which requirements your CV covers, which terms are missing and the evidence behind each match.",
-  keywords: ["cv vs job description", "cv matcher", "resume job description comparison"],
+    "Paste a job description and see which requirements your CV covers, which terms are missing, the evidence behind each match and practice interview questions.",
+  keywords: ["cv vs job description", "cv matcher", "resume job description comparison", "interview preparation questions"],
 };
 
 export default function CvJobMatchPage() {
@@ -25,6 +25,8 @@ export default function CvJobMatchPage() {
         <p className="mt-3 text-muted-foreground">
           The comparison is derived from your own CV text, so you can see why each term matched. Coverage is not a
           prediction of hiring — treat the missing terms as prompts to check your own experience, not as words to add.
+          You can also generate practice interview questions from your CV and the description; they are prompts to
+          rehearse with, not predictions of what an employer will ask.
         </p>
       </div>
 

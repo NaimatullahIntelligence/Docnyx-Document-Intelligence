@@ -33,13 +33,15 @@ Blueprint Module 16 (Section 18) is live:
 - Job-description matcher: requirement extraction, evidence snippets from the user's own CV, keyword coverage and a requirement-by-requirement score
 - Optional AI assist (bullet rewrite, CV tailoring, cover-letter draft) with strict "never invent qualifications, employers, dates, metrics or achievements" instructions and clearly labelled suggestions that require explicit user approval before replacing content
 - Signed-in CV version storage (`cvs` table) with list, load, rename/update and delete, scoped to the session user
-- Dedicated routes: `/cv`, `/cv/builder`, `/cv/templates`, `/cv/import`, `/cv/intelligence`, `/cv/job-match`, `/cv/cover-letter`
+- Version manager at `/cv/versions`: open, duplicate into a new tailored copy, or delete saved CVs
+- Interview preparation: practice prompts built from the job description, the CV's own evidence and the gaps between them, with an explicit "not a prediction" disclaimer
+- Dedicated routes: `/cv`, `/cv/builder`, `/cv/templates`, `/cv/import`, `/cv/intelligence`, `/cv/job-match`, `/cv/cover-letter`, `/cv/versions`
 
 Still to build in this pillar:
 
 - Country packs with reviewed regional conventions (paper size, photo and personal-detail norms)
 - Application pack export (tailored CV plus cover letter in one download)
-- Interview preparation questions derived from the target role
+- Application email and follow-up letter generators
 - Premium template gating and fair-use limits once billing and entitlements exist
 - Retention controls and a documented deletion schedule for stored CVs, beyond the current per-version delete
 

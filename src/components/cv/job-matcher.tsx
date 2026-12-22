@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Loader2, Target } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, MessageSquare, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,6 +17,13 @@ type MatchResponse = {
   summary?: string;
 };
 
+type InterviewResponse = {
+  ok: boolean;
+  error?: string;
+  questions?: { group: string; prompt: string }[];
+  disclaimer?: string;
+};
+
 export function JobMatcher({ cv }: { cv: CvDocument }) {
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
@@ -24,6 +31,9 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MatchResponse | null>(null);
+  const [interviewBusy, setInterviewBusy] = useState(false);
+  const [interviewError, setInterviewError] = useState<string | null>(null);
+  const [interview, setInterview] = useState<InterviewResponse | null>(null);
 
   async function compare() {
     if (!jobDescription.trim()) {
@@ -32,6 +42,8 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
     }
     setBusy(true);
     setError(null);
+    setInterview(null);
+    setInterviewError(null);
     try {
       const res = await fetch("/api/cv/match", {
         method: "POST",
@@ -50,6 +62,42 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
       setBusy(false);
     }
   }
+
+  async function prepareInterview() {
+    if (!jobDescription.trim()) {
+      setInterviewError("Paste the job description first.");
+      return;
+    }
+    setInterviewBusy(true);
+    setInterviewError(null);
+    try {
+      const res = await fetch("/api/cv/interview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cv, jobTitle, company, jobDescription }),
+      });
+      const data = (await res.json()) as InterviewResponse;
+      if (!data.ok || !data.questions) {
+        setInterviewError(data.error ?? "Could not prepare questions.");
+        return;
+      }
+      setInterview(data);
+    } catch (caught) {
+      setInterviewError(caught instanceof Error ? caught.message : "Could not prepare questions.");
+    } finally {
+      setInterviewBusy(false);
+    }
+  }
+
+  const interviewGroups = (interview?.questions ?? []).reduce<{ group: string; prompts: string[] }[]>(
+    (groups, question) => {
+      const existing = groups.find((candidate) => candidate.group === question.group);
+      if (existing) existing.prompts.push(question.prompt);
+      else groups.push({ group: question.group, prompts: [question.prompt] });
+      return groups;
+    },
+    [],
+  );
 
   return (
     <div className="space-y-5">
@@ -182,6 +230,53 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
               </ul>
             </section>
           ) : null}
+
+          <section className="rounded-xl border bg-card p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold">Interview preparation</h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Practice prompts derived from your CV and this description. They are not predictions of what an
+                  employer will ask.
+                </p>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => void prepareInterview()} disabled={interviewBusy}>
+                {interviewBusy ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <MessageSquare className="mr-2 h-4 w-4" />
+                )}
+                {interviewBusy ? "Preparing…" : interview ? "Regenerate questions" : "Prepare questions"}
+              </Button>
+            </div>
+
+            {interviewError ? (
+              <p className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                {interviewError}
+              </p>
+            ) : null}
+
+            {interviewGroups.length ? (
+              <div className="mt-5 space-y-5">
+                {interviewGroups.map((group) => (
+                  <div key={group.group}>
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.group}</h4>
+                    <ul className="mt-2 space-y-2">
+                      {group.prompts.map((prompt, index) => (
+                        <li key={`${group.group}-${index}`} className="rounded-lg border bg-muted/20 p-3 text-sm">
+                          {prompt}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                {interview?.disclaimer ? (
+                  <p className="text-xs text-muted-foreground">{interview.disclaimer}</p>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
         </div>
       ) : null}
     </div>
