@@ -174,7 +174,15 @@ export async function POST(request: Request) {
     const upscale = body.options?.upscale !== false;
     const autoRotate = body.options?.autoRotate !== false;
     const embedImages = body.options?.embedImages !== false;
-    const aiRequested = body.options?.ai === true;
+    const aiMode: "off" | "auto" | "force" =
+      body.options?.aiMode === "force"
+        ? "force"
+        : body.options?.aiMode === "off"
+          ? "off"
+          : body.options?.ai === true
+            ? "auto"
+            : "off";
+    const aiRequested = aiMode !== "off";
 
     const warnings: string[] = [];
     const preprocessing: Record<string, unknown>[] = [];
@@ -240,7 +248,7 @@ export async function POST(request: Request) {
         let words = recognition.words;
         let pageTables: string[][][] | undefined;
 
-        if (aiAvailable && shouldEscalate(recognition)) {
+        if (aiAvailable && (aiMode === "force" || shouldEscalate(recognition))) {
           const vision = await recognizeWithVision(best.oriented, language);
           if (vision.ok) {
             engine = "ai";
@@ -464,7 +472,7 @@ export async function POST(request: Request) {
         let words = recognition.words;
         let pageTables: string[][][] | undefined;
 
-        if (aiAvailable && shouldEscalate(recognition)) {
+        if (aiAvailable && (aiMode === "force" || shouldEscalate(recognition))) {
           const vision = await recognizeWithVision(best.rendered.buffer, language);
           if (vision.ok) {
             engine = "ai";

@@ -16,7 +16,7 @@ Shipped:
 - Arabic/Urdu text normalisation: PDFs that store Arabic in visual glyph order (presentation forms) are converted back to logical reading order, RTL table cells built from word boxes are re-ordered, and incomplete or wrong font ToUnicode tables have their digit mappings repaired from the embedded TrueType cmap, so copied and exported text reads correctly
 - Mixed Arabic/English document analysis: per-line direction (RTL, LTR, bidi or neutral) where weak Arabic-Indic digits never flip a line, Arabic-Indic and Extended Arabic-Indic numeral normalisation, and geometric/colour classification of embedded images into logo, stamp, signature or figure (surfaced as Word alt text)
 - Layout-preserving PDF translation: the translator rewrites each extracted line in place, covering only the source text band so pages, images, rules and margins stay untouched, shrinks a longer translation to the measured line width, and renders Arabic with contextual joining and right-to-left order (lam-alef ligatures, Urdu/Persian forms) while keeping embedded Latin words and digits left-to-right; scanned PDFs are rejected with a run-OCR-first message
-- Labelled OCR benchmark harness (`bun run benchmark:ocr <folder>`) reporting confidence, timing, AI-page counts and character error rate against `<name>.txt` ground truth
+- OCR benchmark and engine-comparison harness (`bun run benchmark:ocr <folder>`) with `--lang`, `--quality`, `--ai` and `--compare` flags: it runs each labelled sample (`<name>.txt` ground truth) through the local Tesseract engine, the auto-escalation pipeline and forced vision, then reports per-sample character error rate, confidence and timing plus a means summary per engine; without an AI provider `--compare` falls back to local only, and `--json out.json` writes the full machine-readable report
 - Spreadsheet analysis: column typing, numeric statistics, missing values, duplicate rows, z-score anomalies and time-series detection, with a JSON export
 - Document generation studio: structured brief to DOCX, XLSX, PPTX or PDF, with corporate/minimal/mono themes applied to headings, tables and charts, an optional table of contents (Word TOC field, PowerPoint contents slide, PDF contents list, Excel Contents sheet), and bar/line/pie charts (PowerPoint native charts; Word and PDF drawn as embedded images; Excel data sheet)
 - Custom extraction templates: named field schemas saved in the browser and selectable in the extract-fields tool
@@ -26,7 +26,6 @@ Shipped:
 Still to build:
 
 - Self-hosted/GPU document-VLM worker (Oracle Cloud) for offline, high-volume vision OCR, keeping the API-provider tier as the zero-hardware default
-- Broader benchmark corpus (Arabic, Urdu, mixed RTL/LTR, handwriting) comparing Tesseract, CPU models and vision providers
 - Arabic-English mixed pipelines beyond analysis: automatic RTL/LTR layout arbitration for edited output
 
 ## Phase 3B — CV, resume and career intelligence (shipped)
