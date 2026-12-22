@@ -1,18 +1,47 @@
 import { renderPdfPages } from "@/lib/pdf/render";
 import { extractPdf } from "@/lib/pdf/extract";
-import { ocrImage, ocrPage, type OcrLanguage } from "@/lib/ocr";
+import {
+  normalizeOcrLanguage,
+  ocrImage,
+  ocrPage,
+  type OcrParagraph,
+} from "@/lib/ocr";
 import { preprocessImage } from "@/lib/ocr/preprocess";
+import { buildOcrDocx } from "@/lib/ocr/docx";
 import { buildSearchablePdf, type SearchablePageInput } from "@/lib/pdf/searchable";
 import { base64, decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
+const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+const QUALITY_DPI: Record<string, number> = {
+  standard: 200,
+  high: 300,
+  maximum: 400,
+};
+
 type OcrRequest = {
   op: string;
   files?: IncomingFile[];
   options?: Record<string, unknown>;
 };
+
+type DocumentPage = {
+  number: number;
+  text: string;
+  confidence: number;
+  paragraphs: OcrParagraph[];
+};
+
+function resolveDpi(value: unknown): number {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Math.max(150, Math.min(400, Math.round(value)));
+  }
+  if (typeof value === "string" && value in QUALITY_DPI) return QUALITY_DPI[value];
+  return QUALITY_DPI.high;
+}
 
 export async function POST(request: Request) {
   const started = Date.now();
@@ -26,11 +55,13 @@ export async function POST(request: Request) {
 
   try {
     const files = decodeFiles(body.files);
-    const lang = (String(body.options?.lang ?? "eng") as OcrLanguage) ?? "eng";
+    const lang = normalizeOcrLanguage(body.options?.lang, body.options?.extraLang);
     const enhance = body.options?.enhance !== false;
     const deskew = body.options?.deskew !== false;
+    const upscale = body.options?.upscale !== false;
 
-    const pages: { number: number; text: string; confidence: number }[] = [];
+    const documentPages: DocumentPage[] = [];
+    const responsePages: { number: number; text: string; confidence: number }[] = [];
     const warnings: string[] = [];
     const preprocessing: Record<string, unknown>[] = [];
 
@@ -38,11 +69,22 @@ export async function POST(request: Request) {
       for (const [index, file] of files.entries()) {
         const source = Buffer.from(file.data);
         const prepared = enhance
-          ? await preprocessImage(source, { binarize: false, deskew })
+          ? await preprocessImage(source, { binarize: false, deskew, upscale })
           : null;
         const input = prepared ? prepared.buffer : source;
         const result = await ocrImage(input, lang);
-        pages.push({ number: index + 1, text: result.text, confidence: result.confidence });
+        const page: DocumentPage = {
+          number: index + 1,
+          text: result.text,
+          confidence: result.confidence,
+          paragraphs: result.paragraphs,
+        };
+        documentPages.push(page);
+        responsePages.push({
+          number: page.number,
+          text: page.text,
+          confidence: page.confidence,
+        });
         if (prepared) {
           preprocessing.push({
             file: file.name,
@@ -50,10 +92,47 @@ export async function POST(request: Request) {
             deskewed: prepared.stats.deskewed,
             skewAngle: prepared.stats.skewAngle,
             contrastGain: prepared.stats.contrastGain,
+            width: prepared.width,
+            height: prepared.height,
           });
         }
       }
+
+      const docx = await buildOcrDocx(documentPages, { title: files[0].name });
+      const text = documentPages
+        .map((page) => `--- Page ${page.number} ---\n${page.text.trim()}`)
+        .join("\n\n");
+      const averageConfidence =
+        documentPages.length > 0
+          ? documentPages.reduce((acc, page) => acc + page.confidence, 0) / documentPages.length
+          : 0;
+
+      if (averageConfidence < 70) {
+        warnings.push(
+          "The average OCR confidence is below 70%. Low-quality scans, handwriting and unusual fonts reduce accuracy — review the extracted text before relying on it.",
+        );
+      }
+
+      return jsonResponse({
+        ok: true,
+        op: body.op,
+        result: {
+          pages: responsePages,
+          averageConfidence: Number(averageConfidence.toFixed(1)),
+          characters: text.length,
+          preprocessing,
+          language: lang,
+          editableDocx: true,
+        },
+        files: [
+          { name: "docnyx-ocr.docx", mime: DOCX_MIME, data: base64(docx) },
+          { name: "docnyx-ocr.txt", mime: "text/plain", data: base64(new TextEncoder().encode(text)) },
+        ],
+        warnings,
+        timingMs: Date.now() - started,
+      });
     } else if (body.op === "ocrPdf") {
+      const dpi = resolveDpi(body.options?.quality);
       const existing = await extractPdf(files[0].data).catch(() => null);
       const nativeTextPages = new Set(
         (existing?.pages ?? [])
@@ -61,7 +140,7 @@ export async function POST(request: Request) {
           .map((page) => page.number),
       );
 
-      const rendered = await renderPdfPages(files[0].data, { scale: 2, format: "jpeg", quality: 0.92 });
+      const rendered = await renderPdfPages(files[0].data, { dpi, format: "png" });
 
       const searchablePages: SearchablePageInput[] = [];
 
@@ -71,14 +150,25 @@ export async function POST(request: Request) {
           : null;
         const input = prepared ? prepared.buffer : page.buffer;
         const result = await ocrPage(input, page.number, lang);
-        pages.push(result);
+        const documentPage: DocumentPage = {
+          number: page.number,
+          text: result.text,
+          confidence: result.confidence,
+          paragraphs: result.paragraphs,
+        };
+        documentPages.push(documentPage);
+        responsePages.push({
+          number: documentPage.number,
+          text: documentPage.text,
+          confidence: documentPage.confidence,
+        });
         searchablePages.push({
           number: page.number,
           words: result.words,
           text: result.text,
           hasText: nativeTextPages.has(page.number),
           viewportTransform: page.viewportTransform,
-          scale: 2,
+          scale: dpi / 72,
           deskew:
             prepared && prepared.stats.deskewed
               ? {
@@ -99,13 +189,19 @@ export async function POST(request: Request) {
         }
       }
 
-      const searchable = await buildSearchablePdf(files[0].data, searchablePages, { scale: 2, title: files[0].name });
-      const text = pages
+      const searchable = await buildSearchablePdf(files[0].data, searchablePages, {
+        scale: dpi / 72,
+        title: files[0].name,
+      });
+      const docx = await buildOcrDocx(documentPages, { title: files[0].name });
+      const text = documentPages
         .map((page) => `--- Page ${page.number} ---\n${page.text.trim()}`)
         .join("\n\n");
 
       const averageConfidence =
-        pages.length > 0 ? pages.reduce((acc, page) => acc + page.confidence, 0) / pages.length : 0;
+        documentPages.length > 0
+          ? documentPages.reduce((acc, page) => acc + page.confidence, 0) / documentPages.length
+          : 0;
 
       if (averageConfidence < 70) {
         warnings.push(
@@ -117,14 +213,18 @@ export async function POST(request: Request) {
         ok: true,
         op: body.op,
         result: {
-          pages,
+          pages: responsePages,
           averageConfidence: Number(averageConfidence.toFixed(1)),
           characters: text.length,
           preprocessing,
+          language: lang,
+          dpi,
           searchablePdf: true,
+          editableDocx: true,
         },
         files: [
           { name: "docnyx-searchable.pdf", mime: "application/pdf", data: base64(searchable) },
+          { name: "docnyx-ocr.docx", mime: DOCX_MIME, data: base64(docx) },
           { name: "docnyx-ocr.txt", mime: "text/plain", data: base64(new TextEncoder().encode(text)) },
         ],
         warnings,
@@ -133,27 +233,6 @@ export async function POST(request: Request) {
     } else {
       return jsonResponse({ ok: false, error: `Unknown operation "${body.op}".` }, 400);
     }
-
-    const text = pages
-      .map((page) => `--- Page ${page.number} ---\n${page.text.trim()}`)
-      .join("\n\n");
-    const averageConfidence =
-      pages.length > 0 ? pages.reduce((acc, page) => acc + page.confidence, 0) / pages.length : 0;
-
-    if (averageConfidence < 70) {
-      warnings.push(
-        "The average OCR confidence is below 70%. Review the extracted text before relying on it.",
-      );
-    }
-
-    return jsonResponse({
-      ok: true,
-      op: body.op,
-      result: { pages, averageConfidence: Number(averageConfidence.toFixed(1)), characters: text.length, preprocessing },
-      files: [{ name: "docnyx-ocr.txt", mime: "text/plain", data: base64(new TextEncoder().encode(text)) }],
-      warnings,
-      timingMs: Date.now() - started,
-    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "OCR failed.";
     return jsonResponse({ ok: false, error: message, timingMs: Date.now() - started }, 500);

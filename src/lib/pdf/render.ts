@@ -3,6 +3,8 @@ import { openPdf } from "./extract";
 
 export type RenderOptions = {
   scale?: number;
+  /** Target render resolution in dots per inch. Overrides `scale` when set. */
+  dpi?: number;
   format?: "png" | "jpeg";
   quality?: number;
 };
@@ -21,7 +23,6 @@ export async function renderPdfPages(
   data: Uint8Array,
   options: RenderOptions & { pages?: number[] } = {},
 ): Promise<RenderedPage[]> {
-  const scale = options.scale ?? 2;
   const format = options.format ?? "png";
   const doc = await openPdf(new Uint8Array(data));
   const wanted = options.pages?.length
@@ -32,6 +33,13 @@ export async function renderPdfPages(
 
   for (const number of wanted) {
     const page = await doc.getPage(number);
+    let scale = options.dpi ? options.dpi / 72 : options.scale ?? 2;
+    if (options.dpi) {
+      // Keep very large pages within a manageable pixel budget.
+      const base = page.getViewport({ scale: 1 });
+      const longest = Math.max(base.width, base.height);
+      if (longest > 0 && longest * scale > 5000) scale = 5000 / longest;
+    }
     const viewport = page.getViewport({ scale });
     const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
     const ctx = canvas.getContext("2d");

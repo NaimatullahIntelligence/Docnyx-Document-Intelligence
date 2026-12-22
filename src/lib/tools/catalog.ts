@@ -34,6 +34,28 @@ export type Tool = {
   seo: { title: string; description: string; keywords: string[] };
 };
 
+const OCR_LANGUAGES: { value: string; label: string }[] = [
+  { value: "eng", label: "English" },
+  { value: "ara", label: "Arabic" },
+  { value: "eng+ara", label: "Arabic + English" },
+  { value: "urd", label: "Urdu" },
+  { value: "fas", label: "Persian (Farsi)" },
+  { value: "hin", label: "Hindi" },
+  { value: "ben", label: "Bengali" },
+  { value: "fra", label: "French" },
+  { value: "deu", label: "German" },
+  { value: "spa", label: "Spanish" },
+  { value: "por", label: "Portuguese" },
+  { value: "ita", label: "Italian" },
+  { value: "rus", label: "Russian" },
+  { value: "tur", label: "Turkish" },
+  { value: "zho", label: "Chinese (Simplified)" },
+  { value: "jpn", label: "Japanese" },
+  { value: "kor", label: "Korean" },
+  { value: "ind", label: "Indonesian" },
+  { value: "msa", label: "Malay" },
+];
+
 export const TOOLS: Tool[] = [
   {
     slug: "pdf-to-word",
@@ -364,7 +386,7 @@ export const TOOLS: Tool[] = [
     name: "OCR Image",
     tagline: "Read text from photos and scans",
     description:
-      "Optical character recognition for images, with English, Arabic and mixed Arabic-English support. Returns the text plus a confidence score.",
+      "Optical character recognition for images and scans in any Tesseract language, with high-resolution upscaling and preprocessing. Returns the text, confidence scores, a searchable layout and an editable Word (.docx) file.",
     category: "ocr",
     icon: "ScanText",
     op: "ocrImage",
@@ -374,24 +396,33 @@ export const TOOLS: Tool[] = [
     featured: true,
     requiresAi: false,
     options: [
-      { key: "lang", label: "Language", type: "select", default: "eng", choices: [
-        { value: "eng", label: "English" },
-        { value: "ara", label: "Arabic" },
-        { value: "eng+ara", label: "Arabic + English" },
-      ] },
+      { key: "lang", label: "Language", type: "select", default: "eng", choices: OCR_LANGUAGES },
+      {
+        key: "extraLang",
+        label: "Additional languages",
+        type: "text",
+        default: "",
+        help: "Optional Tesseract codes, e.g. urd, fas or deu. Missing language data downloads on first use.",
+      },
+      {
+        key: "upscale",
+        label: "Upscale small images",
+        type: "toggle",
+        default: true,
+      },
     ],
     seo: {
-      title: "OCR Image Online — Arabic & English Text Recognition",
-      description: "Extract text from images with OCR. Supports English, Arabic and mixed documents with confidence scores.",
-      keywords: ["ocr online", "image to text", "arabic ocr", "ocr arabic english"],
+      title: "OCR Image Online — Any Language, Editable Word Export",
+      description: "Extract text from images and scans in English, Arabic, Urdu and many more languages. Download editable .docx and text with confidence scores.",
+      keywords: ["ocr online", "image to text", "arabic ocr", "ocr to word", "ocr any language"],
     },
   },
   {
     slug: "ocr-pdf",
     name: "OCR PDF",
-    tagline: "Make scanned PDFs searchable",
+    tagline: "Make scanned PDFs searchable and editable",
     description:
-      "Run OCR on every page of a scanned PDF and return the recognised text with page references and confidence scores.",
+      "Run high-resolution OCR on every page of a scanned PDF in any Tesseract language. Keeps the original pages untouched while adding an invisible text layer, and returns an editable Word (.docx) copy plus plain text.",
     category: "ocr",
     icon: "FileSearch",
     op: "ocrPdf",
@@ -401,16 +432,31 @@ export const TOOLS: Tool[] = [
     featured: true,
     requiresAi: false,
     options: [
-      { key: "lang", label: "Language", type: "select", default: "eng", choices: [
-        { value: "eng", label: "English" },
-        { value: "ara", label: "Arabic" },
-        { value: "eng+ara", label: "Arabic + English" },
-      ] },
+      { key: "lang", label: "Language", type: "select", default: "eng", choices: OCR_LANGUAGES },
+      {
+        key: "extraLang",
+        label: "Additional languages",
+        type: "text",
+        default: "",
+        help: "Optional Tesseract codes, e.g. urd, fas or deu. Missing language data downloads on first use.",
+      },
+      {
+        key: "quality",
+        label: "OCR quality",
+        type: "select",
+        default: "high",
+        choices: [
+          { value: "standard", label: "Standard — 200 DPI (faster)" },
+          { value: "high", label: "High — 300 DPI" },
+          { value: "maximum", label: "Maximum — 400 DPI (slowest)" },
+        ],
+        help: "Higher resolution reads small print and Arabic diacritics better. Maximum is the slowest.",
+      },
     ],
     seo: {
-      title: "OCR PDF — Make Scanned PDFs Searchable",
-      description: "Run OCR on scanned PDF files and extract searchable text with page references and confidence scores.",
-      keywords: ["ocr pdf", "scanned pdf to text", "searchable pdf", "ocr scanned document"],
+      title: "OCR PDF — Searchable PDF & Editable Word, Any Language",
+      description: "Run high-resolution OCR on scanned PDFs in English, Arabic, Urdu and many more languages. Download a searchable PDF and an editable .docx.",
+      keywords: ["ocr pdf", "scanned pdf to text", "searchable pdf", "ocr to word", "ocr arabic pdf"],
     },
   },
   {

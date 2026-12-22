@@ -7,6 +7,7 @@ export type PreprocessOptions = {
   contrast?: boolean;
   binarize?: boolean;
   deskew?: boolean;
+  upscale?: boolean;
 };
 
 export type PreprocessResult = {
@@ -31,13 +32,27 @@ export async function preprocessImage(
   input: Buffer,
   options: PreprocessOptions = {},
 ): Promise<PreprocessResult> {
-  const { grayscale = true, contrast = true, binarize = false, deskew = true } = options;
+  const { grayscale = true, contrast = true, binarize = false, deskew = true, upscale = false } = options;
 
   const image = await loadImage(input);
-  const canvas = createCanvas(image.width, image.height);
+  let width = image.width;
+  let height = image.height;
+  if (upscale) {
+    const longest = Math.max(width, height);
+    if (longest > 0 && longest < 1600) {
+      const factor = Math.min(3, 2000 / longest);
+      width = Math.round(width * factor);
+      height = Math.round(height * factor);
+    }
+  }
+  const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
-  ctx.drawImage(image as never, 0, 0);
-  const source = ctx.getImageData(0, 0, image.width, image.height) as unknown as PixelData;
+  if (width !== image.width || height !== image.height) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+  }
+  ctx.drawImage(image as never, 0, 0, width, height);
+  const source = ctx.getImageData(0, 0, width, height) as unknown as PixelData;
 
   const pixels = source.data;
   const histogram = new Array(256).fill(0);
@@ -90,10 +105,10 @@ export async function preprocessImage(
   let skewAngle = 0;
   let deskewed = false;
   if (deskew) {
-    skewAngle = estimateSkew(ctx, image.width, image.height);
+    skewAngle = estimateSkew(ctx, width, height);
     if (Math.abs(skewAngle) >= 0.4) {
-      const current = ctx.getImageData(0, 0, image.width, image.height) as unknown as PixelData;
-      const rotated = ctx.createImageData(image.width, image.height) as unknown as PixelData;
+      const current = ctx.getImageData(0, 0, width, height) as unknown as PixelData;
+      const rotated = ctx.createImageData(width, height) as unknown as PixelData;
       rotateCanvas(current, skewAngle, rotated);
       ctx.putImageData(rotated as never, 0, 0);
       deskewed = true;
@@ -102,8 +117,8 @@ export async function preprocessImage(
 
   let binarized = false;
   if (binarize) {
-    const threshold = otsuThreshold(ctx.getImageData(0, 0, image.width, image.height));
-    const data = ctx.getImageData(0, 0, image.width, image.height) as unknown as PixelData;
+    const threshold = otsuThreshold(ctx.getImageData(0, 0, width, height));
+    const data = ctx.getImageData(0, 0, width, height) as unknown as PixelData;
     for (let i = 0; i < data.data.length; i += 4) {
       const value = data.data[i] < threshold ? 0 : 255;
       data.data[i] = value;
@@ -118,8 +133,8 @@ export async function preprocessImage(
 
   return {
     buffer: Buffer.from(buffer),
-    width: image.width,
-    height: image.height,
+    width,
+    height,
     stats: {
       grayscale,
       binarized,
