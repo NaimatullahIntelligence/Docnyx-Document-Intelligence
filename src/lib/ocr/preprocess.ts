@@ -92,10 +92,9 @@ export async function preprocessImage(
   if (deskew) {
     skewAngle = estimateSkew(ctx, image.width, image.height);
     if (Math.abs(skewAngle) >= 0.4) {
-      const rotated = rotateCanvas(
-      ctx.getImageData(0, 0, image.width, image.height) as unknown as PixelData,
-      skewAngle,
-    );
+      const current = ctx.getImageData(0, 0, image.width, image.height) as unknown as PixelData;
+      const rotated = ctx.createImageData(image.width, image.height) as unknown as PixelData;
+      rotateCanvas(current, skewAngle, rotated);
       ctx.putImageData(rotated as never, 0, 0);
       deskewed = true;
     }
@@ -223,12 +222,12 @@ function projectionVariance(binary: Uint8Array, width: number, height: number, a
   return variance / rows.length;
 }
 
-function rotateCanvas(image: PixelData, angle: number): PixelData {
+function rotateCanvas(image: PixelData, angle: number, output: PixelData): void {
   const radians = (-angle * Math.PI) / 180;
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);
   const { width, height } = image;
-  const output = { data: new Uint8ClampedArray(width * height * 4), width, height };
+  output.data.fill(0);
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -243,6 +242,4 @@ function rotateCanvas(image: PixelData, angle: number): PixelData {
       output.data[to + 3] = image.data[from + 3];
     }
   }
-
-  return output;
 }

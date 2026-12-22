@@ -13,6 +13,8 @@ export type SearchablePageInput = {
   viewportTransform?: Matrix6;
   /** Render scale fallback when no viewport transform is available. */
   scale?: number;
+  /** Deskew rotation applied to the OCR image before recognition. */
+  deskew?: { angle: number; width: number; height: number };
 };
 
 type InverseMatrix = {
@@ -75,6 +77,32 @@ export async function buildSearchablePdf(
       : fallbackScale;
     const pixelsToPoints = transformScale > 0 ? 1 / transformScale : 1 / fallbackScale;
 
+    const deskew = input.deskew;
+    const toRenderedPixels = (px: number, py: number): [number, number] => {
+      if (!deskew) return [px, py];
+      // Inverse of the rotation used by preprocessImage's rotateCanvas().
+      const radians = (-deskew.angle * Math.PI) / 180;
+      const cos = Math.cos(radians);
+      const sin = Math.sin(radians);
+      const tx = (deskew.width / 2) * (1 - cos) + (deskew.height / 2) * sin;
+      const ty = -(deskew.width / 2) * sin + (deskew.height / 2) * (1 - cos);
+      const dx = px - tx;
+      const dy = py - ty;
+      return [dx * cos + dy * sin, -dx * sin + dy * cos];
+    };
+
+    const mapToPdf = (px: number, py: number): [number, number] => {
+      const [sx, sy] = toRenderedPixels(px, py);
+      if (inverse) {
+        return [
+          inverse.a * sx + inverse.c * sy + inverse.e,
+          inverse.b * sx + inverse.d * sy + inverse.f,
+        ];
+      }
+      const scale = input.scale ?? fallbackScale;
+      return [sx / scale, pageSize.height - sy / scale];
+    };
+
     for (const word of input.words) {
       const text = word.text?.trim();
       if (!text || word.confidence < 30) continue;
@@ -84,21 +112,11 @@ export async function buildSearchablePdf(
       const boxHeight = y1 - y0;
       if (boxWidth <= 0 || boxHeight <= 0) continue;
 
-      let x: number;
-      let y: number;
-      let rotation = 0;
-
-      if (inverse) {
-        x = inverse.a * x0 + inverse.c * y1 + inverse.e;
-        y = inverse.b * x0 + inverse.d * y1 + inverse.f;
-        // In viewport space the text baseline runs along +x. Map that
-        // direction into PDF user space so rotated pages stay aligned.
-        rotation = (Math.atan2(inverse.b, inverse.a) * 180) / Math.PI;
-      } else {
-        const scale = input.scale ?? fallbackScale;
-        x = x0 / scale;
-        y = pageSize.height - y1 / scale;
-      }
+      const [x, y] = mapToPdf(x0, y1);
+      const [nextX, nextY] = mapToPdf(x0 + 1, y1);
+      // The OCR baseline runs along +x in rendered pixels; map that direction
+      // into PDF user space so rotated and deskewed pages stay aligned.
+      const rotation = (Math.atan2(nextY - y, nextX - x) * 180) / Math.PI;
 
       const size = boxHeight * pixelsToPoints;
       if (!Number.isFinite(size) || size <= 0.4 || size > 72) continue;

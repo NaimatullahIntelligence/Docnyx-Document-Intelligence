@@ -79,6 +79,14 @@ export async function POST(request: Request) {
           hasText: nativeTextPages.has(page.number),
           viewportTransform: page.viewportTransform,
           scale: 2,
+          deskew:
+            prepared && prepared.stats.deskewed
+              ? {
+                  angle: prepared.stats.skewAngle,
+                  width: prepared.width,
+                  height: prepared.height,
+                }
+              : undefined,
         });
         if (prepared) {
           preprocessing.push({
