@@ -56,6 +56,25 @@ async function main() {
   const imageDocxText = await extractDocxText(imageDocx.data);
   console.log("image docx text:", JSON.stringify(imageDocxText.replace(/\s+/g, " ").trim().slice(0, 120)));
   if (!imageDocxText.includes("HELLO")) throw new Error("image .docx is missing the recognized text");
+  for (const ext of [".html", ".md", ".json", ".txt", ".xlsx", ".csv"]) {
+    if (!ocr.files?.some((f: any) => f.name.endsWith(ext))) {
+      throw new Error(`image OCR did not return a ${ext} file`);
+    }
+  }
+  const imageXlsx = ocr.files.find((f: any) => f.name.endsWith(".xlsx"));
+  const imageWorkbook = (await import("xlsx")).read(
+    Buffer.from(imageXlsx.data, "base64"),
+    { type: "buffer" },
+  );
+  console.log("image xlsx sheets:", imageWorkbook.SheetNames.join(", "));
+  if (!imageWorkbook.SheetNames.includes("Extracted Text")) {
+    throw new Error("image OCR .xlsx is missing the Extracted Text sheet");
+  }
+  const imageCsv = Buffer.from(
+    ocr.files.find((f: any) => f.name.endsWith(".csv")).data,
+    "base64",
+  ).toString("utf8");
+  if (!imageCsv.includes("HELLO")) throw new Error("image OCR .csv is missing the recognized text");
 
   // 3. Build a scanned-style PDF (image only, no text layer) and OCR it.
   const scanned = await PDFDocument.create();
@@ -83,6 +102,31 @@ async function main() {
   const pdfDocxText = await extractDocxText(pdfDocx.data);
   console.log("pdf docx text:", JSON.stringify(pdfDocxText.replace(/\s+/g, " ").trim().slice(0, 120)));
   if (!pdfDocxText.includes("HELLO")) throw new Error("pdf .docx is missing the recognized text");
+  for (const ext of [".html", ".md", ".json", ".txt", ".xlsx", ".csv"]) {
+    if (!scannedOcr.files?.some((f: any) => f.name.endsWith(ext))) {
+      throw new Error(`pdf OCR did not return a ${ext} file`);
+    }
+  }
+  const pdfXlsx = scannedOcr.files.find((f: any) => f.name.endsWith(".xlsx"));
+  const pdfWorkbook = (await import("xlsx")).read(
+    Buffer.from(pdfXlsx.data, "base64"),
+    { type: "buffer" },
+  );
+  console.log("pdf xlsx sheets:", pdfWorkbook.SheetNames.join(", "));
+  if (!pdfWorkbook.SheetNames.includes("Extracted Text")) {
+    throw new Error("pdf OCR .xlsx is missing the Extracted Text sheet");
+  }
+  const pdfCsv = Buffer.from(
+    scannedOcr.files.find((f: any) => f.name.endsWith(".csv")).data,
+    "base64",
+  ).toString("utf8");
+  if (!pdfCsv.includes("HELLO")) throw new Error("pdf OCR .csv is missing the recognized text");
+  const jsonFile = scannedOcr.files.find((f: any) => f.name.endsWith(".json"));
+  const structured = JSON.parse(Buffer.from(jsonFile.data, "base64").toString("utf8"));
+  if (!Array.isArray(structured.pages) || structured.pages.length !== 1) {
+    throw new Error("OCR JSON export has an unexpected shape");
+  }
+  console.log("json export pages:", structured.pages.length, "words:", structured.pages[0].words?.length ?? 0);
 
   // 4. Verify the searchable PDF actually carries a text layer.
   const searchable = scannedOcr.files?.find((f: any) => f.name.endsWith(".pdf"));

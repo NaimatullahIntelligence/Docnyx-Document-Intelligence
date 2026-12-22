@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     "docx",
     "pptxgenjs",
   ],
+  outputFileTracingIncludes: {
+    "/api/ocr": ["./src/assets/fonts/**/*"],
+  },
   images: {
     unoptimized: process.env.NODE_ENV === 'development',
     remotePatterns: [

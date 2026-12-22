@@ -1,13 +1,30 @@
-import { renderPdfPages } from "@/lib/pdf/render";
-import { extractPdf } from "@/lib/pdf/extract";
+import { renderPdfPages, type RenderedPage } from "@/lib/pdf/render";
+import { extractPdf, openPdf } from "@/lib/pdf/extract";
 import {
-  normalizeOcrLanguage,
-  ocrImage,
-  ocrPage,
+  detectPage,
+  resolvePageLanguage,
+  type OcrDetection,
   type OcrParagraph,
+  type OcrWord,
 } from "@/lib/ocr";
-import { preprocessImage } from "@/lib/ocr/preprocess";
+import {
+  analyzeImageQuality,
+  prepareDetectionImage,
+  rotateImageBuffer,
+  type ImageQuality,
+} from "@/lib/ocr/analyze";
+import { recognizeAdaptive, type AdaptiveRecognition } from "@/lib/ocr/recognize";
+import { alphanumericCount, assessNativeText } from "@/lib/ocr/text";
+import { detectOcrTables } from "@/lib/ocr/tables";
 import { buildOcrDocx } from "@/lib/ocr/docx";
+import {
+  buildOcrCsv,
+  buildOcrHtml,
+  buildOcrJson,
+  buildOcrMarkdown,
+  buildOcrXlsx,
+  type OcrExportPage,
+} from "@/lib/ocr/exports";
 import { buildSearchablePdf, type SearchablePageInput } from "@/lib/pdf/searchable";
 import { base64, decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
 
@@ -15,12 +32,17 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 const QUALITY_DPI: Record<string, number> = {
   standard: 200,
   high: 300,
   maximum: 400,
 };
+
+const ROTATIONS = [0, 90, 180, 270];
+/** Below this confidence other orientations are tried and the best kept. */
+const ROTATION_RETRY_CONFIDENCE = 58;
 
 type OcrRequest = {
   op: string;
@@ -33,6 +55,28 @@ type DocumentPage = {
   text: string;
   confidence: number;
   paragraphs: OcrParagraph[];
+  source: "native" | "ocr";
+  words: OcrWord[];
+  width?: number;
+  height?: number;
+  language?: string;
+  rotation?: number;
+};
+
+type PreprocessStats = {
+  grayscale: boolean;
+  binarized: boolean;
+  deskewed: boolean;
+  skewAngle: number;
+  contrastGain: number;
+};
+
+const NO_STATS: PreprocessStats = {
+  grayscale: false,
+  binarized: false,
+  deskewed: false,
+  skewAngle: 0,
+  contrastGain: 1,
 };
 
 function resolveDpi(value: unknown): number {
@@ -41,6 +85,46 @@ function resolveDpi(value: unknown): number {
   }
   if (typeof value === "string" && value in QUALITY_DPI) return QUALITY_DPI[value];
   return QUALITY_DPI.high;
+}
+
+function summarizeLanguage(languages: string[]): string {
+  const unique = Array.from(new Set(languages.filter(Boolean)));
+  if (unique.length === 0) return "eng";
+  return unique.length === 1 ? unique[0] : "mixed";
+}
+
+function exportPages(pages: DocumentPage[]): OcrExportPage[] {
+  return pages.map((page) => ({
+    number: page.number,
+    text: page.text,
+    confidence: page.confidence,
+    source: page.source,
+    paragraphs: page.paragraphs,
+    words: page.words,
+    width: page.width,
+    height: page.height,
+    language: page.language,
+  }));
+}
+
+function pageQuality(quality: ImageQuality): Record<string, unknown> {
+  return {
+    brightness: quality.brightness,
+    contrast: quality.contrast,
+    sharpness: quality.sharpness,
+    noise: quality.noise,
+    lowContrast: quality.lowContrast,
+    noisy: quality.noisy,
+    blurred: quality.blurred,
+  };
+}
+
+function scoreRecognition(result: { confidence: number; text: string }): number {
+  return result.confidence + Math.min(6, alphanumericCount(result.text) / 80);
+}
+
+function encodeText(value: string): string {
+  return base64(new TextEncoder().encode(value));
 }
 
 export async function POST(request: Request) {
@@ -55,50 +139,102 @@ export async function POST(request: Request) {
 
   try {
     const files = decodeFiles(body.files);
-    const lang = normalizeOcrLanguage(body.options?.lang, body.options?.extraLang);
+    const requestedLanguage = body.options?.lang ?? "auto";
+    const extraLang = body.options?.extraLang;
+    const autoLanguage =
+      typeof requestedLanguage !== "string" || requestedLanguage.trim().toLowerCase() === "auto";
     const enhance = body.options?.enhance !== false;
     const deskew = body.options?.deskew !== false;
     const upscale = body.options?.upscale !== false;
+    const autoRotate = body.options?.autoRotate !== false;
 
-    const documentPages: DocumentPage[] = [];
-    const responsePages: { number: number; text: string; confidence: number }[] = [];
     const warnings: string[] = [];
     const preprocessing: Record<string, unknown>[] = [];
 
     if (body.op === "ocrImage") {
+      const documentPages: DocumentPage[] = [];
+
       for (const [index, file] of files.entries()) {
         const source = Buffer.from(file.data);
-        const prepared = enhance
-          ? await preprocessImage(source, { binarize: false, deskew, upscale })
-          : null;
-        const input = prepared ? prepared.buffer : source;
-        const result = await ocrImage(input, lang);
+
+        let detection: OcrDetection | null = null;
+        if (autoLanguage || autoRotate) {
+          const prepared = await prepareDetectionImage(source);
+          detection = await detectPage(prepared.buffer);
+        }
+
+        const language = resolvePageLanguage(requestedLanguage, extraLang, detection);
+        const initialRotation = autoRotate ? detection?.orientationDegrees ?? 0 : 0;
+
+        const recognizeAt = async (rotation: number): Promise<{
+          rotation: number;
+          quality: ImageQuality;
+          recognition: AdaptiveRecognition;
+        }> => {
+          const oriented = rotation ? await rotateImageBuffer(source, rotation) : source;
+          const quality = await analyzeImageQuality(oriented);
+          const recognition = await recognizeAdaptive(oriented, language, {
+            preprocess: enhance ? { binarize: false, deskew, upscale } : null,
+            width: quality.width,
+            height: quality.height,
+          });
+          return { rotation, quality, recognition };
+        };
+
+        let best = await recognizeAt(initialRotation);
+        if (autoRotate && best.recognition.confidence < ROTATION_RETRY_CONFIDENCE) {
+          for (const candidate of ROTATIONS) {
+            if (candidate === best.rotation) continue;
+            const attempt = await recognizeAt(candidate);
+            if (scoreRecognition(attempt.recognition) > scoreRecognition(best.recognition)) {
+              best = attempt;
+            }
+          }
+        }
+
+        const { recognition, quality, rotation } = best;
+        const stats = recognition.preprocessing ?? NO_STATS;
         const page: DocumentPage = {
           number: index + 1,
-          text: result.text,
-          confidence: result.confidence,
-          paragraphs: result.paragraphs,
+          text: recognition.text,
+          confidence: recognition.confidence,
+          paragraphs: recognition.paragraphs,
+          source: "ocr",
+          words: recognition.words,
+          width: recognition.width || quality.width,
+          height: recognition.height || quality.height,
+          language,
+          rotation,
         };
         documentPages.push(page);
-        responsePages.push({
-          number: page.number,
-          text: page.text,
-          confidence: page.confidence,
+        preprocessing.push({
+          file: file.name,
+          language,
+          rotation,
+          enhanced: recognition.enhanced,
+          grayscale: stats.grayscale,
+          deskewed: stats.deskewed,
+          skewAngle: stats.skewAngle,
+          contrastGain: stats.contrastGain,
+          width: page.width,
+          height: page.height,
+          quality: pageQuality(quality),
+          notes: recognition.notes,
         });
-        if (prepared) {
-          preprocessing.push({
-            file: file.name,
-            grayscale: prepared.stats.grayscale,
-            deskewed: prepared.stats.deskewed,
-            skewAngle: prepared.stats.skewAngle,
-            contrastGain: prepared.stats.contrastGain,
-            width: prepared.width,
-            height: prepared.height,
-          });
-        }
       }
 
-      const docx = await buildOcrDocx(documentPages, { title: files[0].name });
+      const exportPageList = exportPages(documentPages);
+      const title = files[0].name.replace(/\.[^.]+$/, "");
+      const languageSummary = summarizeLanguage(
+        documentPages.map((page) => page.language ?? ""),
+      );
+      const tablesCount = detectOcrTables(exportPageList).length;
+      const docx = await buildOcrDocx(documentPages, { title });
+      const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
+      const markdown = buildOcrMarkdown(exportPageList, { title });
+      const json = buildOcrJson(exportPageList, { title, language: languageSummary });
+      const xlsx = buildOcrXlsx(exportPageList, { title, language: languageSummary });
+      const csv = buildOcrCsv(exportPageList);
       const text = documentPages
         .map((page) => `--- Page ${page.number} ---\n${page.text.trim()}`)
         .join("\n\n");
@@ -117,93 +253,244 @@ export async function POST(request: Request) {
         ok: true,
         op: body.op,
         result: {
-          pages: responsePages,
+          pages: documentPages.map((page) => ({
+            number: page.number,
+            text: page.text,
+            confidence: page.confidence,
+            source: page.source,
+            language: page.language,
+            rotation: page.rotation,
+          })),
           averageConfidence: Number(averageConfidence.toFixed(1)),
           characters: text.length,
+          tables: tablesCount,
           preprocessing,
-          language: lang,
+          language: languageSummary,
           editableDocx: true,
+          exports: ["docx", "html", "markdown", "json", "txt", "xlsx", "csv"],
         },
         files: [
           { name: "docnyx-ocr.docx", mime: DOCX_MIME, data: base64(docx) },
-          { name: "docnyx-ocr.txt", mime: "text/plain", data: base64(new TextEncoder().encode(text)) },
+          { name: "docnyx-ocr.html", mime: "text/html", data: encodeText(html) },
+          { name: "docnyx-ocr.md", mime: "text/markdown", data: encodeText(markdown) },
+          { name: "docnyx-ocr.json", mime: "application/json", data: encodeText(json) },
+          { name: "docnyx-ocr.txt", mime: "text/plain", data: encodeText(text) },
+          { name: "docnyx-ocr.xlsx", mime: XLSX_MIME, data: base64(xlsx) },
+          { name: "docnyx-ocr.csv", mime: "text/csv", data: encodeText(csv) },
         ],
         warnings,
         timingMs: Date.now() - started,
       });
     } else if (body.op === "ocrPdf") {
       const dpi = resolveDpi(body.options?.quality);
-      const existing = await extractPdf(files[0].data).catch(() => null);
-      const nativeTextPages = new Set(
-        (existing?.pages ?? [])
-          .filter((page) => page.text.replace(/\s+/g, "").length > 5)
-          .map((page) => page.number),
+      const pdfData = files[0].data;
+      const existing = await extractPdf(pdfData).catch(() => null);
+
+      let totalPages = existing?.pageCount ?? 0;
+      if (!existing) {
+        const doc = await openPdf(pdfData).catch(() => null);
+        if (doc) {
+          totalPages = doc.numPages;
+          await doc.cleanup().catch(() => {});
+        }
+      }
+
+      const nativePages = new Map<number, string[]>();
+      for (const page of existing?.pages ?? []) {
+        const assessment = assessNativeText(page.text);
+        if (assessment.useful) nativePages.set(page.number, assessment.lines);
+      }
+
+      const scanNumbers = Array.from({ length: totalPages }, (_, index) => index + 1).filter(
+        (number) => !nativePages.has(number),
       );
 
-      const rendered = await renderPdfPages(files[0].data, { dpi, format: "png" });
+      const detectionMap = new Map<number, OcrDetection>();
+      if ((autoLanguage || autoRotate) && scanNumbers.length > 0) {
+        const lowRes = await renderPdfPages(pdfData, {
+          dpi: 110,
+          format: "png",
+          pages: scanNumbers,
+        });
+        for (const page of lowRes) {
+          detectionMap.set(page.number, await detectPage(page.buffer));
+        }
+      }
+
+      const languageMap = new Map<number, string>();
+      const rotationOffsets: Record<number, number> = {};
+      for (const number of scanNumbers) {
+        const detection = detectionMap.get(number) ?? null;
+        languageMap.set(number, resolvePageLanguage(requestedLanguage, extraLang, detection));
+        const offset = autoRotate ? detection?.orientationDegrees ?? 0 : 0;
+        if (offset) rotationOffsets[number] = offset;
+      }
+
+      const rendered =
+        scanNumbers.length > 0
+          ? await renderPdfPages(pdfData, {
+              dpi,
+              format: "png",
+              pages: scanNumbers,
+              rotationOffsets,
+            })
+          : [];
 
       const searchablePages: SearchablePageInput[] = [];
+      const ocrPages = new Map<number, DocumentPage>();
 
       for (const page of rendered) {
-        const prepared = enhance
-          ? await preprocessImage(page.buffer, { binarize: false, deskew })
-          : null;
-        const input = prepared ? prepared.buffer : page.buffer;
-        const result = await ocrPage(input, page.number, lang);
-        const documentPage: DocumentPage = {
-          number: page.number,
-          text: result.text,
-          confidence: result.confidence,
-          paragraphs: result.paragraphs,
+        const language = languageMap.get(page.number) ?? "eng";
+
+        const recognizePage = async (
+          renderedPage: RenderedPage,
+          rotation: number,
+        ): Promise<{ rendered: RenderedPage; rotation: number; recognition: AdaptiveRecognition }> => {
+          const recognition = await recognizeAdaptive(renderedPage.buffer, language, {
+            preprocess: enhance ? { binarize: false, deskew } : null,
+            width: renderedPage.width,
+            height: renderedPage.height,
+          });
+          return { rendered: renderedPage, rotation, recognition };
         };
-        documentPages.push(documentPage);
-        responsePages.push({
-          number: documentPage.number,
-          text: documentPage.text,
-          confidence: documentPage.confidence,
+
+        let best = await recognizePage(page, rotationOffsets[page.number] ?? 0);
+        if (autoRotate && best.recognition.confidence < ROTATION_RETRY_CONFIDENCE) {
+          for (const candidate of ROTATIONS) {
+            if (candidate === best.rotation) continue;
+            const [candidatePage] = await renderPdfPages(pdfData, {
+              dpi,
+              format: "png",
+              pages: [page.number],
+              rotationOffsets: candidate ? { [page.number]: candidate } : {},
+            });
+            const attempt = await recognizePage(candidatePage, candidate);
+            if (scoreRecognition(attempt.recognition) > scoreRecognition(best.recognition)) {
+              best = attempt;
+            }
+          }
+        }
+
+        const { recognition, rotation } = best;
+        const stats = recognition.preprocessing ?? NO_STATS;
+        const width = recognition.width || best.rendered.width;
+        const height = recognition.height || best.rendered.height;
+
+        ocrPages.set(page.number, {
+          number: page.number,
+          text: recognition.text,
+          confidence: recognition.confidence,
+          paragraphs: recognition.paragraphs,
+          source: "ocr",
+          words: recognition.words,
+          width,
+          height,
+          language,
+          rotation,
         });
         searchablePages.push({
           number: page.number,
-          words: result.words,
-          text: result.text,
-          hasText: nativeTextPages.has(page.number),
-          viewportTransform: page.viewportTransform,
+          words: recognition.words,
+          text: recognition.text,
+          hasText: false,
+          viewportTransform: best.rendered.viewportTransform,
           scale: dpi / 72,
           deskew:
-            prepared && prepared.stats.deskewed
+            recognition.enhanced && recognition.preprocessing?.deskewed
               ? {
-                  angle: prepared.stats.skewAngle,
-                  width: prepared.width,
-                  height: prepared.height,
+                  angle: stats.skewAngle,
+                  width,
+                  height,
                 }
               : undefined,
         });
-        if (prepared) {
-          preprocessing.push({
-            page: page.number,
-            grayscale: prepared.stats.grayscale,
-            deskewed: prepared.stats.deskewed,
-            skewAngle: prepared.stats.skewAngle,
-            contrastGain: prepared.stats.contrastGain,
+        preprocessing.push({
+          page: page.number,
+          language,
+          rotation,
+          enhanced: recognition.enhanced,
+          grayscale: stats.grayscale,
+          deskewed: stats.deskewed,
+          skewAngle: stats.skewAngle,
+          contrastGain: stats.contrastGain,
+          width,
+          height,
+          notes: recognition.notes,
+        });
+      }
+
+      const documentPages: DocumentPage[] = [];
+      for (let number = 1; number <= totalPages; number++) {
+        const ocrPageResult = ocrPages.get(number);
+        if (ocrPageResult) {
+          documentPages.push(ocrPageResult);
+          continue;
+        }
+        const extracted = existing?.pages.find((page) => page.number === number);
+        if (extracted) {
+          const lines = nativePages.get(number) ?? [];
+          const nativeWords: OcrWord[] = [];
+          for (const line of extracted.lines) {
+            if (!/[\p{L}\p{N}]/u.test(line.text)) continue;
+            for (const item of line.items) {
+              if (!item.text.trim()) continue;
+              nativeWords.push({
+                text: item.text,
+                confidence: 100,
+                bbox: {
+                  x0: item.x,
+                  y0: extracted.height - (item.y + item.height),
+                  x1: item.x + item.width,
+                  y1: extracted.height - item.y,
+                },
+              });
+            }
+          }
+          documentPages.push({
+            number,
+            text: lines.join("\n"),
+            confidence: 100,
+            paragraphs: lines.map((line) => ({
+              text: line,
+              confidence: 100,
+              lines: [],
+            })),
+            source: "native",
+            words: nativeWords,
+            width: extracted.width,
+            height: extracted.height,
           });
         }
       }
 
-      const searchable = await buildSearchablePdf(files[0].data, searchablePages, {
+      const searchable = await buildSearchablePdf(pdfData, searchablePages, {
         scale: dpi / 72,
         title: files[0].name,
       });
-      const docx = await buildOcrDocx(documentPages, { title: files[0].name });
+      const title = files[0].name.replace(/\.[^.]+$/, "");
+      const exportPageList = exportPages(documentPages);
+      const ocrDocumentPages = documentPages.filter((page) => page.source === "ocr");
+      const languageSummary = summarizeLanguage(
+        ocrDocumentPages.map((page) => page.language ?? ""),
+      );
+      const tablesCount = detectOcrTables(exportPageList).length;
+      const docx = await buildOcrDocx(documentPages, { title });
+      const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
+      const markdown = buildOcrMarkdown(exportPageList, { title });
+      const json = buildOcrJson(exportPageList, { title, language: languageSummary });
+      const xlsx = buildOcrXlsx(exportPageList, { title, language: languageSummary });
+      const csv = buildOcrCsv(exportPageList);
       const text = documentPages
         .map((page) => `--- Page ${page.number} ---\n${page.text.trim()}`)
         .join("\n\n");
 
       const averageConfidence =
-        documentPages.length > 0
-          ? documentPages.reduce((acc, page) => acc + page.confidence, 0) / documentPages.length
-          : 0;
+        ocrDocumentPages.length > 0
+          ? ocrDocumentPages.reduce((acc, page) => acc + page.confidence, 0) /
+            ocrDocumentPages.length
+          : 100;
 
-      if (averageConfidence < 70) {
+      if (ocrDocumentPages.length > 0 && averageConfidence < 70) {
         warnings.push(
           "The average OCR confidence is below 70%. Low-quality scans, handwriting and unusual fonts reduce accuracy — review the extracted text before relying on it.",
         );
@@ -213,19 +500,42 @@ export async function POST(request: Request) {
         ok: true,
         op: body.op,
         result: {
-          pages: responsePages,
+          pages: documentPages.map((page) => ({
+            number: page.number,
+            text: page.text,
+            confidence: page.confidence,
+            source: page.source,
+            language: page.language,
+            rotation: page.rotation,
+          })),
           averageConfidence: Number(averageConfidence.toFixed(1)),
           characters: text.length,
+          tables: tablesCount,
           preprocessing,
-          language: lang,
+          language: languageSummary,
           dpi,
           searchablePdf: true,
           editableDocx: true,
+          exports: [
+            "searchable-pdf",
+            "docx",
+            "html",
+            "markdown",
+            "json",
+            "txt",
+            "xlsx",
+            "csv",
+          ],
         },
         files: [
           { name: "docnyx-searchable.pdf", mime: "application/pdf", data: base64(searchable) },
           { name: "docnyx-ocr.docx", mime: DOCX_MIME, data: base64(docx) },
-          { name: "docnyx-ocr.txt", mime: "text/plain", data: base64(new TextEncoder().encode(text)) },
+          { name: "docnyx-ocr.html", mime: "text/html", data: encodeText(html) },
+          { name: "docnyx-ocr.md", mime: "text/markdown", data: encodeText(markdown) },
+          { name: "docnyx-ocr.json", mime: "application/json", data: encodeText(json) },
+          { name: "docnyx-ocr.txt", mime: "text/plain", data: encodeText(text) },
+          { name: "docnyx-ocr.xlsx", mime: XLSX_MIME, data: base64(xlsx) },
+          { name: "docnyx-ocr.csv", mime: "text/csv", data: encodeText(csv) },
         ],
         warnings,
         timingMs: Date.now() - started,

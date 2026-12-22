@@ -546,16 +546,27 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
   }
 
   if (Array.isArray(result.pages) && typeof result.averageConfidence === "number") {
-    const pages = result.pages as { number: number; text: string; confidence: number }[];
+    const pages = result.pages as {
+      number: number;
+      text: string;
+      confidence: number;
+      source?: string;
+    }[];
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
           Average OCR confidence: {(result.averageConfidence as number).toFixed(1)}%
+          {typeof result.tables === "number" && result.tables > 0
+            ? ` · ${result.tables} table${result.tables === 1 ? "" : "s"} detected (see XLSX/CSV)`
+            : ""}
         </p>
         {pages.map((page) => (
           <div key={page.number} className="rounded-xl border bg-card p-4">
             <p className="text-xs font-medium text-muted-foreground">
-              Page {page.number} — confidence {page.confidence.toFixed(0)}%
+              Page {page.number} —{" "}
+              {page.source === "native"
+                ? "native text"
+                : `confidence ${page.confidence.toFixed(0)}%`}
             </p>
             <p className="mt-2 text-sm whitespace-pre-wrap">{page.text.trim() || "(no text detected)"}</p>
           </div>

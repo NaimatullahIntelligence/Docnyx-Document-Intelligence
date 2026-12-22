@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createWorker, PSM, type Worker } from "tesseract.js";
+import { createWorker, OEM, PSM, type Worker } from "tesseract.js";
 
 const CACHE_PATH = process.env.OCR_CACHE_PATH ?? path.join(process.cwd(), ".cache", "tessdata");
 
@@ -28,6 +28,62 @@ export type OcrPageOutput = {
   paragraphs: OcrParagraph[];
 };
 
+export type OcrDetection = {
+  orientationDegrees: number;
+  script: string | null;
+  scriptConfidence: number | null;
+  orientationConfidence: number | null;
+};
+
+/** Tesseract OSD script names mapped to Tesseract language packs. */
+const SCRIPT_LANGUAGES: Record<string, string> = {
+  Arabic: "ara+eng",
+  Latin: "eng",
+  Cyrillic: "rus+eng",
+  Devanagari: "hin+eng",
+  Han: "chi_sim+eng",
+  Japanese: "jpn+eng",
+  Korean: "kor+eng",
+  Hebrew: "heb+eng",
+  Greek: "ell+eng",
+  Bengali: "ben+eng",
+  Thai: "tha+eng",
+  Tamil: "tam+eng",
+  Telugu: "tel+eng",
+  Gujarati: "guj+eng",
+  Gurmukhi: "pan+eng",
+  Kannada: "kan+eng",
+  Malayalam: "mal+eng",
+  Sinhala: "sin+eng",
+  Myanmar: "mya+eng",
+  Khmer: "khm+eng",
+  Lao: "lao+eng",
+  Georgian: "kat+eng",
+  Armenian: "hye+eng",
+  Ethiopic: "amh+eng",
+};
+
+/** Script confidence from OSD is roughly 0–5; below this it is unreliable. */
+const MIN_SCRIPT_CONFIDENCE = 1.5;
+
+/**
+ * Resolves the language pack for a page. With "auto", the script detected by
+ * Tesseract OSD picks a sensible pack; otherwise the user's choice wins.
+ */
+export function resolvePageLanguage(
+  primary: unknown,
+  extra: unknown,
+  detection?: OcrDetection | null,
+): string {
+  const choice = typeof primary === "string" ? primary.trim().toLowerCase() : "auto";
+  if (choice && choice !== "auto") return normalizeOcrLanguage(choice, extra);
+  const script = detection?.script ?? null;
+  const confidence = detection?.scriptConfidence ?? 0;
+  const detected =
+    script && confidence >= MIN_SCRIPT_CONFIDENCE ? SCRIPT_LANGUAGES[script] ?? null : null;
+  return normalizeOcrLanguage(detected ?? "eng", extra);
+}
+
 /**
  * Sanitises Tesseract language codes ("eng", "ara", "eng+ara") and combines
  * them with any extra codes the user supplied. Supports any language whose
@@ -53,6 +109,67 @@ export function isLanguageError(error: unknown): boolean {
 
 let workerPromise: Promise<Worker> | null = null;
 let workerLang = "eng";
+let osdWorkerPromise: Promise<Worker> | null = null;
+let runQueue: Promise<unknown> = Promise.resolve();
+
+function runExclusive<T>(task: () => Promise<T>): Promise<T> {
+  const run = runQueue.then(task, task);
+  runQueue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+async function createOsdWorker(): Promise<Worker> {
+  const worker = await createWorker("osd", OEM.TESSERACT_ONLY, {
+    logger: () => {},
+    errorHandler: () => {},
+    cachePath: CACHE_PATH,
+  });
+  await worker.setParameters({ user_defined_dpi: "300" });
+  return worker;
+}
+
+/**
+ * Detects page orientation (0/90/180/270 clockwise correction) and the
+ * dominant script using Tesseract's orientation and script detection model.
+ */
+export async function detectPage(buffer: Buffer): Promise<OcrDetection> {
+  try {
+    if (!osdWorkerPromise) {
+      osdWorkerPromise = createOsdWorker();
+      osdWorkerPromise.catch(() => {
+        osdWorkerPromise = null;
+      });
+    }
+    const worker = await osdWorkerPromise;
+    const result = await runExclusive(() => worker.detect(buffer));
+    const data = result.data as {
+      orientation_degrees?: number | null;
+      script?: string | null;
+      script_confidence?: number | null;
+      orientation_confidence?: number | null;
+    };
+    const orientation =
+      typeof data.orientation_degrees === "number" ? data.orientation_degrees : 0;
+    return {
+      orientationDegrees: ((orientation % 360) + 360) % 360,
+      script: typeof data.script === "string" ? data.script : null,
+      scriptConfidence:
+        typeof data.script_confidence === "number" ? data.script_confidence : null,
+      orientationConfidence:
+        typeof data.orientation_confidence === "number" ? data.orientation_confidence : null,
+    };
+  } catch {
+    return {
+      orientationDegrees: 0,
+      script: null,
+      scriptConfidence: null,
+      orientationConfidence: null,
+    };
+  }
+}
 
 async function createOcrWorker(lang: OcrLanguage): Promise<Worker> {
   try {
@@ -100,20 +217,24 @@ export async function terminateOcr(): Promise<void> {
     if (worker) await worker.terminate();
     workerPromise = null;
   }
+  if (osdWorkerPromise) {
+    const worker = await osdWorkerPromise.catch(() => null);
+    if (worker) await worker.terminate();
+    osdWorkerPromise = null;
+  }
 }
 
-/** OCR one image buffer. Returns text, confidence, word boxes and paragraph structure. */
-export async function ocrImage(
+async function recognizeWith(
+  worker: Worker,
   buffer: Buffer,
-  lang: OcrLanguage = "eng",
+  psm: PSM,
 ): Promise<{
   text: string;
   confidence: number;
   words: OcrWord[];
   paragraphs: OcrParagraph[];
 }> {
-  const worker = await getWorker(lang);
-  // Word boxes are only emitted when block output is requested.
+  await worker.setParameters({ tessedit_pageseg_mode: psm });
   const result = await worker.recognize(buffer, {}, { text: true, blocks: true } as never);
   const data = result.data as {
     text: string;
@@ -133,6 +254,35 @@ export async function ocrImage(
     words,
     paragraphs: structure.paragraphs,
   };
+}
+
+/**
+ * OCR one image buffer. Returns text, confidence, word boxes and paragraph
+ * structure. When the automatic layout pass is weak, a sparse-text pass is
+ * tried and the better result kept.
+ */
+export async function ocrImage(
+  buffer: Buffer,
+  lang: OcrLanguage = "eng",
+): Promise<{
+  text: string;
+  confidence: number;
+  words: OcrWord[];
+  paragraphs: OcrParagraph[];
+}> {
+  const worker = await getWorker(lang);
+  return runExclusive(async () => {
+    const first = await recognizeWith(worker, buffer, PSM.AUTO);
+    if (first.confidence >= 65) return first;
+    try {
+      const second = await recognizeWith(worker, buffer, PSM.SPARSE_TEXT);
+      return second.confidence > first.confidence ? second : first;
+    } catch {
+      return first;
+    } finally {
+      await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO }).catch(() => {});
+    }
+  });
 }
 
 type RawWord = {

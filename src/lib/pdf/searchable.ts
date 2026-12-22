@@ -1,5 +1,31 @@
-import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import fontkit from "@pdf-lib/fontkit";
+import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont } from "pdf-lib";
 import type { OcrPageResult } from "@/lib/ocr";
+
+const UNICODE_FONT_PATHS = [
+  path.join(process.cwd(), "src/assets/fonts/DejaVuSans.ttf"),
+  "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+];
+
+let cachedUnicodeFont: Uint8Array | null | undefined;
+
+function loadUnicodeFont(): Uint8Array | null {
+  if (cachedUnicodeFont !== undefined) return cachedUnicodeFont;
+  for (const candidate of UNICODE_FONT_PATHS) {
+    try {
+      if (existsSync(candidate)) {
+        cachedUnicodeFont = new Uint8Array(readFileSync(candidate));
+        return cachedUnicodeFont;
+      }
+    } catch {
+      // Try the next candidate.
+    }
+  }
+  cachedUnicodeFont = null;
+  return null;
+}
 
 export type Matrix6 = [number, number, number, number, number, number];
 
@@ -62,7 +88,17 @@ export async function buildSearchablePdf(
   if (targets.length === 0) return source;
 
   const doc = await PDFDocument.load(source, { ignoreEncryption: true });
-  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const latinFont = await doc.embedFont(StandardFonts.Helvetica);
+  let unicodeFont: PDFFont | null = null;
+  try {
+    const fontBytes = loadUnicodeFont();
+    if (fontBytes) {
+      doc.registerFontkit(fontkit);
+      unicodeFont = await doc.embedFont(fontBytes, { subset: true });
+    }
+  } catch {
+    unicodeFont = null;
+  }
   const pageCount = doc.getPageCount();
   const fallbackScale = options.scale ?? 2;
 
@@ -122,6 +158,9 @@ export async function buildSearchablePdf(
       if (!Number.isFinite(size) || size <= 0.4 || size > 72) continue;
       if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
 
+      const needsUnicode = /[^\u0020-\u007e\u00a0-\u00ff]/.test(text);
+      const font = needsUnicode && unicodeFont ? unicodeFont : latinFont;
+
       try {
         pdfPage.drawText(text, {
           x,
@@ -133,9 +172,8 @@ export async function buildSearchablePdf(
           rotate: degrees(rotation),
         });
       } catch {
-        // Standard fonts cannot encode some scripts (for example Arabic); the
-        // original page still carries the visible content, so the word is
-        // skipped rather than corrupting the page.
+        // If a script is still unsupported by the embedded fonts, skip the
+        // word rather than corrupting the page — the visible scan remains.
       }
     }
   }

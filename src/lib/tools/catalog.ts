@@ -35,6 +35,7 @@ export type Tool = {
 };
 
 const OCR_LANGUAGES: { value: string; label: string }[] = [
+  { value: "auto", label: "Auto-detect (recommended)" },
   { value: "eng", label: "English" },
   { value: "ara", label: "Arabic" },
   { value: "eng+ara", label: "Arabic + English" },
@@ -386,7 +387,7 @@ export const TOOLS: Tool[] = [
     name: "OCR Image",
     tagline: "Read text from photos and scans",
     description:
-      "Optical character recognition for images and scans in any Tesseract language, with high-resolution upscaling and preprocessing. Returns the text, confidence scores, a searchable layout and an editable Word (.docx) file.",
+      "Optical character recognition for images and scans in any Tesseract language, with automatic language and orientation detection, quality-aware preprocessing and best-result selection. Exports editable Word (.docx), HTML, Markdown, JSON, Excel (.xlsx), CSV and plain text.",
     category: "ocr",
     icon: "ScanText",
     op: "ocrImage",
@@ -396,13 +397,20 @@ export const TOOLS: Tool[] = [
     featured: true,
     requiresAi: false,
     options: [
-      { key: "lang", label: "Language", type: "select", default: "eng", choices: OCR_LANGUAGES },
+      { key: "lang", label: "Language", type: "select", default: "auto", choices: OCR_LANGUAGES },
       {
         key: "extraLang",
         label: "Additional languages",
         type: "text",
         default: "",
         help: "Optional Tesseract codes, e.g. urd, fas or deu. Missing language data downloads on first use.",
+      },
+      {
+        key: "autoRotate",
+        label: "Auto-rotate pages",
+        type: "toggle",
+        default: true,
+        help: "Detects sideways or upside-down scans and rotates them before OCR.",
       },
       {
         key: "upscale",
@@ -413,7 +421,7 @@ export const TOOLS: Tool[] = [
     ],
     seo: {
       title: "OCR Image Online — Any Language, Editable Word Export",
-      description: "Extract text from images and scans in English, Arabic, Urdu and many more languages. Download editable .docx and text with confidence scores.",
+      description: "Extract text from images and scans in English, Arabic, Urdu and many more languages. Download editable .docx, Excel, CSV, HTML, Markdown and JSON with confidence scores.",
       keywords: ["ocr online", "image to text", "arabic ocr", "ocr to word", "ocr any language"],
     },
   },
@@ -422,7 +430,7 @@ export const TOOLS: Tool[] = [
     name: "OCR PDF",
     tagline: "Make scanned PDFs searchable and editable",
     description:
-      "Run high-resolution OCR on every page of a scanned PDF in any Tesseract language. Keeps the original pages untouched while adding an invisible text layer, and returns an editable Word (.docx) copy plus plain text.",
+      "Run high-resolution OCR on every page of a scanned PDF in any Tesseract language, with automatic language and orientation detection, quality-aware preprocessing and best-result selection. Reuses existing digital text (ignoring junk text layers), keeps original pages untouched while adding a Unicode text layer, and exports a searchable PDF, editable Word (.docx), HTML, Markdown, JSON, Excel (.xlsx), CSV and plain text.",
     category: "ocr",
     icon: "FileSearch",
     op: "ocrPdf",
@@ -432,13 +440,20 @@ export const TOOLS: Tool[] = [
     featured: true,
     requiresAi: false,
     options: [
-      { key: "lang", label: "Language", type: "select", default: "eng", choices: OCR_LANGUAGES },
+      { key: "lang", label: "Language", type: "select", default: "auto", choices: OCR_LANGUAGES },
       {
         key: "extraLang",
         label: "Additional languages",
         type: "text",
         default: "",
         help: "Optional Tesseract codes, e.g. urd, fas or deu. Missing language data downloads on first use.",
+      },
+      {
+        key: "autoRotate",
+        label: "Auto-rotate pages",
+        type: "toggle",
+        default: true,
+        help: "Detects sideways or upside-down scans and rotates them before OCR.",
       },
       {
         key: "quality",
@@ -455,7 +470,7 @@ export const TOOLS: Tool[] = [
     ],
     seo: {
       title: "OCR PDF — Searchable PDF & Editable Word, Any Language",
-      description: "Run high-resolution OCR on scanned PDFs in English, Arabic, Urdu and many more languages. Download a searchable PDF and an editable .docx.",
+      description: "Run high-resolution OCR on scanned PDFs in English, Arabic, Urdu and many more languages. Download a searchable PDF plus editable .docx, Excel, CSV, HTML, Markdown and JSON.",
       keywords: ["ocr pdf", "scanned pdf to text", "searchable pdf", "ocr to word", "ocr arabic pdf"],
     },
   },

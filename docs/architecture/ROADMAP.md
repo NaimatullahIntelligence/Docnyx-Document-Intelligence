@@ -8,8 +8,9 @@ document records what remains, in the order the blueprint prioritises it.
 Shipped:
 
 - Batch processing endpoint with per-file status, failure isolation and a ZIP archive of results
-- OCR preprocessing: grayscale, percentile contrast stretch, Otsu binarisation and projection-profile deskew, with measured statistics returned
-- Searchable PDF export: page image plus an invisible positioned text layer, plus plain-text OCR export
+- OCR preprocessing: grayscale, percentile contrast stretch, Otsu binarisation, upscaling and projection-profile deskew, with measured statistics returned
+- Autonomous OCR pipeline: per-page script and orientation detection (Tesseract OSD), automatic language selection, quality-aware preprocessing with an unprocessed second opinion when enhancement hurts the scan, alternate-orientation retry for low-confidence pages, paragraph/line/word structure extraction, and junk embedded-text detection so symbol-only text layers are cleaned or re-OCR'd
+- Searchable PDF export: page image plus an invisible positioned text layer using an embedded Unicode shaping font (covers Arabic, Urdu, Cyrillic and other non-Latin scripts), original pages kept pixel-identical, plus editable Word (.docx with RTL support), HTML, Markdown, JSON, plain text, and table-aware Excel (.xlsx) and CSV exports
 - Spreadsheet analysis: column typing, numeric statistics, missing values, duplicate rows, z-score anomalies and time-series detection, with a JSON export
 - Document generation studio: structured brief to DOCX, XLSX, PPTX or PDF
 - Custom extraction templates: named field schemas saved in the browser and selectable in the extract-fields tool
@@ -17,6 +18,8 @@ Shipped:
 Still to build:
 
 - Table reconstruction upgraded from layout heuristics to a model-assisted pass with confidence scoring
+- Optional GPU document-VLM escalation tier (Oracle Cloud worker) for handwriting, severely degraded scans and layout-heavy documents, with chaptered fallback to the local Tesseract pipeline
+- Benchmark harness comparing OCR engines and preprocessing strategies on a labelled multilingual corpus
 - Translation export that preserves the original page layout (PDF in, translated PDF out)
 - Arabic-English mixed document pipelines: RTL layout detection, Arabic numerals, stamp and signature detection
 - Generation themes, table of contents and chart generation
