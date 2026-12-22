@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { inflateSync } from "node:zlib";
 import { unzipSync } from "fflate";
 import mammoth from "mammoth";
+import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
 import { runOperation } from "../src/lib/server/operations";
-import { extractPdf } from "../src/lib/pdf/extract";
+import { extractPdf, openPdf } from "../src/lib/pdf/extract";
 import { createLetterheadPdf } from "./fixtures/letterhead";
 
 async function fixture(): Promise<Uint8Array> {
@@ -136,6 +140,69 @@ function isGreen(hex: string): boolean {
   return Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b) && g > r && g > b;
 }
 
+async function rawText(data: Uint8Array): Promise<string> {
+  const doc = (await openPdf(data)) as unknown as {
+    getPage: (n: number) => Promise<{ getTextContent: () => Promise<{ items: { str?: string }[] }> }>;
+    cleanup?: () => Promise<void>;
+  };
+  const page = await doc.getPage(1);
+  const content = await page.getTextContent();
+  const text = content.items.map((item) => item.str ?? "").join("");
+  await doc.cleanup?.();
+  return text;
+}
+
+async function corruptDigitToUnicode(bytes: Uint8Array): Promise<Uint8Array> {
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const context = doc.context;
+  for (const [ref, object] of context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFRawStream)) continue;
+    const filter = object.dict.get(PDFName.of("Filter"))?.toString() ?? "";
+    let contents = Buffer.from(object.contents);
+    if (/FlateDecode/.test(filter)) contents = inflateSync(contents);
+    let text = contents.toString("latin1");
+    if (!/beginbfchar/.test(text)) continue;
+    let changed = false;
+    text = text.replace(/(<[0-9A-Fa-f]+>)\s*<([0-9A-Fa-f]+)>/g, (match, source: string, dest: string) => {
+      let local = false;
+      const shifted = (dest.match(/.{4}/g) ?? []).map((unit) => {
+        let value = parseInt(unit, 16);
+        if (value >= 0x0660 && value <= 0x0669) {
+          value = 0x0660 + ((value - 0x0660 + 1) % 10);
+          local = true;
+        }
+        return value.toString(16).padStart(4, "0");
+      });
+      if (local) changed = true;
+      return local ? `${source} <${shifted.join("")}>` : match;
+    });
+    if (changed) context.assign(ref, context.flateStream(Buffer.from(text, "latin1")));
+  }
+  return doc.save();
+}
+
+async function checkDigitRepair(): Promise<void> {
+  const pdf = await PDFDocument.create();
+  pdf.registerFontkit(fontkit);
+  const page = pdf.addPage([300, 100]);
+  const font = await pdf.embedFont(
+    readFileSync(path.join(process.cwd(), "src/assets/fonts/DejaVuSans.ttf")),
+    { subset: false },
+  );
+  page.drawText("٩٦٦١٣٨٢٠٤٣١١", { x: 10, y: 50, size: 14, font });
+  const clean = await pdf.save();
+  const corrupted = await corruptDigitToUnicode(clean);
+  const cleanText = await rawText(clean);
+  const corruptedText = await rawText(corrupted);
+  assert(corruptedText !== cleanText, "digit corruption fixture had no effect");
+  const repairedText = (await extractPdf(corrupted)).pages[0].text.replace(/\s/g, "");
+  assert(
+    repairedText === cleanText.replace(/\s/g, ""),
+    "wrong ToUnicode digit table was not repaired from the embedded cmap",
+  );
+  console.log("ToUnicode: corrupted digit table repaired from embedded cmap");
+}
+
 async function main() {
   const data = await fixture();
   const pdf = await extractPdf(data);
@@ -263,6 +330,9 @@ async function main() {
   assert(sections === 1, `expected 1 section, found ${sections}`);
   assert(pageBreaks === 0, `expected no explicit page breaks, found ${pageBreaks}`);
   console.log("pages: 1 section, no breaks");
+
+  // 11. A wrong embedded ToUnicode digit table is repaired from the font cmap.
+  await checkDigitRepair();
 
   console.log("\ndocx smoke passed");
 }

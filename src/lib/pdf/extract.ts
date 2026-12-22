@@ -3,6 +3,7 @@ import path from "node:path";
 import { readPageFonts, type PdfFontMeta } from "./fonts";
 import { colorForRun, extractPageGraphics, isUnderlined } from "./graphics";
 import { isVisualOrder, toLogicalText } from "./rtl";
+import { repairToUnicode } from "./tounicode";
 
 export type TextItem = {
   text: string;
@@ -468,7 +469,8 @@ export function mergeItemsIntoText(items: TextItem[]): string {
 }
 
 export async function extractPdf(data: Uint8Array, options: ExtractOptions = {}): Promise<ExtractedPdf> {
-  const doc = await openPdf(data, options);
+  const prepared = await repairToUnicode(data).catch(() => data);
+  const doc = await openPdf(prepared, options);
   const pages: ExtractedPage[] = [];
   const fontMeta = new Map<string, PdfFontMeta>();
 
