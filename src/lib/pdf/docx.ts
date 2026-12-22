@@ -278,6 +278,46 @@ function tableElement(table: DetectedTable): Table {
   });
 }
 
+function floatingImage(image: PdfImage): ImageRun {
+  return new ImageRun({
+    type: "png",
+    data: image.data,
+    transformation: {
+      width: Math.max(1, Math.round(ptToPx(image.displayWidth))),
+      height: Math.max(1, Math.round(ptToPx(image.displayHeight))),
+    },
+    floating: {
+      horizontalPosition: {
+        relative: HorizontalPositionRelativeFrom.PAGE,
+        offset: ptToEmu(Math.max(0, image.left)),
+      },
+      verticalPosition: {
+        relative: VerticalPositionRelativeFrom.PAGE,
+        offset: ptToEmu(Math.max(0, image.top)),
+      },
+      behindDocument: true,
+      allowOverlap: true,
+      wrap: { type: TextWrappingType.NONE },
+    },
+  });
+}
+
+/**
+ * Anchored images live in their own left-to-right paragraph on purpose. Word
+ * and LibreOffice mirror page-relative horizontal offsets when the containing
+ * paragraph is bidirectional, which flipped every letterhead image to the
+ * wrong side of the page (logo overlapping the Arabic header, signature over
+ * the printed name). A dedicated LTR paragraph keeps the offsets intact while
+ * the text paragraphs stay bidirectional.
+ */
+function imageParagraph(images: PdfImage[], pageBreakBefore: boolean): Paragraph {
+  return new Paragraph({
+    pageBreakBefore: pageBreakBefore || undefined,
+    spacing: { before: 0, after: 0, line: 20, lineRule: LineRuleType.EXACT },
+    children: [...images.map(floatingImage), new TextRun({ text: "", size: 2 })],
+  });
+}
+
 /**
  * Rebuild a Word document that keeps the PDF's content: styled editable text
  * (bold, italic, colour, underline, superscript), reconstructed paragraphs with
@@ -387,6 +427,13 @@ export async function pdfToDocx(
     const images = includeImages ? imagesByPage.get(page.number) ?? [] : [];
     let firstParagraphOnPage = true;
 
+    // Emit page-anchored images first, in a non-bidirectional paragraph, so
+    // their page-relative offsets are honoured instead of mirrored.
+    if (images.length > 0) {
+      children.push(imageParagraph(images, breakFor()));
+      firstParagraphOnPage = false;
+    }
+
     let pending: ExtractedLine[] = [];
     let nextY: number | null = null;
 
@@ -396,43 +443,31 @@ export async function pdfToDocx(
       pending = [];
       const last = lines[lines.length - 1];
       const gap = nextTop === null ? last.fontSize * 1.6 : last.y - nextTop;
-      const after = Math.max(0, Math.min(720, ptToTwip(gap - last.fontSize * 1.25)));
+      // Large gaps (header to body, company name to signature block, body to
+      // footer) are real layout and must not be clamped to a small value, or
+      // the whole lower page drifts upward and page-anchored images collide
+      // with the reflowed text.
+      const after = Math.max(0, Math.min(2400, ptToTwip(gap - last.fontSize * 1.25)));
       const alignment = alignmentFor(lines, pageWidthPt);
       const lineGaps: number[] = [];
       for (let i = 1; i < lines.length; i++) lineGaps.push(lines[i - 1].y - lines[i].y);
       lineGaps.sort((a, b) => a - b);
       const medianGap = lineGaps[Math.floor(lineGaps.length / 2)];
       const baseSize = Math.max(...lines.map((line) => line.fontSize));
-      const lineValue = medianGap
-        ? Math.max(200, Math.min(420, Math.round((medianGap / baseSize) * 240)))
-        : 276;
+      const minSize = Math.min(...lines.map((line) => line.fontSize));
+      // Use the measured baseline pitch as an exact line height when the
+      // paragraph is single-size; auto spacing multiplies by the font's natural
+      // leading and drifts the page downward over many lines.
+      const uniformSize = baseSize - minSize < 1;
+      const exactLine =
+        uniformSize && medianGap !== undefined && medianGap >= 6 && medianGap <= 32;
+      const lineValue = exactLine
+        ? ptToTwip(medianGap)
+        : medianGap
+          ? Math.max(200, Math.min(420, Math.round((medianGap / baseSize) * 240)))
+          : 276;
 
-      const runs: (TextRun | ImageRun)[] = [];
-      if (firstParagraphOnPage && images.length > 0) {
-        for (const image of images) {
-          runs.push(new ImageRun({
-            type: "png",
-            data: image.data,
-            transformation: {
-              width: Math.max(1, Math.round(ptToPx(image.displayWidth))),
-              height: Math.max(1, Math.round(ptToPx(image.displayHeight))),
-            },
-            floating: {
-              horizontalPosition: {
-                relative: HorizontalPositionRelativeFrom.PAGE,
-                offset: ptToEmu(Math.max(0, image.left)),
-              },
-              verticalPosition: {
-                relative: VerticalPositionRelativeFrom.PAGE,
-                offset: ptToEmu(Math.max(0, image.top)),
-              },
-              behindDocument: true,
-              allowOverlap: true,
-              wrap: { type: TextWrappingType.NONE },
-            },
-          }));
-        }
-      }
+      const runs: TextRun[] = [];
 
       const joinWithBreaks = alignment !== "justify";
       lines.forEach((line, index) => {
@@ -449,15 +484,10 @@ export async function pdfToDocx(
       const bilingual = lines.some(
         (line) => line.runs.some((run) => run.rtl) && line.runs.some((run) => !run.rtl),
       );
-      const topY = Math.max(...lines.map((line) => line.y));
-      const isHeader = topY >= page.height * 0.88;
       children.push(
         new Paragraph({
           pageBreakBefore: firstParagraphOnPage ? breakFor() : undefined,
           bidirectional: lines.every((line) => line.rtl) || undefined,
-          indent: isHeader
-            ? { right: -ptToTwip(Math.min(36, marginPt)) }
-            : undefined,
           border: dividerBorder(page, lines, pageWidthPt) as never,
           alignment: (() => {
             const bidi = lines.every((line) => line.rtl);
@@ -472,7 +502,7 @@ export async function pdfToDocx(
           spacing: {
             after,
             line: lineValue,
-            lineRule: LineRuleType.AUTO,
+            lineRule: exactLine ? LineRuleType.EXACT : LineRuleType.AUTO,
           },
           children: runs.length > 0 ? runs : [new TextRun({ text: "" })],
         }),
@@ -547,7 +577,10 @@ export async function pdfToDocx(
             margin: {
               top: ptToTwip(Math.max(36, marginPt)),
               right: ptToTwip(Math.max(36, margins.right)),
-              bottom: ptToTwip(Math.max(36, marginPt)),
+              // The footer often sits inside the measured side margin; keep a
+              // slimmer bottom margin so it stays on page one instead of being
+              // pushed onto a second page.
+              bottom: ptToTwip(Math.max(24, Math.min(36, marginPt))),
               left: ptToTwip(Math.max(36, margins.left)),
             },
           },

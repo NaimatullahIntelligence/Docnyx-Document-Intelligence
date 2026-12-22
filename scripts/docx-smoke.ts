@@ -313,9 +313,39 @@ async function main() {
   assert(/[\u0600-\u06FF]/.test(footerParagraph), "bilingual footer Arabic missing");
   const emails = (text.match(/info@example\.com/gi) ?? []).length;
   assert(emails === 1, `footer email appeared ${emails} times`);
+  assert(
+    (footerParagraph.match(/info@example\.com/gi) ?? []).length === 1,
+    "footer email is not inside the bilingual footer line exactly once",
+  );
   assert(/\+966-13-8204311/.test(text), "footer phone number lost");
   assert(/\+966-13-8204312/.test(text), "footer fax number lost");
-  console.log("footer: phone, fax and a single email preserved");
+  // The email must be a separate LTR token, not glued onto the Arabic label.
+  const footerText = textOf(footerParagraph);
+  assert(
+    !/[\u0600-\u06FF]info@example\.com|info@example\.com[\u0600-\u06FF]/.test(footerText),
+    "footer email and Arabic label are glued together (missing run separator)",
+  );
+  console.log("footer: phone, fax and a single, separately-spaced email preserved");
+
+  // 8b. Page-anchored images must live in their own non-bidirectional
+  //     paragraph; RTL paragraphs mirror page-relative offsets in Word and
+  //     LibreOffice, which flips the whole letterhead.
+  const anchorParagraphs = paras.filter((paragraph) => /<wp:anchor/.test(paragraph));
+  assert(anchorParagraphs.length > 0, "anchored image paragraphs are missing");
+  assert(
+    anchorParagraphs.reduce((sum, paragraph) => sum + (paragraph.match(/<wp:anchor/g) ?? []).length, 0) ===
+      anchors,
+    "not every anchored image lives in a dedicated image paragraph",
+  );
+  assert(
+    anchorParagraphs.every((paragraph) => !/<w:bidi\/>/.test(paragraph)),
+    "anchored images live in a bidirectional paragraph (offsets will be mirrored)",
+  );
+  assert(
+    anchorParagraphs.every((paragraph) => textOf(paragraph).trim() === ""),
+    "anchored images share a paragraph with body text",
+  );
+  console.log("images: anchored in dedicated left-to-right paragraphs");
 
   // 9. Only the real ruled table is a table.
   const tableCount = (xml.match(/<w:tbl>/g) ?? []).length;

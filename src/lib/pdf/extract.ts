@@ -239,7 +239,17 @@ function assembleRtlSegment(
   atoms.reverse();
   return {
     text: atoms.map((atom) => atom.text).join(" ").trim(),
-    runs: atoms.map((atom) => makeRun(atom.text, atom.entry, baseSize, atom.rtl)),
+    // Bake the inter-atom separator into the runs themselves; Word concatenates
+    // run text directly, so a missing space here glues an LTR email/phone onto
+    // the neighbouring Arabic word.
+    runs: atoms.map((atom, index) =>
+      makeRun(
+        index < atoms.length - 1 ? `${atom.text} ` : atom.text,
+        atom.entry,
+        baseSize,
+        atom.rtl,
+      ),
+    ),
   };
 }
 
@@ -337,7 +347,10 @@ function buildLine(
       const text = logicalItemText(entry.item, visualOrder);
       if (!text) continue;
       if (previousEnd !== null && entry.item.x - previousEnd > Math.max(1, entry.item.fontSize * 0.18)) {
-        if (leftText && !leftText.endsWith(" ")) leftText += " ";
+        if (leftText && !leftText.endsWith(" ")) {
+          leftText += " ";
+          if (leftRuns.length > 0) leftRuns[leftRuns.length - 1].text += " ";
+        }
       }
       leftText += text;
       previousEnd = entry.item.x + entry.item.width;
@@ -347,6 +360,9 @@ function buildLine(
       else leftRuns.push({ ...makeRun(text, entry, baseSize, false), key: styleKey } as ExtractedRun & { key: string });
     }
     const rightPart = assembleRtlSegment(right, visualOrder, baseSize);
+    if (leftRuns.length > 0 && rightPart.runs.length > 0) {
+      leftRuns[leftRuns.length - 1].text += " ";
+    }
     runs = [...leftRuns, ...rightPart.runs];
     lineText = [leftText.trim(), rightPart.text].filter(Boolean).join(" ");
     lineText = dedupeEmails(runs, lineText);
