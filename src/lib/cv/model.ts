@@ -76,6 +76,7 @@ export type CvDocument = {
   id: string;
   name: string;
   templateId: string;
+  targetRole?: string;
   contact: CvContact;
   summary: string;
   sections: CvSection[];

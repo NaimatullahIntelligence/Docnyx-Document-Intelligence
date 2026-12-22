@@ -262,6 +262,16 @@ export function CvBuilder({
               placeholder="Product Designer CV"
             />
           </div>
+          <div className="min-w-0 flex-1">
+            <Label htmlFor="cv-target-role">Target role (optional)</Label>
+            <Input
+              id="cv-target-role"
+              value={cv.targetRole ?? ""}
+              onChange={(event) => patch({ targetRole: event.target.value })}
+              className="mt-1"
+              placeholder="Senior Product Designer"
+            />
+          </div>
           <div className="min-w-48">
             <Label htmlFor="cv-template">Template</Label>
             <Select value={cv.templateId} onValueChange={(value) => patch({ templateId: value })}>

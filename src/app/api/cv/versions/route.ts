@@ -71,6 +71,7 @@ export async function POST(request: Request) {
     const payload = {
       name: parsed.data.name,
       templateId: parsed.data.templateId,
+      targetRole: parsed.data.cv.targetRole?.trim() || null,
       content: parsed.data.cv,
     };
 

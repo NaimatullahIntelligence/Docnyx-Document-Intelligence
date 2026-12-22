@@ -21,6 +21,28 @@ Still to build:
 - Arabic-English mixed document pipelines: RTL layout detection, Arabic numerals, stamp and signature detection
 - Generation themes, table of contents and chart generation
 
+## Phase 3B — CV, resume and career intelligence (shipped)
+
+Blueprint Module 16 (Section 18) is live:
+
+- Structured CV builder with per-section editing, reordering and a live paginated HTML preview
+- Nine templates across seven categories (ATS-safe, minimal, modern, technical, academic, executive, creative), with print-ready rendering
+- Export to PDF, DOCX and standalone HTML from every template
+- Import from PDF, DOCX or plain text: deterministic section/contact/date parsing that never fabricates content, with a clear "run OCR first" path for scanned PDFs
+- Deterministic CV analysis: structure, clarity, evidence and consistency findings, an eight-item checklist and an overall score with no AI key required
+- Job-description matcher: requirement extraction, evidence snippets from the user's own CV, keyword coverage and a requirement-by-requirement score
+- Optional AI assist (bullet rewrite, CV tailoring, cover-letter draft) with strict "never invent qualifications, employers, dates, metrics or achievements" instructions and clearly labelled suggestions that require explicit user approval before replacing content
+- Signed-in CV version storage (`cvs` table) with list, load, rename/update and delete, scoped to the session user
+- Dedicated routes: `/cv`, `/cv/builder`, `/cv/templates`, `/cv/import`, `/cv/intelligence`, `/cv/job-match`, `/cv/cover-letter`
+
+Still to build in this pillar:
+
+- Country packs with reviewed regional conventions (paper size, photo and personal-detail norms)
+- Application pack export (tailored CV plus cover letter in one download)
+- Interview preparation questions derived from the target role
+- Premium template gating and fair-use limits once billing and entitlements exist
+- Retention controls and a documented deletion schedule for stored CVs, beyond the current per-version delete
+
 ## Phase 4 — Accounts and workspaces (partly shipped)
 
 Shipped:
@@ -39,13 +61,21 @@ Still to build:
 - Object storage for originals, with a documented deletion schedule
 - Email verification and password reset (needs an email provider)
 
-## Phase 5 — Automation
+## Phase 5 — Automation (backend and console shipped)
 
-- Workflow builder: trigger (upload, schedule, webhook) → steps (classify, extract, validate, export, notify)
+Shipped:
+
+- Workflow definitions and runs in PostgreSQL, with `/api/workflows` CRUD and run history
+- API keys (`/api/api-keys`) and the first `/api/v1/convert` and `/api/v1/documents` endpoints
+- Signed webhook endpoints with delivery logs (`/api/webhooks`, `/api/webhooks/deliveries`)
+- Authenticated Automations console at `/automations`, now mounted and linked from the site header
+
+Still to build:
+
+- Workflow builder UI: trigger (upload, schedule, webhook) → steps (classify, extract, validate, export, notify)
 - Approval queues and human-in-the-loop review
-- Signed, retryable webhooks with delivery logs
-- Public API: API keys, rate limits, usage dashboard, OpenAPI docs
-- Scheduled processing and failure recovery
+- Scheduled processing and failure recovery with retries
+- Public API rate limits, usage dashboard and OpenAPI docs
 
 ## Phase 6 — Commercialisation
 
