@@ -9,11 +9,13 @@ export type DetectedTable = {
   columns: number;
   confidence: number;
   header?: string[];
+  /** True when the original page draws ruling lines around the table. */
+  bordered: boolean;
 };
 
 const MIN_GAP = 9;
 const MIN_COLUMNS = 2;
-const MIN_ROWS = 2;
+const MIN_ROWS = 3;
 
 /** Split a line into visual columns using horizontal gaps between text items. */
 function splitLineIntoColumns(line: ExtractedLine, visualOrder = false): TableCell[] {
@@ -34,53 +36,106 @@ function splitLineIntoColumns(line: ExtractedLine, visualOrder = false): TableCe
     }
   }
   if (current) cells.push(current);
-  return cells.map((c) => ({
-    x: c.x,
-    width: c.width,
-    text: toLogicalText(mergeItemsIntoText(c.items), visualOrder),
+  return cells.map((cell) => ({
+    x: cell.x,
+    width: cell.width,
+    text: toLogicalText(mergeItemsIntoText(cell.items), visualOrder),
   }));
+}
+
+function hasRuling(
+  page: ExtractedPage,
+  left: number,
+  right: number,
+  top: number,
+  bottom: number,
+): boolean {
+  const rects = page.thinRects ?? [];
+  return rects.some((rect) => {
+    const width = rect.x1 - rect.x0;
+    const height = rect.y1 - rect.y0;
+    const y = (rect.y0 + rect.y1) / 2;
+    const horizontal = width > (right - left) * 0.5 && height <= 2.6;
+    return (
+      horizontal &&
+      y >= bottom - 4 &&
+      y <= top + 4 &&
+      rect.x0 <= right + 4 &&
+      rect.x1 >= left - 4
+    );
+  });
 }
 
 export function detectTables(pages: ExtractedPage[]): DetectedTable[] {
   const tables: DetectedTable[] = [];
 
   for (const page of pages) {
+    const bodyLines = page.lines.filter(
+      (line) => line.y >= page.height * 0.12 && line.y <= page.height * 0.9,
+    );
     const blocks: TableRow[][] = [];
     let block: TableRow[] = [];
     let expected: number | null = null;
 
-    for (const line of page.lines) {
+    const close = () => {
+      if (block.length >= MIN_ROWS) blocks.push(block);
+      block = [];
+      expected = null;
+    };
+
+    for (const line of bodyLines) {
       const cells = splitLineIntoColumns(line, page.visualOrder);
-      if (cells.length >= MIN_COLUMNS && cells.every((c) => c.text.length > 0)) {
-        if (expected === null) expected = cells.length;
-        const similar = Math.abs(cells.length - expected) <= 1;
-        if (similar) {
-          block.push({ cells, y: line.y });
-          expected = expected ?? cells.length;
-        } else {
-          if (block.length >= MIN_ROWS) blocks.push(block);
-          block = [{ cells, y: line.y }];
+      const usable =
+        cells.length >= MIN_COLUMNS &&
+        cells.every((cell) => cell.text.length > 0) &&
+        cells.length <= 16;
+      if (usable) {
+        if (expected === null) {
           expected = cells.length;
+          block = [{ cells, y: line.y }];
+        } else if (cells.length === expected) {
+          block.push({ cells, y: line.y });
+        } else {
+          close();
+          expected = cells.length;
+          block = [{ cells, y: line.y }];
         }
       } else {
-        if (block.length >= MIN_ROWS) blocks.push(block);
-        block = [];
-        expected = null;
+        close();
       }
     }
-    if (block.length >= MIN_ROWS) blocks.push(block);
+    close();
 
     for (const rows of blocks) {
-      const columns = Math.max(...rows.map((r) => r.cells.length));
-      const header = rows[0].cells.map((c) => c.text);
-      const consistency =
-        rows.reduce((acc, r) => acc + r.cells.length, 0) / (rows.length * columns);
+      const columns = rows[0].cells.length;
+      if (rows.some((row) => row.cells.length !== columns)) continue;
+      // Column starts must line up across rows (within 12pt).
+      if (columns > 0) {
+        for (let column = 0; column < columns; column++) {
+          const xs = rows.map((row) => row.cells[column].x);
+          if (Math.max(...xs) - Math.min(...xs) > 12) {
+            rows.length = 0;
+            break;
+          }
+        }
+      }
+      if (rows.length < MIN_ROWS) continue;
+
+      const left = Math.min(...rows.flatMap((row) => row.cells.map((cell) => cell.x)));
+      const right = Math.max(...rows.flatMap((row) => row.cells.map((cell) => cell.x + cell.width)));
+      const top = Math.max(...rows.map((row) => row.y));
+      const bottom = Math.min(...rows.map((row) => row.y));
+      const bordered = hasRuling(page, left, right, top, bottom);
+      if (!bordered && rows.length < MIN_ROWS) continue;
+
+      const header = rows[0].cells.map((cell) => cell.text);
       tables.push({
         page: page.number,
         rows,
         columns,
-        confidence: Math.min(1, consistency * 0.7 + Math.min(rows.length / 8, 1) * 0.3),
+        confidence: bordered ? 0.9 : 0.7,
         header,
+        bordered,
       });
     }
   }
@@ -89,9 +144,5 @@ export function detectTables(pages: ExtractedPage[]): DetectedTable[] {
 }
 
 export function tablesToMatrix(table: DetectedTable): string[][] {
-  return table.rows.map((row) => {
-    const values = row.cells.map((c) => c.text);
-    while (values.length < table.columns) values.push("");
-    return values;
-  });
+  return table.rows.map((row) => row.cells.map((cell) => cell.text));
 }

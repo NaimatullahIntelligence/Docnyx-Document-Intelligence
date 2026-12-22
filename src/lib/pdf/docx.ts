@@ -1,28 +1,40 @@
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import {
   AlignmentType,
+  BorderStyle,
   Document,
-  HeadingLevel,
+  HorizontalPositionRelativeFrom,
   ImageRun,
+  LineRuleType,
   Packer,
   Paragraph,
+  Tab,
   Table,
   TableCell,
   TableRow,
   TextRun,
+  TextWrappingType,
+  UnderlineType,
+  VerticalPositionRelativeFrom,
   WidthType,
 } from "docx";
-import type { ExtractedPage, ExtractedPdf } from "./extract";
+import type { ExtractedLine, ExtractedPage, ExtractedPdf } from "./extract";
 import { extractPdfImages, type PdfImage } from "./images";
 import { renderPdfPages } from "./render";
 import { detectTables, type DetectedTable } from "./tables";
 
 const RTL_TEXT = /[\u0591-\u07ff\u0860-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
-const ALNUM = /[\p{L}\p{N}]/u;
+const SERIF_FONT = "Times New Roman";
+const SANS_FONT = "Calibri";
+const ARABIC_FONT = "Arial";
 
 function hasUsefulText(page: ExtractedPage): boolean {
   return (page.text.match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 20;
 }
+
+const ptToTwip = (value: number) => Math.round(value * 20);
+const ptToPx = (value: number) => value * (96 / 72);
+const ptToEmu = (value: number) => Math.round(value * 12700);
 
 async function shrinkImage(
   buffer: Buffer,
@@ -42,15 +54,149 @@ async function shrinkImage(
   return { data: Buffer.from(await canvas.encode("png")), width, height };
 }
 
-type Block =
-  | { kind: "text"; top: number; left: number; line: ExtractedPage["lines"][number] }
-  | { kind: "image"; top: number; left: number; image: PdfImage }
-  | { kind: "table"; top: number; left: number; table: DetectedTable };
+type Align = "left" | "center" | "right" | "justify";
+
+function isCenteredLine(line: ExtractedLine, pageWidth: number): boolean {
+  const center = line.x + line.width / 2;
+  return (
+    line.width <= pageWidth * 0.75 &&
+    Math.abs(center - pageWidth / 2) <= Math.max(8, pageWidth * 0.035)
+  );
+}
+
+function alignmentFor(lines: ExtractedLine[], pageWidth: number): Align {
+  if (lines.length === 0) return "left";
+  if (lines.length === 1 && isCenteredLine(lines[0], pageWidth)) return "center";
+  if (lines.every((line) => line.rtl)) return "right";
+  if (
+    lines.some(
+      (line) => line.runs.some((run) => run.rtl) && line.runs.some((run) => !run.rtl),
+    )
+  ) {
+    return "left";
+  }
+
+  const contentWidth = Math.max(...lines.map((line) => line.width));
+  const full = lines.filter((line) => line.width >= contentWidth * 0.92);
+  if (lines.length >= 2 && full.length >= Math.max(2, lines.length - 1)) {
+    const leftEdges = lines.map((line) => line.x);
+    const spread = Math.max(...leftEdges) - Math.min(...leftEdges);
+    if (spread <= Math.max(6, contentWidth * 0.03)) return "justify";
+  }
+  return "left";
+}
+
+function runFont(fontFamily: string | undefined, rtl: boolean): string {
+  if (rtl) return ARABIC_FONT;
+  return fontFamily === "serif" ? SERIF_FONT : SANS_FONT;
+}
+
+function buildRuns(line: ExtractedLine): TextRun[] {
+  const runs: TextRun[] = [];
+  let sawLtr = false;
+  let insertedTab = false;
+  for (const run of line.runs) {
+    if (!run.text) continue;
+    if (run.rtl && sawLtr && !insertedTab) {
+      runs.push(new TextRun({ children: [new Tab()] }));
+      insertedTab = true;
+    }
+    if (!run.rtl && run.text.trim().length > 0) sawLtr = true;
+    runs.push(
+      new TextRun({
+        text: run.text,
+        bold: run.bold || undefined,
+        italics: run.italic || undefined,
+        underline: line.underline ? { type: UnderlineType.SINGLE } : undefined,
+        color: run.color,
+        size: Math.max(2, Math.round((run.fontSize || line.fontSize) * 2)),
+        superScript: run.superscript || undefined,
+        subScript: run.subscript || undefined,
+        rightToLeft: run.rtl || undefined,
+        font: run.rtl
+          ? { name: ARABIC_FONT, hAnsi: ARABIC_FONT, cs: ARABIC_FONT }
+          : { name: runFont(run.fontFamily, false) },
+      }),
+    );
+  }
+  if (runs.length === 0) {
+    runs.push(new TextRun({ text: line.text, size: Math.max(2, Math.round(line.fontSize * 2)) }));
+  }
+  return runs;
+}
+
+function isContinuation(previous: ExtractedLine, current: ExtractedLine): boolean {
+  const gap = previous.y - current.y;
+  if (gap <= 0) return false;
+  const size = Math.max(previous.fontSize, current.fontSize);
+  if (gap > size * 1.62) return false;
+  if (Math.abs(previous.fontSize - current.fontSize) > 1.5) return false;
+  if (previous.underline || current.underline) return false;
+  if (previous.rtl !== current.rtl) return false;
+  return true;
+}
+
+type TableBlock = { kind: "table"; y: number; table: DetectedTable };
+type TextBlock = { kind: "text"; y: number; line: ExtractedLine };
+type Block = TextBlock | TableBlock;
+
+const BORDERLESS = {
+  top: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+  bottom: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+  left: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+  right: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+  insideHorizontal: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+  insideVertical: { style: BorderStyle.NONE, size: 0, color: "FFFFFF" },
+};
+
+const BORDERED = {
+  top: { style: BorderStyle.SINGLE, size: 4, color: "BFBFBF" },
+  bottom: { style: BorderStyle.SINGLE, size: 4, color: "BFBFBF" },
+  left: { style: BorderStyle.SINGLE, size: 4, color: "BFBFBF" },
+  right: { style: BorderStyle.SINGLE, size: 4, color: "BFBFBF" },
+  insideHorizontal: { style: BorderStyle.SINGLE, size: 4, color: "BFBFBF" },
+  insideVertical: { style: BorderStyle.SINGLE, size: 4, color: "BFBFBF" },
+};
+
+function tableElement(table: DetectedTable): Table {
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: table.bordered ? BORDERED : BORDERLESS,
+    rows: table.rows.map(
+      (row) =>
+        new TableRow({
+          children: row.cells.map((cell) => {
+            const rtl = RTL_TEXT.test(cell.text);
+            return new TableCell({
+              children: [
+                new Paragraph({
+                  bidirectional: rtl || undefined,
+                  alignment: rtl ? AlignmentType.START : AlignmentType.START,
+                  spacing: { after: 20 },
+                  children: [
+                    new TextRun({
+                      text: cell.text,
+                      size: 20,
+                      rightToLeft: rtl || undefined,
+                      font: rtl
+                        ? { name: ARABIC_FONT, hAnsi: ARABIC_FONT, cs: ARABIC_FONT }
+                        : undefined,
+                    }),
+                  ],
+                }),
+              ],
+            });
+          }),
+        }),
+    ),
+  });
+}
 
 /**
- * Rebuild a Word document that keeps the PDF's content, not just its text:
- * editable text in reading order, embedded photos/logos/stamps, and a
- * rendered page image for scanned pages that have no text layer.
+ * Rebuild a Word document that keeps the PDF's content: styled editable text
+ * (bold, italic, colour, underline, superscript), reconstructed paragraphs with
+ * their alignment, real Word tables, and anchored images at their measured page
+ * positions. Scanned pages without a text layer become full-page images.
  */
 export async function pdfToDocx(
   pdf: ExtractedPdf,
@@ -60,9 +206,18 @@ export async function pdfToDocx(
   const first = pdf.pages[0];
   const pageWidthPt = first?.width ?? 595;
   const pageHeightPt = first?.height ?? 842;
-  const marginPt = 36;
-  const contentWidthPx = (pageWidthPt - marginPt * 2) * (96 / 72);
-  const contentHeightPx = (pageHeightPt - marginPt * 2) * (96 / 72);
+
+  const margins = (() => {
+    const lefts = pdf.pages.flatMap((page) => page.lines.map((line) => line.x));
+    const rights = pdf.pages.flatMap((page) => page.lines.map((line) => line.x + line.width));
+    const left = lefts.length ? Math.min(...lefts) : 54;
+    const right = rights.length ? pageWidthPt - Math.max(...rights) : 54;
+    const clamp = (value: number) => Math.max(18, Math.min(90, value));
+    return { left: clamp(left), right: clamp(right) };
+  })();
+  const marginPt = Math.min(margins.left, margins.right);
+  const contentWidthPt = pageWidthPt - marginPt * 2;
+  const contentWidthTwip = ptToTwip(contentWidthPt);
 
   const imagesByPage = includeImages && options.data
     ? await extractPdfImages(options.data).catch(() => new Map<number, PdfImage[]>())
@@ -79,11 +234,6 @@ export async function pdfToDocx(
     for (const page of rendered) renderedScans.set(page.number, page.buffer);
   }
 
-  const sizes = pdf.pages.flatMap((page) => page.lines.map((line) => line.fontSize)).filter((size) => size > 0);
-  const sorted = [...sizes].sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)] ?? 10;
-  const headingThreshold = Math.max(median * 1.25, median + 2);
-
   const tablesByPage = new Map<number, DetectedTable[]>();
   for (const table of detectTables(pdf.pages)) {
     const list = tablesByPage.get(table.page) ?? [];
@@ -94,34 +244,30 @@ export async function pdfToDocx(
   const children: (Paragraph | Table)[] = [];
   let firstBlockOnPage = true;
 
-  const addPageBreak = (): boolean => {
-    const breakBefore = firstBlockOnPage && children.length > 0;
-    firstBlockOnPage = false;
-    return breakBefore;
-  };
-
   for (const page of pdf.pages) {
     firstBlockOnPage = true;
+    const breakFor = () => {
+      const value = firstBlockOnPage && children.length > 0;
+      firstBlockOnPage = false;
+      return value;
+    };
 
     if (renderedScans.has(page.number)) {
       const scan = renderedScans.get(page.number)!;
       const prepared = await shrinkImage(scan, 1300, 1800);
-      const fit = Math.min(
-        contentWidthPx / prepared.width,
-        contentHeightPx / prepared.height,
-        1,
-      );
-      const width = Math.max(1, Math.round(prepared.width * fit));
-      const height = Math.max(1, Math.round(prepared.height * fit));
+      const fit = Math.min(1, ptToPx(contentWidthPt) / prepared.width);
       children.push(
         new Paragraph({
-          pageBreakBefore: addPageBreak(),
+          pageBreakBefore: breakFor(),
           alignment: AlignmentType.CENTER,
           children: [
             new ImageRun({
               type: "png",
               data: prepared.data,
-              transformation: { width, height },
+              transformation: {
+                width: Math.max(1, Math.round(prepared.width * fit)),
+                height: Math.max(1, Math.round(prepared.height * fit)),
+              },
             }),
           ],
         }),
@@ -130,126 +276,163 @@ export async function pdfToDocx(
     }
 
     const consumed = new Set<number>();
-    const tableBlocks: Block[] = [];
+    const tableBlocks: TableBlock[] = [];
     for (const table of tablesByPage.get(page.number) ?? []) {
       const rowYs = table.rows.map((row) => row.y);
       page.lines.forEach((line, index) => {
-        if (rowYs.some((y) => Math.abs(line.y - y) <= 2.5)) consumed.add(index);
+        if (rowYs.some((y) => Math.abs(line.y - y) <= 3)) consumed.add(index);
       });
       tableBlocks.push({
         kind: "table",
-        top: page.height - Math.max(...rowYs),
-        left: 0,
+        y: Math.max(...rowYs),
         table,
       });
     }
 
-    const blocks: Block[] = page.lines
-      .filter((line, index) => line.text.trim().length > 0 && !consumed.has(index))
-      .map((line) => ({
-        kind: "text" as const,
-        top: page.height - line.y,
-        left: line.x,
-        line,
-      }));
-    blocks.push(...tableBlocks);
+    const blocks: Block[] = [
+      ...page.lines
+        .filter((line, index) => line.text.trim().length > 0 && !consumed.has(index))
+        .map((line) => ({ kind: "text" as const, y: line.y, line })),
+      ...tableBlocks,
+    ].sort((a, b) => b.y - a.y || a.kind.localeCompare(b.kind));
 
-    if (includeImages) {
-      for (const image of imagesByPage.get(page.number) ?? []) {
-        if (image.areaRatio > 0.75) continue;
-        if (image.areaRatio < 0.0015 && image.displayWidth < 24) continue;
-        blocks.push({ kind: "image", top: image.top, left: image.left, image });
+    const images = includeImages ? imagesByPage.get(page.number) ?? [] : [];
+    let firstParagraphOnPage = true;
+
+    let pending: ExtractedLine[] = [];
+    let nextY: number | null = null;
+
+    const flush = (nextTop: number | null) => {
+      if (pending.length === 0) return;
+      const lines = pending;
+      pending = [];
+      const last = lines[lines.length - 1];
+      const gap = nextTop === null ? last.fontSize * 1.6 : last.y - nextTop;
+      const after = Math.max(0, Math.min(720, ptToTwip(gap - last.fontSize * 1.25)));
+      const alignment = alignmentFor(lines, pageWidthPt);
+      const lineGaps: number[] = [];
+      for (let i = 1; i < lines.length; i++) lineGaps.push(lines[i - 1].y - lines[i].y);
+      lineGaps.sort((a, b) => a - b);
+      const medianGap = lineGaps[Math.floor(lineGaps.length / 2)];
+      const baseSize = Math.max(...lines.map((line) => line.fontSize));
+      const lineValue = medianGap
+        ? Math.max(200, Math.min(420, Math.round((medianGap / baseSize) * 240)))
+        : 276;
+
+      const runs: (TextRun | ImageRun)[] = [];
+      if (firstParagraphOnPage && images.length > 0) {
+        for (const image of images) {
+          runs.push(new ImageRun({
+            type: "png",
+            data: image.data,
+            transformation: {
+              width: Math.max(1, Math.round(ptToPx(image.displayWidth))),
+              height: Math.max(1, Math.round(ptToPx(image.displayHeight))),
+            },
+            floating: {
+              horizontalPosition: {
+                relative: HorizontalPositionRelativeFrom.PAGE,
+                offset: ptToEmu(Math.max(0, image.left)),
+              },
+              verticalPosition: {
+                relative: VerticalPositionRelativeFrom.PAGE,
+                offset: ptToEmu(Math.max(0, image.top)),
+              },
+              behindDocument: true,
+              allowOverlap: true,
+              wrap: { type: TextWrappingType.NONE },
+            },
+          }));
+        }
       }
-    }
-    blocks.sort((a, b) => a.top - b.top || a.left - b.left);
 
-    if (blocks.length === 0) {
-      children.push(new Paragraph({ pageBreakBefore: addPageBreak(), text: "" }));
-      continue;
-    }
+      const joinWithBreaks = alignment !== "justify";
+      lines.forEach((line, index) => {
+        if (index > 0) {
+          runs.push(
+            joinWithBreaks
+              ? new TextRun({ break: 1 })
+              : new TextRun({ text: " ", size: Math.round(line.fontSize * 2) }),
+          );
+        }
+        runs.push(...buildRuns(line));
+      });
+
+      const bilingual = lines.some(
+        (line) => line.runs.some((run) => run.rtl) && line.runs.some((run) => !run.rtl),
+      );
+      children.push(
+        new Paragraph({
+          pageBreakBefore: firstParagraphOnPage ? breakFor() : undefined,
+          bidirectional: lines.every((line) => line.rtl) || undefined,
+          alignment: (() => {
+            const bidi = lines.every((line) => line.rtl);
+            if (alignment === "center") return AlignmentType.CENTER;
+            if (alignment === "right") return bidi ? AlignmentType.START : AlignmentType.END;
+            if (alignment === "justify") return AlignmentType.BOTH;
+            return AlignmentType.START;
+          })(),
+          tabStops: bilingual
+            ? [{ type: "right" as const, position: contentWidthTwip }]
+            : undefined,
+          spacing: {
+            after,
+            line: lineValue,
+            lineRule: LineRuleType.AUTO,
+          },
+          children: runs.length > 0 ? runs : [new TextRun({ text: "" })],
+        }),
+      );
+      firstParagraphOnPage = false;
+    };
 
     for (const block of blocks) {
-      if (block.kind === "text") {
-        const line = block.line;
-        const isHeading = line.fontSize >= headingThreshold && line.text.length < 120;
-        const size = Math.max(14, Math.min(48, Math.round(line.fontSize * 2)));
-        const rtl = RTL_TEXT.test(line.text);
-        children.push(
-          new Paragraph({
-            pageBreakBefore: addPageBreak(),
-            heading: isHeading ? HeadingLevel.HEADING_2 : undefined,
-            bidirectional: rtl,
-            alignment: RTL_TEXT.test(line.text) ? AlignmentType.RIGHT : AlignmentType.LEFT,
-            spacing: { after: isHeading ? 120 : 20, line: 264 },
-            children: isHeading
-              ? undefined
-              : [new TextRun({ text: line.text, size })],
-          }),
-        );
-      } else if (block.kind === "table") {
-        const table = block.table;
-        const rows = table.rows.map(
-          (row) =>
-            new TableRow({
-              children: row.cells.map(
-                (cell) =>
-                  new TableCell({
-                    children: [
-                      new Paragraph({
-                        bidirectional: RTL_TEXT.test(cell.text),
-                        alignment: RTL_TEXT.test(cell.text)
-                          ? AlignmentType.RIGHT
-                          : AlignmentType.LEFT,
-                        spacing: { after: 20 },
-                        children: [new TextRun({ text: cell.text, size: 20 })],
-                      }),
-                    ],
-                  }),
-              ),
-            }),
-        );
-        if (addPageBreak()) {
-          children.push(new Paragraph({ pageBreakBefore: true, text: "" }));
-        }
-        children.push(
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            rows,
-          }),
-        );
-      } else {
-        const image = block.image;
-        const prepared = await shrinkImage(image.data);
-        const targetWidth = Math.min(contentWidthPx, image.displayWidth * (96 / 72));
-        const ratio = prepared.height / prepared.width;
-        let width = Math.max(1, Math.round(targetWidth));
-        let height = Math.max(1, Math.round(width * ratio));
-        if (height > contentHeightPx * 0.75) {
-          height = Math.round(contentHeightPx * 0.75);
-          width = Math.max(1, Math.round(height / ratio));
-        }
-        const fraction = image.left / pageWidthPt;
-        const alignment =
-          fraction < 0.22
-            ? AlignmentType.LEFT
-            : fraction > 0.55
-              ? AlignmentType.RIGHT
-              : AlignmentType.CENTER;
-        children.push(
-          new Paragraph({
-            pageBreakBefore: addPageBreak(),
-            alignment,
-            spacing: { after: 80 },
-            children: [
-              new ImageRun({
-                type: "png",
-                data: prepared.data,
-                transformation: { width, height },
-              }),
-            ],
-          }),
-        );
+      if (block.kind === "table") {
+        flush(block.y + 8);
+        if (breakFor()) children.push(new Paragraph({ pageBreakBefore: true, text: "" }));
+        children.push(tableElement(block.table));
+        continue;
       }
+      const line = block.line;
+      if (pending.length > 0 && !isContinuation(pending[pending.length - 1], line)) {
+        flush(line.y);
+      }
+      pending.push(line);
+    }
+    flush(null);
+
+    if (pending.length === 0 && firstParagraphOnPage) {
+      // Blank page: keep the page break and any floating images alive.
+      const runs: ImageRun[] = images.map(
+        (image) =>
+          new ImageRun({
+            type: "png",
+            data: image.data,
+            transformation: {
+              width: Math.max(1, Math.round(ptToPx(image.displayWidth))),
+              height: Math.max(1, Math.round(ptToPx(image.displayHeight))),
+            },
+            floating: {
+              horizontalPosition: {
+                relative: HorizontalPositionRelativeFrom.PAGE,
+                offset: ptToEmu(Math.max(0, image.left)),
+              },
+              verticalPosition: {
+                relative: VerticalPositionRelativeFrom.PAGE,
+                offset: ptToEmu(Math.max(0, image.top)),
+              },
+              behindDocument: true,
+              allowOverlap: true,
+              wrap: { type: TextWrappingType.NONE },
+            },
+          }),
+      );
+      children.push(
+        new Paragraph({
+          pageBreakBefore: breakFor(),
+          children: runs.length > 0 ? runs : [new TextRun({ text: "" })],
+        }),
+      );
     }
   }
 
@@ -268,10 +451,10 @@ export async function pdfToDocx(
               orientation: pageWidthPt > pageHeightPt ? "landscape" : "portrait",
             },
             margin: {
-              top: Math.round(marginPt * 20),
-              right: Math.round(marginPt * 20),
-              bottom: Math.round(marginPt * 20),
-              left: Math.round(marginPt * 20),
+              top: ptToTwip(Math.max(36, marginPt)),
+              right: ptToTwip(Math.max(36, margins.right)),
+              bottom: ptToTwip(Math.max(36, marginPt)),
+              left: ptToTwip(Math.max(36, margins.left)),
             },
           },
         },

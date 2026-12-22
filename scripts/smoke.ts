@@ -25,13 +25,12 @@ async function makeSample(): Promise<Uint8Array> {
     ["Cloud hosting 12 months", "12", "800.00", "9,600.00"],
     ["Support retainer", "1", "2,850.00", "2,850.00"],
   ];
+  const columnX = [50, 260, 330, 430];
   let y = 540;
   for (const row of rows) {
-    let x = 50;
-    for (const cell of row) {
-      page.drawText(cell, { x, y, size: 11, font });
-      x += cell.length * 6 + 40;
-    }
+    row.forEach((cell, index) => {
+      page.drawText(cell, { x: columnX[index], y, size: 11, font });
+    });
     y -= 22;
   }
 

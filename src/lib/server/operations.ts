@@ -2,6 +2,8 @@ import { extractPdf } from "@/lib/pdf/extract";
 import { renderPdfPages } from "@/lib/pdf/render";
 import { pdfToDocx, pdfToHtml } from "@/lib/pdf/docx";
 import { pdfToWorkbook, textToCsv } from "@/lib/pdf/xlsx";
+import { detectTables } from "@/lib/pdf/tables";
+import { extractPdfImages } from "@/lib/pdf/images";
 import { docxToPdf } from "@/lib/pdf/docx2pdf";
 import {
   addPageNumbers,
@@ -50,7 +52,7 @@ export async function runOperation(
 
   switch (op) {
     case "pdfToDocx": {
-      const pdf = await extractPdf(files[0].data);
+      const pdf = await extractPdf(files[0].data, { fontTraits: true });
       if (!pdf.hasText) {
         warnings.push(
           "No embedded text layer was found — scanned pages were embedded as page images so the Word file matches the PDF. Run the OCR tool to also make their text editable.",
@@ -61,9 +63,17 @@ export async function runOperation(
         mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         data: base64(await pdfToDocx(pdf, { data: files[0].data })),
       });
+      const tablesDetected = detectTables(pdf.pages).length;
+      const imagesPlaced = files[0].data
+        ? [...(await extractPdfImages(files[0].data).catch(() => new Map())).values()]
+            .reduce((count, list) => count + list.length, 0)
+        : 0;
       meta = {
         pages: pdf.pageCount,
-        fidelity: pdf.hasText ? "editable-text-and-images" : "page-images",
+        fidelity: pdf.hasText ? "Editable text + images" : "Page images (scanned)",
+        textLines: pdf.pages.reduce((count, page) => count + page.lines.length, 0),
+        imagesPlaced,
+        tablesDetected,
       };
       break;
     }

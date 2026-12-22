@@ -1,5 +1,7 @@
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import path from "node:path";
+import { readPageFonts, type PdfFontMeta } from "./fonts";
+import { colorForRun, extractPageGraphics, isUnderlined } from "./graphics";
 import { isVisualOrder, toLogicalText } from "./rtl";
 
 export type TextItem = {
@@ -9,14 +11,40 @@ export type TextItem = {
   width: number;
   height: number;
   fontSize: number;
+  fontName?: string;
+  fontFamily?: string;
+  bold?: boolean;
+  italic?: boolean;
+  /** Fill colour as a 6-digit hex string without "#". */
+  color?: string;
+};
+
+export type ExtractedRun = {
+  text: string;
+  fontSize: number;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  color?: string;
+  fontFamily?: string;
+  superscript?: boolean;
+  subscript?: boolean;
+  /** True for right-to-left script runs. */
+  rtl?: boolean;
+  /** True when the run begins a new visual column on the same line. */
+  columnBreak?: boolean;
 };
 
 export type ExtractedLine = {
   text: string;
   x: number;
   y: number;
+  width: number;
   fontSize: number;
   items: TextItem[];
+  runs: ExtractedRun[];
+  underline: boolean;
+  rtl: boolean;
 };
 
 export type ExtractedPage = {
@@ -28,6 +56,8 @@ export type ExtractedPage = {
   rotation: number;
   /** True when the page stores Arabic text in visual glyph order. */
   visualOrder?: boolean;
+  /** Thin horizontal rules used for underlines and table borders. */
+  thinRects?: { x0: number; y0: number; x1: number; y1: number }[];
 };
 
 export type ExtractedPdf = {
@@ -39,41 +69,235 @@ export type ExtractedPdf = {
 
 const STANDARD_FONT_DIR = path.join(process.cwd(), "node_modules", "pdfjs-dist", "standard_fonts/");
 
-export async function openPdf(data: Uint8Array) {
+const RTL_CHAR = /[\u0591-\u07ff\u0860-\u08ff\u0600-\u06ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+const PRESENTATION = /[\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
+export type ExtractOptions = {
+  /** Read real bold/italic font traits (needed for styled Word output). */
+  fontTraits?: boolean;
+};
+
+export async function openPdf(data: Uint8Array, options: ExtractOptions = {}) {
   return getDocument({
     // pdf.js may take ownership of the buffer, so hand it a private copy.
     data: new Uint8Array(data),
     standardFontDataUrl: STANDARD_FONT_DIR,
     verbosity: 0,
     useSystemFonts: false,
+    // Retaining embedded font data is what makes bold/italic readable, but it
+    // costs memory, so only conversions that need it opt in.
+    fontExtraProperties: options.fontTraits === true,
   } as Parameters<typeof getDocument>[0]).promise;
 }
 
-function groupIntoLines(items: TextItem[]): ExtractedLine[] {
-  const sorted = [...items].sort((a, b) => {
-    const dy = b.y - a.y;
-    if (Math.abs(dy) > 1.5) return dy;
-    return a.x - b.x;
-  });
+function bboxOf(item: TextItem): { top: number; bottom: number } {
+  const size = item.fontSize || 10;
+  return { top: item.y + size * 0.78, bottom: item.y - size * 0.22 };
+}
 
-  const lines: ExtractedLine[] = [];
+function logicalItemText(item: TextItem, visual: boolean): string {
+  if (visual) return toLogicalText(item.text, true);
+  return PRESENTATION.test(item.text) ? item.text.normalize("NFKC") : item.text;
+}
+
+function isNumericText(text: string): boolean {
+  return /^[0-9\u0660-\u0669\u06f0-\u06f9\s.,:/-]+$/.test(text.trim());
+}
+
+function isRtlText(text: string): boolean {
+  let rtl = 0;
+  let letters = 0;
+  for (const char of text) {
+    if (RTL_CHAR.test(char)) rtl += 1;
+    if (/[A-Za-z\u00C0-\u024F]/.test(char)) letters += 1;
+  }
+  return rtl > 0 && rtl >= letters;
+}
+
+type Bucket = {
+  items: TextItem[];
+  top: number;
+  bottom: number;
+  fontSize: number;
+};
+
+function groupIntoLines(items: TextItem[], visualOrder: boolean, thinRects: { x0: number; y0: number; x1: number; y1: number }[]): ExtractedLine[] {
+  const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
+  const buckets: Bucket[] = [];
+
   for (const item of sorted) {
-    const last = lines[lines.length - 1];
-    if (last && Math.abs(last.y - item.y) <= 2.2) {
-      last.items.push(item);
-      last.y = (last.y + item.y) / 2;
-      last.fontSize = Math.max(last.fontSize, item.fontSize);
-    } else {
-      lines.push({ text: "", x: item.x, y: item.y, fontSize: item.fontSize, items: [item] });
+    const box = bboxOf(item);
+    let placed = false;
+    for (let i = buckets.length - 1; i >= Math.max(0, buckets.length - 8); i--) {
+      const bucket = buckets[i];
+      const overlap = Math.min(box.top, bucket.top) - Math.max(box.bottom, bucket.bottom);
+      const minHeight = Math.max(
+        1,
+        Math.min(box.top - box.bottom, bucket.top - bucket.bottom),
+      );
+      const centerDelta = Math.abs(
+        (box.top + box.bottom) / 2 - (bucket.top + bucket.bottom) / 2,
+      );
+      const tolerance = Math.max(2, Math.min(item.fontSize, bucket.fontSize) * 0.4);
+      if (overlap >= minHeight * 0.45 || centerDelta <= tolerance) {
+        bucket.items.push(item);
+        bucket.top = Math.max(bucket.top, box.top);
+        bucket.bottom = Math.min(bucket.bottom, box.bottom);
+        bucket.fontSize = Math.max(bucket.fontSize, item.fontSize);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      buckets.push({ items: [item], top: box.top, bottom: box.bottom, fontSize: item.fontSize });
     }
   }
 
-  for (const line of lines) {
-    line.items.sort((a, b) => a.x - b.x);
-    line.x = line.items[0].x;
-    line.text = mergeItemsIntoText(line.items);
+  const lines: ExtractedLine[] = [];
+  for (const bucket of buckets) {
+    const line = buildLine(bucket.items, visualOrder, thinRects);
+    if (line) lines.push(line);
   }
+  lines.sort((a, b) => b.y - a.y || a.x - b.x);
   return lines;
+}
+
+function buildLine(
+  items: TextItem[],
+  visualOrder: boolean,
+  thinRects: { x0: number; y0: number; x1: number; y1: number }[],
+): ExtractedLine | null {
+  const usable = items.filter((item) => item.text.length > 0);
+  if (usable.length === 0) return null;
+
+  // Weighted baseline: the dominant text size wins over stray superscripts.
+  const weight = new Map<number, number>();
+  for (const item of usable) {
+    const key = Math.round(item.y * 2) / 2;
+    weight.set(key, (weight.get(key) ?? 0) + item.text.length);
+  }
+  let baseY = usable[0].y;
+  let bestWeight = -1;
+  for (const [key, value] of weight) {
+    if (value > bestWeight) {
+      bestWeight = value;
+      baseY = key;
+    }
+  }
+  const baseSize = Math.max(...usable.map((item) => item.fontSize || 10));
+  const baselineSorted = [...usable].sort((a, b) => a.x - b.x);
+
+  const enriched = baselineSorted.map((item) => {
+    const rtl = isRtlText(item.text);
+    const raised = item.y - baseY > Math.max(1.4, baseSize * 0.16);
+    const lowered = baseY - item.y > Math.max(1.4, baseSize * 0.16);
+    const smaller = (item.fontSize || baseSize) < baseSize * 0.94;
+    return {
+      item,
+      rtl,
+      superscript: smaller && raised,
+      subscript: smaller && lowered,
+    };
+  });
+
+  const clusters: typeof enriched[] = [];
+  for (const entry of enriched) {
+    const last = clusters[clusters.length - 1];
+    if (last && last[0].rtl === entry.rtl) last.push(entry);
+    else clusters.push([entry]);
+  }
+
+  const runs: ExtractedRun[] = [];
+  let lineText = "";
+  let previousRight: number | null = null;
+
+  for (const cluster of clusters) {
+    const rtl = cluster[0].rtl;
+    const ordered = rtl ? [...cluster].sort((a, b) => b.item.x - a.item.x) : [...cluster];
+    if (rtl) {
+      // Numbers read left-to-right even inside right-to-left text.
+      for (let i = 0; i < ordered.length; ) {
+        if (isNumericText(ordered[i].item.text)) {
+          let j = i;
+          while (j < ordered.length && isNumericText(ordered[j].item.text)) j += 1;
+          if (j - i > 1) ordered.splice(i, j - i, ...ordered.slice(i, j).reverse());
+          i = j;
+        } else {
+          i += 1;
+        }
+      }
+    }
+    const clusterLeft = Math.min(...cluster.map((entry) => entry.item.x));
+    if (previousRight !== null) {
+      const gap = clusterLeft - previousRight;
+      const separator = gap > baseSize * 2 ? " " : "";
+      if (separator) {
+        lineText += separator;
+        if (runs.length > 0) runs[runs.length - 1].text += separator;
+      }
+    }
+
+    let previousEdge: number | null = null;
+    for (const entry of ordered) {
+      const item = entry.item;
+      const text = logicalItemText(item, visualOrder);
+      if (!text) continue;
+      const edge = rtl ? item.x : item.x + item.width;
+      let space = false;
+      if (previousEdge !== null) {
+        const gap = rtl ? previousEdge - (item.x + item.width) : item.x - previousEdge;
+        space = gap > Math.max(1, item.fontSize * 0.18);
+      }
+      const piece = (space ? " " : "") + text;
+      lineText += piece;
+      previousEdge = edge;
+
+      const last = runs[runs.length - 1];
+      const styleKey = [
+        item.fontName ?? "",
+        item.bold ? "b" : "",
+        item.italic ? "i" : "",
+        entry.superscript ? "sup" : entry.subscript ? "sub" : "",
+        entry.rtl ? "rtl" : "ltr",
+        item.color ?? "",
+        Math.round((item.fontSize || baseSize) * 10),
+      ].join("|");
+      if (last && (last as ExtractedRun & { key?: string }).key === styleKey) {
+        last.text += piece;
+      } else {
+        runs.push({
+          text: piece,
+          fontSize: item.fontSize || baseSize,
+          bold: item.bold || undefined,
+          italic: item.italic || undefined,
+          color: item.color && item.color !== "000000" ? item.color : undefined,
+          fontFamily: item.fontFamily,
+          superscript: entry.superscript || undefined,
+          subscript: entry.subscript || undefined,
+          rtl: entry.rtl || undefined,
+          key: styleKey,
+        } as ExtractedRun & { key: string });
+      }
+    }
+    previousRight = Math.max(...cluster.map((entry) => entry.item.x + entry.item.width));
+  }
+
+  const left = Math.min(...usable.map((item) => item.x));
+  const right = Math.max(...usable.map((item) => item.x + item.width));
+  const width = right - left;
+  const underline = isUnderlined(thinRects, left, baseY, width, baseSize);
+
+  return {
+    text: lineText.trim(),
+    x: left,
+    y: baseY,
+    width,
+    fontSize: baseSize,
+    items: baselineSorted,
+    runs,
+    underline,
+    rtl: clusters.every((cluster) => cluster[0].rtl),
+  };
 }
 
 /** Join items on a line, inserting spaces when there is a horizontal gap. */
@@ -92,40 +316,71 @@ export function mergeItemsIntoText(items: TextItem[]): string {
   return out.replace(/\s+/g, " ").trim();
 }
 
-export async function extractPdf(data: Uint8Array): Promise<ExtractedPdf> {
-  const doc = await openPdf(data);
+export async function extractPdf(data: Uint8Array, options: ExtractOptions = {}): Promise<ExtractedPdf> {
+  const doc = await openPdf(data, options);
   const pages: ExtractedPage[] = [];
+  const fontMeta = new Map<string, PdfFontMeta>();
 
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
     const viewport = page.getViewport({ scale: 1 });
+    // Evaluating the operator list resolves the page's font objects so their
+    // real bold/italic traits can be read. Do this before text extraction so
+    // the same font objects are reused.
+    if (options.fontTraits) await page.getOperatorList().catch(() => undefined);
     const content = await page.getTextContent();
-    const items: TextItem[] = content.items
-      .filter((item): item is typeof item & { str: string; transform: number[]; width: number; height: number } =>
+    const styles = (content as unknown as { styles?: Record<string, { fontFamily?: string }> }).styles ?? {};
+    const graphics = await extractPageGraphics(page as never).catch(() => ({ colors: [], thinRects: [] }));
+    const textItems = content.items.filter(
+      (item): item is typeof item & { str: string; fontName?: string } =>
+        "str" in item && typeof item.str === "string",
+    );
+    if (options.fontTraits) {
+      const pageFontNames = textItems.map((item) => item.fontName).filter(Boolean) as string[];
+      const missingFonts = pageFontNames.filter((name) => !fontMeta.has(name));
+      if (missingFonts.length > 0) {
+        for (const [name, meta] of readPageFonts(page, missingFonts)) fontMeta.set(name, meta);
+      }
+    }
+
+    const items: TextItem[] = textItems
+      .filter((item): item is typeof item & { str: string; transform: number[]; width: number; height: number; fontName?: string } =>
         "str" in item && typeof item.str === "string",
       )
-      .map((item) => ({
-        text: item.str,
-        x: item.transform[4],
-        y: item.transform[5],
-        width: item.width,
-        height: item.height,
-        fontSize: Math.hypot(item.transform[0], item.transform[1]) || item.height || 10,
-      }))
+      .map((item) => {
+        const fontSize = Math.hypot(item.transform[0], item.transform[1]) || item.height || 10;
+        const font = item.fontName ? fontMeta.get(item.fontName) : undefined;
+        const family =
+          font?.serif
+            ? "serif"
+            : (item.fontName ? styles[item.fontName]?.fontFamily : undefined) ?? "sans-serif";
+        return {
+          text: item.str,
+          x: item.transform[4],
+          y: item.transform[5],
+          width: item.width,
+          height: item.height,
+          fontSize,
+          fontName: item.fontName,
+          fontFamily: family,
+          bold: font?.bold,
+          italic: font?.italic,
+          color: colorForRun(graphics.colors, item.transform[4], item.transform[5], fontSize),
+        };
+      })
       .filter((item) => item.text.trim().length > 0);
 
-    const lines = groupIntoLines(items);
-    const rawText = lines.map((l) => l.text).join("\n");
-    const visualOrder = isVisualOrder(rawText);
-    for (const line of lines) line.text = toLogicalText(line.text, visualOrder);
+    const visualOrder = isVisualOrder(items.map((item) => item.text).join(" "));
+    const lines = groupIntoLines(items, visualOrder, graphics.thinRects);
     pages.push({
       number: i,
       width: viewport.width,
       height: viewport.height,
-      text: lines.map((l) => l.text).join("\n"),
+      text: lines.map((line) => line.text).join("\n"),
       lines,
       rotation: viewport.rotation,
       visualOrder,
+      thinRects: graphics.thinRects,
     });
   }
 

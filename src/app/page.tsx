@@ -87,7 +87,7 @@ const FAQ = [
   },
   {
     q: "How accurate is the conversion?",
-    a: "Text-layer PDFs convert with high fidelity because we rebuild from the original text positions. Scanned documents go through OCR and carry a confidence score. Conversion reports always state what was preserved and what was simplified.",
+    a: "Text-layer PDFs convert with editable text, retained styling and embedded images because we rebuild from the original text positions. Scanned documents go through OCR and carry a confidence score. Conversion reports always state what was preserved and what was simplified.",
   },
   {
     q: "Does it handle Arabic documents?",
