@@ -2,18 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { JsonLd } from "@/components/json-ld";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { TOOLS, CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/tools/catalog";
+import { PAGE_SEO, buildMetadata } from "@/lib/seo";
+import { breadcrumbSchema } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
-  title: "All Document Tools",
-  description:
-    "Every DOCNYX tool: PDF conversion, PDF manipulation, OCR, document intelligence, comparison and translation.",
-};
+export const metadata: Metadata = buildMetadata(PAGE_SEO.tools);
 
 export default function ToolsPage() {
   return (
     <PageShell width="wide">
+      <JsonLd
+        data={breadcrumbSchema([
+          { label: "Home", href: "/" },
+          { label: "Tools", href: "/tools" },
+        ])}
+      />
       <PageHeader
         title="All document tools"
         description={`${TOOLS.length} working tools for converting, digitising, analysing and comparing documents. Pick a tool, drop a file, download the result.`}

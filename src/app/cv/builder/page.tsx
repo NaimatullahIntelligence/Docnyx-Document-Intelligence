@@ -11,15 +11,11 @@ import type { CvDocument } from "@/lib/cv/model";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { cvs } from "@/lib/schema/cv";
+import { CV_PAGES, buildMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "CV Builder — Create a Professional CV Online",
-  description:
-    "Build a professional CV in your browser. Choose a template, write your content, review it for clarity and evidence, then download as PDF or Word.",
-  keywords: ["cv builder", "resume builder", "create cv online", "free cv maker"],
-};
+export const metadata: Metadata = buildMetadata(CV_PAGES.builder);
 
 export default async function CvBuilderPage({
   searchParams,

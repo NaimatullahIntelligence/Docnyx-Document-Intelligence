@@ -15,13 +15,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { JsonLd } from "@/components/json-ld";
+import { PAGE_SEO, buildMetadata } from "@/lib/seo";
+import { breadcrumbSchema, webApplicationSchema } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
-  title: "CV & Career Tools — Build, Review and Tailor Your CV",
-  description:
-    "Create a CV, review it for clarity and evidence, compare it against a job description and draft a cover letter — all inside DOCNYX.",
-  keywords: ["cv tools", "resume review", "job description matcher", "cover letter generator"],
-};
+export const metadata: Metadata = buildMetadata(PAGE_SEO.cv);
 
 const AREAS = [
   {
@@ -93,6 +91,20 @@ const GUARANTEES = [
 export default function CvHubPage() {
   return (
     <div className="container-page py-10 sm:py-14">
+      <JsonLd
+        data={[
+          webApplicationSchema({
+            name: "DOCNYX CV & Career Tools",
+            description: "Build, review and tailor a CV, compare it with a job description and draft a cover letter.",
+            path: "/cv",
+            category: "BusinessApplication",
+          }),
+          breadcrumbSchema([
+            { label: "Home", href: "/" },
+            { label: "CV & career", href: "/cv" },
+          ]),
+        ]}
+      />
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link
           href="/"

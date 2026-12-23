@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import { ChatWorkspace } from "@/components/chat-workspace";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { PAGE_SEO, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "AI Document Chat — Ask Questions About Your Files",
-  description:
-    "Ask questions across one or many documents. DOCNYX retrieves the relevant pages and answers with page-level citations.",
-};
+export const metadata: Metadata = buildMetadata(PAGE_SEO.chat);
 
 export default function ChatPage() {
   return (

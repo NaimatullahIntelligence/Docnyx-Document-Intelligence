@@ -5,13 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { CV_TEMPLATES, CV_TEMPLATE_CATEGORIES } from "@/lib/cv/templates";
 import { COUNTRY_PACKS, CONVENTION_LABELS, paperLabel } from "@/lib/cv/countries";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { CV_PAGES, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Free CV & Resume Templates — DOCNYX",
-  description:
-    "A maintained library of CV and resume templates: ATS-friendly, minimal, modern, technical, academic and executive layouts. Every template is free.",
-  keywords: ["cv templates", "resume templates", "ats resume template", "free cv templates"],
-};
+export const metadata: Metadata = buildMetadata(CV_PAGES.templates);
 
 export default function CvTemplatesPage() {
   return (

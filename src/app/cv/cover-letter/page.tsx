@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { CvCoverLetterClient } from "./cv-cover-letter-client";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { CV_PAGES, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Cover Letter Generator — DOCNYX",
-  description:
-    "Draft a cover letter from your CV and a job description. Only facts you supplied are used, and every draft is labelled for your review.",
-  keywords: ["cover letter generator", "cover letter builder", "write cover letter"],
-};
+export const metadata: Metadata = buildMetadata(CV_PAGES["cover-letter"]);
 
 export default function CvCoverLetterPage() {
   return (

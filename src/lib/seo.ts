@@ -213,7 +213,7 @@ export function buildMetadata(entry: SeoEntry): Metadata {
   if (entry.ar?.path) languages[HREFLANG.ar] = absoluteUrl(entry.ar.path);
 
   return {
-    title: entry.title,
+    title: entry.path === "/" ? { absolute: entry.title } : entry.title,
     description: entry.description,
     keywords: entry.keywords,
     alternates: { canonical: url, languages },

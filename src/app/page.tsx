@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import {
   ArrowRight,
   BadgeCheck,
@@ -19,8 +20,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { JsonLd } from "@/components/json-ld";
 import { HeroUpload } from "@/components/hero-upload";
 import { TOOLS, TOOLS_BY_SLUG, CATEGORY_LABELS } from "@/lib/tools/catalog";
+import { PAGE_SEO, buildMetadata } from "@/lib/seo";
+import { faqPageSchema, organizationSchema, webSiteSchema } from "@/lib/structured-data";
+
+export const metadata: Metadata = buildMetadata(PAGE_SEO.home);
 
 const FEATURES = [
   {
@@ -107,6 +113,7 @@ export default function Home() {
 
   return (
     <>
+      <JsonLd data={[webSiteSchema(), organizationSchema(), faqPageSchema(FAQ)]} />
       <section className="border-b border-border bg-muted/20">
         <div className="container-page grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
           <div className="min-w-0">

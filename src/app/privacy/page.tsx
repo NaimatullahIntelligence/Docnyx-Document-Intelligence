@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/page-header";
+import { PAGE_SEO, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How DOCNYX handles your documents: in-memory processing, no training on your files, and no cross-user access.",
-};
+export const metadata: Metadata = buildMetadata(PAGE_SEO.privacy);
 
 export default function PrivacyPage() {
   return (

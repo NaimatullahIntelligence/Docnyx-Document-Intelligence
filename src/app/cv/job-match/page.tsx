@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { CvJobMatchClient } from "./cv-job-match-client";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { CV_PAGES, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Compare Your CV with a Job Description — DOCNYX",
-  description:
-    "Paste a job description and see which requirements your CV covers, which terms are missing, the evidence behind each match and practice interview questions.",
-  keywords: ["cv vs job description", "cv matcher", "resume job description comparison", "interview preparation questions"],
-};
+export const metadata: Metadata = buildMetadata(CV_PAGES["job-match"]);
 
 export default function CvJobMatchPage() {
   return (

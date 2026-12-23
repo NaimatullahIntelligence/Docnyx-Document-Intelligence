@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { CvImportClient } from "./cv-import-client";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { CV_PAGES, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Import an Existing CV — DOCNYX",
-  description:
-    "Upload a PDF, Word or text CV and DOCNYX converts it into editable content in the builder, so you can improve it rather than start again.",
-  keywords: ["import cv", "parse resume", "pdf to editable cv", "import resume"],
-};
+export const metadata: Metadata = buildMetadata(CV_PAGES.import);
 
 export default function CvImportPage() {
   return (

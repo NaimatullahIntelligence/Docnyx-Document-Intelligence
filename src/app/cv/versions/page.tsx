@@ -7,11 +7,9 @@ import { db } from "@/lib/db";
 import { cvs } from "@/lib/schema/cv";
 import { CvVersions } from "@/components/cv/cv-versions";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { CV_PAGES, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "My CV Versions — DOCNYX",
-  description: "Open, duplicate or delete the CV versions saved to your DOCNYX account.",
-};
+export const metadata: Metadata = buildMetadata(CV_PAGES.versions);
 
 export const dynamic = "force-dynamic";
 

@@ -7,6 +7,7 @@ import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { DIRECTION_SCRIPT } from "@/lib/direction";
+import { PAGE_SEO, SITE, SITE_URL } from "@/lib/seo";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const plexArabic = IBM_Plex_Sans_Arabic({
@@ -22,29 +23,38 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://docnyx.app"),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE.name,
   title: {
     default: "DOCNYX — AI Document Intelligence Platform",
     template: "%s | DOCNYX",
   },
-  description:
-    "Convert, OCR, analyse and compare documents with DOCNYX. Free PDF tools, Arabic and English OCR, and AI answers with page-level citations.",
-  keywords: [
-    "document intelligence",
-    "pdf tools",
-    "ocr",
-    "arabic ocr",
-    "pdf to word",
-    "pdf to excel",
-    "document chat",
-    "invoice extraction",
-  ],
+  description: SITE.description,
+  keywords: PAGE_SEO.home.keywords,
+  authors: [{ name: SITE.legalName, url: SITE_URL }],
+  creator: SITE.legalName,
+  publisher: SITE.legalName,
+  category: "productivity",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
   openGraph: {
     title: "DOCNYX — AI Document Intelligence Platform",
     description:
       "Convert, OCR, analyse and compare documents. Free tools, page-cited AI answers, Arabic and English support.",
     type: "website",
+    siteName: SITE.name,
+    locale: SITE.locale,
+    alternateLocale: ["ar_AR"],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "DOCNYX — AI Document Intelligence Platform",
+    description: "Free PDF tools, Arabic and English OCR, and page-cited AI answers.",
+  },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

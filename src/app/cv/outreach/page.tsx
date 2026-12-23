@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { CvOutreachClient } from "./cv-outreach-client";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { CV_PAGES, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Application Email & Follow-up Generator — DOCNYX",
-  description:
-    "Generate an application email or a follow-up letter from your CV. Drafts reuse only facts you supplied and never invent an achievement or an interview.",
-  keywords: ["application email", "follow-up letter", "job application email", "interview follow up"],
-};
+export const metadata: Metadata = buildMetadata(CV_PAGES.outreach);
 
 export default function CvOutreachPage() {
   return (

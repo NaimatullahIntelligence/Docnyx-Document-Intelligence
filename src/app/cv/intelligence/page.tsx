@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { CvIntelligenceClient } from "./cv-intelligence-client";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { CV_PAGES, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Resume Intelligence — Review Your CV for Clarity and Evidence",
-  description:
-    "A structured CV review: missing sections, vague phrasing, bullet points without evidence, inconsistent dates and repeated lines — with the reasoning shown.",
-  keywords: ["resume review", "cv checker", "cv feedback", "improve my cv"],
-};
+export const metadata: Metadata = buildMetadata(CV_PAGES.intelligence);
 
 export default function CvIntelligencePage() {
   return (

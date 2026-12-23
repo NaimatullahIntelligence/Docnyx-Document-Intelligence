@@ -4,12 +4,9 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageShell } from "@/components/page-header";
+import { PAGE_SEO, buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Pricing",
-  description:
-    "DOCNYX pricing: free conversion, OCR and extraction tools. Bring your own AI key, or add Pro for higher limits.",
-};
+export const metadata: Metadata = buildMetadata(PAGE_SEO.pricing);
 
 const PLANS = [
   {
