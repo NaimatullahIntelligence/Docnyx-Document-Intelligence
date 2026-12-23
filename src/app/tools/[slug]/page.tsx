@@ -4,8 +4,11 @@ import Link from "next/link";
 import { ToolWorkspace } from "@/components/tool-workspace";
 import { DocumentGenerator } from "@/components/document-generator";
 import { AiStatus } from "@/components/ai-status";
+import { JsonLd } from "@/components/json-ld";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { TOOLS, TOOLS_BY_SLUG, CATEGORY_LABELS } from "@/lib/tools/catalog";
+import { buildMetadata, toolSeoEntry } from "@/lib/seo";
+import { breadcrumbSchema, webApplicationSchema } from "@/lib/structured-data";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -16,18 +19,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const tool = TOOLS_BY_SLUG.get(slug);
-  if (!tool) return { title: "Tool not found" };
+  if (!tool) return { title: "Tool not found", robots: { index: false, follow: false } };
 
-  return {
-    title: tool.seo.title,
-    description: tool.seo.description,
-    keywords: tool.seo.keywords,
-    openGraph: {
-      title: tool.seo.title,
-      description: tool.seo.description,
-      type: "website",
-    },
-  };
+  return buildMetadata(toolSeoEntry(tool));
 }
 
 export default async function ToolPage({ params }: PageProps) {
@@ -39,6 +33,21 @@ export default async function ToolPage({ params }: PageProps) {
 
   return (
     <PageShell width="wide">
+      <JsonLd
+        data={[
+          webApplicationSchema({
+            name: tool.name,
+            description: tool.description,
+            path: `/tools/${tool.slug}`,
+            features: [tool.tagline, ...tool.seo.keywords].slice(0, 6),
+          }),
+          breadcrumbSchema([
+            { label: "Home", href: "/" },
+            { label: "Tools", href: "/tools" },
+            { label: tool.name, href: `/tools/${tool.slug}` },
+          ]),
+        ]}
+      />
       <PageHeader
         crumbs={[
           { label: "Home", href: "/" },

@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
+import { ROBOTS_DISALLOW, absoluteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/library"] }],
-    sitemap: "https://docnyx.app/sitemap.xml",
+    rules: [{ userAgent: "*", allow: "/", disallow: ROBOTS_DISALLOW }],
+    sitemap: absoluteUrl("/sitemap.xml"),
+    host: absoluteUrl("/"),
   };
 }
