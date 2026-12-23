@@ -1,21 +1,33 @@
-# DOCNYX — AI Document Intelligence Platform
+# DOCNYX — document intelligence, with Arabic and English as first-class citizens
 
-Convert, OCR, analyse, compare and translate documents. Free utility tools, Arabic and English OCR, and AI answers
-grounded in the pages they came from.
+DOCNYX is a self-hostable web app for the documents people actually deal with at
+work: CVs and cover letters, scanned Arabic and English paperwork, PDFs that need
+to become editable, and spreadsheets that need to be understood. It converts, OCRs,
+compares, translates and analyses files, and the AI answers cite the pages they came
+from. Every tool works without an account.
+
+Two things set it apart from a generic converter:
+
+- **A real CV workflow.** Write a CV once, keep dated versions, tailor it to a job,
+  generate a matching cover letter, and export clean PDF or Word — without shipping
+  your personal data to a model unless you explicitly ask for it.
+- **Arabic and English, handled properly.** OCR, layout-preserving translation and
+  PDF → Word conversion that corrects visual-order Arabic back to logical reading
+  order, keeps RTL/LTR runs in the right direction, and preserves Arabic numerals.
 
 ## What works today
 
 | Area | Tools |
 | --- | --- |
-| Conversion | PDF → Word (editable styled text with bold/italic/underline/colour, centred/justified paragraphs, floating logo/stamp/signature images, real Word tables, scanned pages kept as images, visual-order Arabic fixed to logical order, longer letters compressed to keep their original page count with sign-off and footer intact) · PDF → Excel, CSV, text, HTML, images · images → PDF · Word → PDF |
+| CV suite | builder with dated versions · PDF/Word export · import an existing CV · job-match analysis · tailored rewrite · cover letter · outreach notes · template library · optional AI help (off unless requested) |
+| Conversion | PDF → Word (editable styled text, real tables, float images, scanned pages kept as images, Arabic fixed to logical order) · PDF → Excel, CSV, text, HTML, images · images → PDF · Word → PDF |
 | PDF operations | merge, split, extract pages, rotate, compress, page numbers, watermark |
-| OCR | images and scanned PDFs in any Tesseract language, auto language/orientation, confidence scores |
+| OCR | images and scanned PDFs in any Tesseract language, auto language/orientation, confidence scores, adaptive preprocessing, deskew, searchable PDF, DOCX/HTML/Markdown/JSON/XLSX/CSV exports, optional AI vision escalation for low-confidence pages |
 | Intelligence | summarise, extract tables, extract entities, classify, extract fields to JSON/CSV, compare documents |
 | AI chat | multi-document question answering with page citations |
 | Batch | run one operation across many files, per-file status, results as a ZIP |
 | Spreadsheets | column typing, totals, averages, missing values, duplicates, anomaly and time-series detection |
 | Generation | structured brief to DOCX, XLSX, PPTX or PDF |
-| OCR upgrades | adaptive preprocessing, deskew, auto-rotation, native-text reuse, junk-layer cleanup, visual-order Arabic correction, selectable-DPI searchable PDF, DOCX with embedded page images plus HTML/Markdown/JSON/XLSX/CSV exports, optional AI vision escalation for low-confidence pages |
 
 Repository: `github.com/NaimatullahIntelligence/Docnyx-Document-Intelligence` (branch `master`)
 
@@ -23,10 +35,11 @@ Repository: `github.com/NaimatullahIntelligence/Docnyx-Document-Intelligence` (b
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Bun
 
-Accounts and the synced library: Better Auth (email and password) on Neon PostgreSQL
-with Drizzle ORM. Sign-up is optional — every tool still works without an account.
+Accounts and the synced library use Better Auth (email and password) on PostgreSQL
+(Neon in the reference deployment) with Drizzle ORM. Sign-up is optional — every
+tool works without an account.
 
-Document engine (all TypeScript, no external services):
+The document engine is all TypeScript, no external services:
 
 - `pdfjs-dist` — text extraction with coordinates, page rendering
 - `pdf-lib` — writing and manipulating PDFs
@@ -34,50 +47,65 @@ Document engine (all TypeScript, no external services):
 - `tesseract.js` — OCR (WASM, `eng` / `ara` / `eng+ara`)
 - `mammoth`, `xlsx`, `docx` — Word and Excel handling
 
-AI layer is provider-agnostic (any OpenAI-compatible endpoint): `openai`, `groq`,
-`together`, `ollama`. Without a key, AI features degrade to a deterministic
+The AI layer is provider-agnostic (any OpenAI-compatible endpoint: `openai`, `groq`,
+`together`, `ollama`). Without a key, AI features degrade to a deterministic
 extractive mode instead of failing.
 
-## Getting started
+## Local development
 
 ```bash
 bun install
 bun run dev          # http://localhost:4000
 bun run typecheck
-bun run smoke        # PDF engine checks (no server needed)
-bun run smoke:docx   # PDF → Word fidelity checks (no server needed)
-bun run verify:docx <file.pdf|dir>  # per-document pages/coverage/footer report
-bun run smoke:mixed  # RTL/LTR direction, Arabic numerals, image roles
-bun run smoke:translate # layout-preserving PDF translation checks (no server needed)
-bun run smoke:tables # table confidence scoring and AI-repair guard (no server needed)
-bun run smoke:marks  # stamp/signature detection on OCR-only page rasters (no server needed)
-bun run smoke:benchmark # OCR engine comparison harness self-check (no server needed)
-bun run smoke:api    # live API checks against the dev server
-bun run smoke:generate # document generation checks (no server needed)
 ```
 
-Optional AI configuration:
+Smoke checks (none of these need a server):
+
+```bash
+bun run smoke          # PDF engine checks
+bun run smoke:cv       # CV builder and export checks
+bun run smoke:docx     # PDF → Word fidelity checks
+bun run smoke:mixed    # RTL/LTR direction, Arabic numerals, image roles
+bun run smoke:translate # layout-preserving PDF translation checks
+bun run smoke:tables   # table confidence scoring and AI-repair guard
+bun run smoke:marks    # stamp/signature detection on OCR-only rasters
+bun run smoke:benchmark # OCR engine comparison harness self-check
+bun run smoke:generate # document generation checks
+bun run smoke:env      # production environment guard checks
+```
+
+Live checks (need `bun run dev` running): `bun run smoke:api`, `bun run smoke:ocr`,
+`bun run smoke:auth`.
+
+Optional configuration — copy the example env file and fill in what you need:
 
 ```bash
 cp .env.example .env
-# set AI_PROVIDER and AI_API_KEY
-# optional: AI_VISION_MODEL for AI OCR escalation (must accept images)
+# AI: AI_PROVIDER and AI_API_KEY, optional AI_VISION_MODEL for OCR escalation
+# Accounts: DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL
 ```
 
-Accounts and the synced library:
+Database migrations:
 
 ```bash
-# set DATABASE_URL (Neon PostgreSQL) and BETTER_AUTH_SECRET in .env
 bun run db:generate   # generate a migration after schema changes
 bun run db:migrate    # apply migrations
 bun run db:studio     # inspect the database
 ```
 
+## Deployment
+
+`docs/DEPLOYMENT.md` walks through the zero-budget reference setup end to end:
+Oracle Cloud Always Free ARM VM + Neon PostgreSQL, Docker Compose, Caddy for
+automatic HTTPS, backups and updates. In production the app refuses to start if
+`DATABASE_URL`, `BETTER_AUTH_SECRET` or `BETTER_AUTH_URL` is missing or malformed,
+rather than running with insecure defaults.
+
 ## Architecture
 
 ```
 Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligence,
-        /api/chat, /api/spreadsheets, /api/generate, /api/documents)
+        /api/chat, /api/spreadsheets, /api/generate, /api/documents, /api/cv)
         → document engine (pdfjs / pdf-lib / tesseract / canvas)
         → AI provider layer (optional, pluggable)
         → library (server rows per account, plus a local browser fallback)
@@ -91,15 +119,18 @@ Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligenc
 - **Evidence over generation.** Answers cite pages; extraction keeps the source page of every field.
 - **Deterministic where it matters.** Comparison, numeric analysis, classification and OCR confidence are computed, not guessed.
 - **Honest about limits.** Scanned PDFs, lossy compression and simplified conversions are reported, never hidden.
-- **Privacy.** Files are processed in memory for the job, never stored, never used for training, never visible to another user.
+- **Privacy.** Files are processed in memory for the job, never stored, never used for training, never visible to another user. The CV builder is local-first; nothing goes to an AI provider unless you ask.
 - **No artificial sign-up wall.** Free tools work immediately; an account only adds a synced history.
 
-## Status and limitations
+## Status
 
-- Phases 0–4 are substantially complete. Accounts and the synced library are shipped; billing, workflows, APIs and enterprise features are in the roadmap, not shipped.
-- Conversion fidelity is reported per job. Text-layer PDFs convert well; scanned documents should go through OCR.
-- DOCNYX does not hold compliance certifications and does not claim any.
+DOCNYX is a working beta under active development, not a finished product. Phases
+0–4 are substantially complete: the tools, the CV suite, accounts and the synced
+library all run. Billing, team workflows, a public API and enterprise features are
+on the roadmap, not shipped. Conversion fidelity is reported per job — text-layer
+PDFs convert well, scanned documents should go through OCR. DOCNYX holds no
+compliance certifications and claims none.
 
 ## Licence
 
-MIT
+MIT.
