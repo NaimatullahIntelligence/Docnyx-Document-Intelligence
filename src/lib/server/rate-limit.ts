@@ -12,6 +12,8 @@
  * covers anonymous requests, which are the ones that can run up a bill.
  */
 
+import { envInt } from "./env";
+
 export type RateLimitRule = {
   /** Separate counters per bucket, so one route cannot exhaust another. */
   bucket: string;
@@ -26,14 +28,6 @@ const buckets = new Map<string, Entry>();
 const MAX_ENTRIES = 10_000;
 
 const AI_BUDGET_KEY = "ai";
-
-function envInt(name: string, fallback: number): number {
-  const raw = process.env[name];
-  if (!raw) return fallback;
-  const value = Number(raw);
-  if (!Number.isFinite(value) || value <= 0) return fallback;
-  return Math.floor(value);
-}
 
 export function rateLimitWindowMs(): number {
   return envInt("RATE_LIMIT_WINDOW_SECONDS", 60) * 1000;

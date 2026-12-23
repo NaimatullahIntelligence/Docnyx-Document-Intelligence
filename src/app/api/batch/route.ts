@@ -1,7 +1,8 @@
 import JSZip from "jszip";
-import { runOperation, type OutputFile } from "@/lib/server/operations";
+import { operationWeight, runOperation, type OutputFile } from "@/lib/server/operations";
 import { base64, decodeFiles, jsonResponse, type DecodedFile } from "@/lib/server/files";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
+import { BusyError, withProcessingSlot } from "@/lib/server/limits";
 import { PdfError } from "@/lib/pdf/ops";
 
 export const runtime = "nodejs";
@@ -45,14 +46,15 @@ export async function POST(request: Request) {
     const files = decodeFiles(body.files);
     const items: BatchItem[] = [];
     const zip = new JSZip();
+    let busy = 0;
 
     for (const file of files) {
       const itemStarted = Date.now();
       try {
-        const { outputs, warnings, meta } = await runOperation(
+        const { outputs, warnings, meta, cached } = await withProcessingSlot(
+          operationWeight(body.op),
           body.op,
-          [file] as DecodedFile[],
-          body.options ?? {},
+          () => runOperation(body.op, [file] as DecodedFile[], body.options ?? {}),
         );
 
         for (const output of outputs) {
@@ -69,10 +71,11 @@ export async function POST(request: Request) {
             size: toBuffer(output.data).byteLength,
           })),
           warnings,
-          meta,
+          meta: cached ? { ...meta, cached: true } : meta,
           timingMs: Date.now() - itemStarted,
         });
       } catch (error) {
+        if (error instanceof BusyError) busy += 1;
         items.push({
           name: file.name,
           status: "failed",
@@ -90,6 +93,16 @@ export async function POST(request: Request) {
 
     const zipBuffer = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 
+    const warnings: string[] = [];
+    if (failed > 0) {
+      warnings.push(`${failed} of ${items.length} file(s) failed. Successful files are still included in the archive.`);
+    }
+    if (busy > 0) {
+      warnings.push(
+        `${busy} file(s) were skipped because the server was busy. Wait a few seconds and retry just those files.`,
+      );
+    }
+
     return jsonResponse({
       ok: completed > 0,
       op: body.op,
@@ -101,10 +114,7 @@ export async function POST(request: Request) {
           data: base64(new Uint8Array(zipBuffer)),
         },
       ],
-      warnings:
-        failed > 0
-          ? [`${failed} of ${items.length} file(s) failed. Successful files are still included in the archive.`]
-          : [],
+      warnings,
       meta: {
         files: items.length,
         completed,

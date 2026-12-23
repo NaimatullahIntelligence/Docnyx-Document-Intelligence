@@ -1,4 +1,4 @@
-import { renderPdfPages, type RenderedPage } from "@/lib/pdf/render";
+import { renderPdfPages, renderPdfPageStream, type RenderedPage } from "@/lib/pdf/render";
 import { extractPdf, openPdf } from "@/lib/pdf/extract";
 import { extractPdfImages, type PdfImage } from "@/lib/pdf/images";
 import {
@@ -31,6 +31,14 @@ import {
 import { buildSearchablePdf, type SearchablePageInput } from "@/lib/pdf/searchable";
 import { base64, decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
 import { consumeAiBudget, enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
+import {
+  assertFileCount,
+  assertPageBudget,
+  BusyError,
+  LimitError,
+  processingLimits,
+  withProcessingSlot,
+} from "@/lib/server/limits";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -154,6 +162,30 @@ function encodeText(value: string): string {
   return base64(new TextEncoder().encode(value));
 }
 
+/**
+ * Keeps rendered page images for the editable Word export, but stops once the
+ * configured byte budget is reached so a 50-page 300 dpi scan cannot balloon
+ * the DOCX (or the process) without limit.
+ */
+function makeImageKeeper(maxBytes: number) {
+  const omitted: number[] = [];
+  let used = 0;
+  return {
+    omitted,
+    used: () => used,
+    keep(map: Map<number, { data: Buffer }[]>, number: number, images: { data: Buffer }[]) {
+      const size = images.reduce((total, image) => total + image.data.byteLength, 0);
+      if (images.length === 0) return;
+      if (used + size > maxBytes) {
+        omitted.push(number);
+        return;
+      }
+      used += size;
+      map.set(number, images);
+    },
+  };
+}
+
 export async function POST(request: Request) {
   const started = Date.now();
 
@@ -168,6 +200,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    return await withProcessingSlot(2, body.op, async () => {
     const files = decodeFiles(body.files);
     const requestedLanguage = body.options?.lang ?? "auto";
     const extraLang = body.options?.extraLang;
@@ -204,8 +237,11 @@ export async function POST(request: Request) {
     const aiFailures: number[] = [];
 
     if (body.op === "ocrImage") {
+      const limits = processingLimits();
+      assertFileCount(files.length, limits.ocrMaxFiles, "OCR image");
       const documentPages: DocumentPage[] = [];
       const pageImages = new Map<number, { data: Buffer }[]>();
+      const images = makeImageKeeper(limits.embedImageMaxBytes);
 
       for (const [index, file] of files.entries()) {
         const source = Buffer.from(file.data);
@@ -249,7 +285,7 @@ export async function POST(request: Request) {
         const { recognition, quality, rotation } = best;
         const stats = recognition.preprocessing ?? NO_STATS;
         const notes = [...recognition.notes];
-        if (embedImages) pageImages.set(index + 1, [{ data: best.oriented }]);
+        if (embedImages) images.keep(pageImages, index + 1, [{ data: best.oriented }]);
         let engine: PageEngine = "tesseract";
         let text = recognition.text;
         let paragraphs = recognition.paragraphs;
@@ -340,6 +376,11 @@ export async function POST(request: Request) {
           `AI vision OCR could not process page(s) ${aiFailures.join(", ")}; the built-in OCR result was kept for those pages.`,
         );
       }
+      if (images.omitted.length > 0) {
+        warnings.push(
+          `Page image(s) ${images.omitted.join(", ")} were left out of the Word file because the embedded-image budget was reached. The text, searchable output and other exports are complete.`,
+        );
+      }
 
       return jsonResponse({
         ok: true,
@@ -378,6 +419,7 @@ export async function POST(request: Request) {
         timingMs: Date.now() - started,
       });
     } else if (body.op === "ocrPdf") {
+      const limits = processingLimits();
       const dpi = resolveDpi(body.options?.quality);
       const pdfData = files[0].data;
       const existing = await extractPdf(pdfData).catch(() => null);
@@ -400,15 +442,15 @@ export async function POST(request: Request) {
       const scanNumbers = Array.from({ length: totalPages }, (_, index) => index + 1).filter(
         (number) => !nativePages.has(number),
       );
+      assertPageBudget(scanNumbers.length, limits.ocrMaxPages, "OCR scan");
 
       const detectionMap = new Map<number, OcrDetection>();
       if ((autoLanguage || autoRotate) && scanNumbers.length > 0) {
-        const lowRes = await renderPdfPages(pdfData, {
+        for await (const page of renderPdfPageStream(pdfData, {
           dpi: 110,
           format: "png",
           pages: scanNumbers,
-        });
-        for (const page of lowRes) {
+        })) {
           detectionMap.set(page.number, await detectPage(page.buffer));
         }
       }
@@ -422,21 +464,17 @@ export async function POST(request: Request) {
         if (offset) rotationOffsets[number] = offset;
       }
 
-      const rendered =
-        scanNumbers.length > 0
-          ? await renderPdfPages(pdfData, {
-              dpi,
-              format: "png",
-              pages: scanNumbers,
-              rotationOffsets,
-            })
-          : [];
-
       const searchablePages: SearchablePageInput[] = [];
       const ocrPages = new Map<number, DocumentPage>();
       const pageImages = new Map<number, { data: Buffer }[]>();
+      const images = makeImageKeeper(limits.embedImageMaxBytes);
 
-      for (const page of rendered) {
+      for await (const page of renderPdfPageStream(pdfData, {
+        dpi,
+        format: "png",
+        pages: scanNumbers,
+        rotationOffsets,
+      })) {
         const language = languageMap.get(page.number) ?? "eng";
 
         const recognizePage = async (
@@ -473,7 +511,7 @@ export async function POST(request: Request) {
         const width = recognition.width || best.rendered.width;
         const height = recognition.height || best.rendered.height;
         const notes = [...recognition.notes];
-        if (embedImages) pageImages.set(page.number, [{ data: best.rendered.buffer }]);
+        if (embedImages) images.keep(pageImages, page.number, [{ data: best.rendered.buffer }]);
         let engine: PageEngine = "tesseract";
         let text = recognition.text;
         let paragraphs = recognition.paragraphs;
@@ -587,7 +625,7 @@ export async function POST(request: Request) {
               .filter((image) => image.areaRatio <= 0.75 && image.displayWidth >= 24)
               .slice(0, 8)
               .map((image) => ({ data: image.data }));
-            if (pictures.length > 0) pageImages.set(number, pictures);
+            if (pictures.length > 0) images.keep(pageImages, number, pictures);
           }
           documentPages.push({
             number,
@@ -645,6 +683,11 @@ export async function POST(request: Request) {
           `AI vision OCR could not process page(s) ${aiFailures.join(", ")}; the built-in OCR result was kept for those pages.`,
         );
       }
+      if (images.omitted.length > 0) {
+        warnings.push(
+          `Page image(s) ${images.omitted.join(", ")} were left out of the Word file because the embedded-image budget was reached. The searchable PDF, text and other exports are complete.`,
+        );
+      }
 
       return jsonResponse({
         ok: true,
@@ -697,7 +740,21 @@ export async function POST(request: Request) {
     } else {
       return jsonResponse({ ok: false, error: `Unknown operation "${body.op}".` }, 400);
     }
+    });
   } catch (error) {
+    if (error instanceof BusyError) {
+      return jsonResponse(
+        { ok: false, error: error.message, retryAfterSeconds: error.retryAfterSeconds, timingMs: Date.now() - started },
+        503,
+        { "retry-after": String(error.retryAfterSeconds) },
+      );
+    }
+    if (error instanceof LimitError) {
+      return jsonResponse(
+        { ok: false, error: error.message, code: error.code, timingMs: Date.now() - started },
+        422,
+      );
+    }
     const message = error instanceof Error ? error.message : "OCR failed.";
     return jsonResponse({ ok: false, error: message, timingMs: Date.now() - started }, 500);
   }

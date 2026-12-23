@@ -26,6 +26,7 @@
     "smoke:translate": "bun run scripts/translate-smoke.ts",
     "smoke:tables": "bun run scripts/table-smoke.ts",
     "smoke:fidelity": "bun run scripts/fidelity-smoke.ts",
+    "smoke:scale": "bun run scripts/scale-smoke.ts",
     "smoke:marks": "bun run scripts/marks-smoke.ts"
   },
   "dependencies": {

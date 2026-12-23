@@ -18,6 +18,7 @@ import {
   PdfError,
 } from "@/lib/pdf/ops";
 import { base64, type DecodedFile } from "@/lib/server/files";
+import { operationCacheKey, operationResultBytes, withResultCache } from "@/lib/server/result-cache";
 
 export type OutputFile = { name: string; mime: string; data: string };
 
@@ -25,6 +26,8 @@ export type OperationResult = {
   outputs: OutputFile[];
   warnings: string[];
   meta: Record<string, unknown>;
+  /** True when the result came from the in-process result cache. */
+  cached?: boolean;
 };
 
 export function optStr(options: Record<string, unknown> | undefined, key: string, fallback = ""): string {
@@ -40,8 +43,26 @@ export function optNum(options: Record<string, unknown> | undefined, key: string
 /**
  * Every document operation lives here so that the single-file route and the
  * batch route share exactly the same behaviour and quality reporting.
+ *
+ * Deterministic results are cached in-process (bounded LRU) so a retry or a
+ * duplicate request does not redo the expensive work. The cache key covers the
+ * operation, its options and the input bytes.
  */
 export async function runOperation(
+  op: string,
+  files: DecodedFile[],
+  options: Record<string, unknown> = {},
+): Promise<OperationResult> {
+  const key = operationCacheKey(op, files, options);
+  const { value, cached } = await withResultCache(
+    key,
+    () => executeOperation(op, files, options),
+    operationResultBytes,
+  );
+  return cached ? { ...value, cached: true } : value;
+}
+
+async function executeOperation(
   op: string,
   files: DecodedFile[],
   options: Record<string, unknown> = {},
@@ -268,3 +289,20 @@ export const SINGLE_FILE_OPS = new Set([
   "addPageNumbers",
   "addWatermark",
 ]);
+
+/**
+ * Rough CPU/memory weight of an operation. The bounded queue uses this so one
+ * heavy conversion cannot run alongside another on a small VM.
+ */
+export function operationWeight(op: string): number {
+  switch (op) {
+    case "pdfToDocx":
+    case "docxToPdf":
+    case "pdfToImages":
+    case "compressPdf":
+    case "imagesToPdf":
+      return 2;
+    default:
+      return 1;
+  }
+}
