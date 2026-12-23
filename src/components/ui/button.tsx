@@ -71,8 +71,14 @@ function Button({
       aria-busy={showSpinner || undefined}
       {...props}
     >
-      {showSpinner ? <Spinner className="size-4" aria-hidden="true" /> : null}
-      {children}
+      {showSpinner ? (
+        <>
+          <Spinner className="size-4" aria-hidden="true" />
+          {children}
+        </>
+      ) : (
+        children
+      )}
     </Comp>
   )
 }
