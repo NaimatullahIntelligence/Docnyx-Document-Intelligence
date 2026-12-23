@@ -590,6 +590,10 @@ export function getCountryTemplate(code?: string): CountryTemplate {
   return TEMPLATE_BY_CODE.get(code.toUpperCase()) ?? TEMPLATE_BY_CODE.get(DEFAULT_COUNTRY_TEMPLATE_CODE)!;
 }
 
+export function hasCountryTemplate(code?: string): boolean {
+  return Boolean(code && TEMPLATE_BY_CODE.has(code.toUpperCase()));
+}
+
 export function isGulfCountry(code?: string): boolean {
   return Boolean(code && GULF_CODES.has(code.toUpperCase()));
 }

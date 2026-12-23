@@ -29,10 +29,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   createEmptyCv,
   countWords,
+  PERSONAL_FIELD_LABELS,
+  PERSONAL_FIELD_ORDER,
   type CvDocument,
   type CvExperienceItem,
+  type PersonalFieldKey,
 } from "@/lib/cv/model";
-import { CV_TEMPLATES, getCvTemplate } from "@/lib/cv/templates";
+import { CV_TEMPLATES } from "@/lib/cv/templates";
+import {
+  applyCountryToCv,
+  createEmptyCvForCountry,
+  getCountryTemplate,
+  isCountryTemplateId,
+  resolveTemplate,
+} from "@/lib/cv/country-templates";
 import { COUNTRY_PACKS, CONVENTION_LABELS, getCountryPack, paperLabel } from "@/lib/cv/countries";
 import { renderCvHtml } from "@/lib/cv/render";
 import { cn } from "@/lib/utils";
@@ -59,12 +69,14 @@ const SECTION_LABELS: Record<string, string> = {
 export function CvBuilder({
   initial,
   initialTemplateId,
+  initialCountry,
 }: {
   initial?: CvDocument;
   initialTemplateId?: string;
+  initialCountry?: string;
 }) {
   const [cv, setCv] = useState<CvDocument>(() => {
-    const base = initial ?? createEmptyCv();
+    const base = initial ?? (initialCountry ? createEmptyCvForCountry(initialCountry) : createEmptyCv());
     return initialTemplateId ? { ...base, templateId: initialTemplateId } : base;
   });
   const [preview, setPreview] = useState("");
@@ -74,8 +86,11 @@ export function CvBuilder({
   const [savedId, setSavedId] = useState<string | null>(initial?.id ?? null);
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
 
-  const template = useMemo(() => getCvTemplate(cv.templateId), [cv.templateId]);
+  const template = useMemo(() => resolveTemplate(cv.templateId), [cv.templateId]);
   const countryPack = getCountryPack(cv.country);
+  const activeCountryTemplate = isCountryTemplateId(cv.templateId) ? template : null;
+  const countryTemplateForPack = countryPack.code !== "INT" ? getCountryTemplate(countryPack.code) : null;
+  const personalFieldKeys = cv.personalFields ?? template.personalFields ?? [];
 
   useEffect(() => {
     setPreview(renderCvHtml(cv, template));
@@ -98,6 +113,16 @@ export function CvBuilder({
       ...current,
       sections: current.sections.map((section) => (section.id === id ? { ...section, ...changes } : section)),
     }));
+  }, []);
+
+  const togglePersonalField = useCallback((key: PersonalFieldKey, enabled: boolean) => {
+    setCv((current) => {
+      const currentFields = current.personalFields ?? resolveTemplate(current.templateId).personalFields ?? [];
+      const next = new Set(currentFields);
+      if (enabled) next.add(key);
+      else next.delete(key);
+      return { ...current, personalFields: PERSONAL_FIELD_ORDER.filter((field) => next.has(field)) };
+    });
   }, []);
 
   const moveSection = useCallback((id: string, direction: -1 | 1) => {
@@ -285,12 +310,15 @@ export function CvBuilder({
             />
           </div>
           <div className="min-w-48">
-            <Label htmlFor="cv-template">Template</Label>
+            <Label htmlFor="cv-template">Layout</Label>
             <Select value={cv.templateId} onValueChange={(value) => patch({ templateId: value })}>
               <SelectTrigger id="cv-template" className="mt-1">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
+                {isCountryTemplateId(cv.templateId) ? (
+                  <SelectItem value={cv.templateId}>{template.name}</SelectItem>
+                ) : null}
                 {CV_TEMPLATES.map((candidate) => (
                   <SelectItem key={candidate.id} value={candidate.id}>
                     {candidate.name}
@@ -301,7 +329,10 @@ export function CvBuilder({
           </div>
           <div className="min-w-52">
             <Label htmlFor="cv-country">Country / region</Label>
-            <Select value={countryPack.code} onValueChange={(value) => patch({ country: value })}>
+            <Select
+              value={countryPack.code}
+              onValueChange={(value) => setCv((current) => applyCountryToCv(current, value))}
+            >
               <SelectTrigger id="cv-country" className="mt-1">
                 <SelectValue />
               </SelectTrigger>
@@ -314,6 +345,44 @@ export function CvBuilder({
               </SelectContent>
             </Select>
           </div>
+        </div>
+
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm",
+            activeCountryTemplate
+              ? "border-primary/40 bg-primary/5"
+              : "border-border bg-muted/30 text-muted-foreground",
+          )}
+        >
+          {activeCountryTemplate ? (
+            <>
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+              <span>
+                <strong>{countryPack.name}</strong> template active —{" "}
+                {paperLabel(countryPack.paper)},{" "}
+                {template.photo && template.photo !== "none" ? "photo area" : "no photo"},{" "}
+                {personalFieldKeys.length > 0 ? `${personalFieldKeys.length} personal fields` : "no personal details"}
+              </span>
+            </>
+          ) : countryTemplateForPack ? (
+            <>
+              <span>
+                Using a generic layout. The <strong>{countryTemplateForPack.name}</strong> template sets the local
+                paper, photo and personal-detail defaults.
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setCv((current) => applyCountryToCv(current, countryTemplateForPack.code))}
+              >
+                Apply {countryTemplateForPack.name} template
+              </Button>
+            </>
+          ) : (
+            <span>International / neutral template. Pick a target country to apply its conventions.</span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -462,6 +531,62 @@ export function CvBuilder({
                 />
               </div>
             </div>
+
+            <section className="rounded-xl border bg-muted/20 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold">Personal details</h3>
+                  <p className="mt-1 max-w-prose text-xs text-muted-foreground">
+                    Common in some markets and usually omitted in others. Only the fields you switch on appear in the
+                    document.
+                  </p>
+                </div>
+                {template.headingsAr ? (
+                  <label className="flex items-center gap-2 text-xs font-medium">
+                    <Switch
+                      checked={(cv.headingLanguage ?? "en") === "ar"}
+                      onCheckedChange={(checked) => patch({ headingLanguage: checked ? "ar" : "en" })}
+                      aria-label="Use Arabic section headings"
+                    />
+                    Arabic headings (Word / HTML)
+                  </label>
+                ) : null}
+              </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {PERSONAL_FIELD_ORDER.map((key) => {
+                  const enabled = personalFieldKeys.includes(key);
+                  return (
+                    <div key={key} className="rounded-lg border bg-background p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor={`pd-${key}`} className="text-xs font-medium">
+                          {PERSONAL_FIELD_LABELS[key]}
+                        </Label>
+                        <Switch
+                          checked={enabled}
+                          onCheckedChange={(checked) => togglePersonalField(key, checked)}
+                          aria-label={`Show ${PERSONAL_FIELD_LABELS[key]}`}
+                        />
+                      </div>
+                      <Input
+                        id={`pd-${key}`}
+                        value={cv.personalDetails?.[key] ?? ""}
+                        onChange={(event) =>
+                          patch({
+                            personalDetails: { ...(cv.personalDetails ?? {}), [key]: event.target.value },
+                          })
+                        }
+                        className="mt-2 h-9"
+                        disabled={!enabled}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Regional guidance, not legal advice. A photo, date of birth, nationality or marital status is common in
+                some countries and discouraged — or unlawful to weigh — in others.
+              </p>
+            </section>
 
             <div>
               <Label htmlFor="cv-summary">Professional summary</Label>
@@ -853,7 +978,7 @@ export function CvTemplateCard({
   onSelect: (id: string) => void;
   selected?: boolean;
 }) {
-  const template = getCvTemplate(templateId);
+  const template = resolveTemplate(templateId);
   return (
     <button
       type="button"

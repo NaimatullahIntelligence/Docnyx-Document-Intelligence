@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { CvBuilder } from "@/components/cv/cv-builder";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { CV_TEMPLATES_BY_ID } from "@/lib/cv/templates";
+import { hasCountryTemplate, isCountryTemplateId, resolveTemplate } from "@/lib/cv/country-templates";
 import { cvDocumentSchema } from "@/lib/cv/schema";
 import type { CvDocument } from "@/lib/cv/model";
 import { auth } from "@/lib/auth";
@@ -20,10 +21,15 @@ export const metadata: Metadata = buildMetadata(CV_PAGES.builder);
 export default async function CvBuilderPage({
   searchParams,
 }: {
-  searchParams: Promise<{ template?: string; cv?: string }>;
+  searchParams: Promise<{ template?: string; cv?: string; country?: string }>;
 }) {
-  const { template, cv: cvId } = await searchParams;
-  const templateId = template && CV_TEMPLATES_BY_ID.has(template) ? template : undefined;
+  const { template, cv: cvId, country } = await searchParams;
+  const templateId =
+    template && (CV_TEMPLATES_BY_ID.has(template) || isCountryTemplateId(template)) ? template : undefined;
+  const templateCountry = templateId && isCountryTemplateId(templateId) ? resolveTemplate(templateId).countryCode : undefined;
+  const initialCountry = hasCountryTemplate(country)
+    ? country!.toUpperCase()
+    : templateCountry;
 
   let initial: CvDocument | undefined;
   if (cvId) {
@@ -63,7 +69,11 @@ export default async function CvBuilderPage({
       />
 
       <div className="mt-10">
-        <CvBuilder initial={initial} initialTemplateId={initial ? undefined : templateId} />
+        <CvBuilder
+          initial={initial}
+          initialTemplateId={initial ? undefined : templateId}
+          initialCountry={initial ? undefined : initialCountry}
+        />
       </div>
     </PageShell>
   );
