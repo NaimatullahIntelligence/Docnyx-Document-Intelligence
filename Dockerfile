@@ -11,6 +11,10 @@ RUN bun install --frozen-lockfile
 
 FROM deps AS builder
 WORKDIR /app
+# Public origin baked into the build (canonical URLs, OG images, sitemap).
+# Leave empty to fall back to the value in src/lib/seo.ts.
+ARG NEXT_PUBLIC_SITE_URL=""
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 # DATABASE_URL is not needed at build time: every DB-backed page is dynamic.
