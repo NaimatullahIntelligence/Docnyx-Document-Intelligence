@@ -38,6 +38,8 @@ process on a small VM.
 | Queue wait timeout | 30 s | `PROCESSING_QUEUE_TIMEOUT_MS` | Waiting jobs fail with 503 and a retry delay |
 | OCR scanned pages per request | 50 | `OCR_MAX_PAGES` | Pages with a useful native text layer are not counted; the request is rejected with 422 and a "split the PDF" message |
 | OCR images per request | 20 | `OCR_MAX_IMAGES` | Rejected with 422 and a "fewer files" message |
+| PDF-to-image pages | 100 | `PDF_TO_IMAGES_MAX_PAGES` | Rejected with 422 and a "split the PDF" message |
+| PDF-to-image scale | 0.5–4× | — | Values outside the range are clamped, so one page cannot allocate an unbounded canvas |
 | Embedded page images in OCR DOCX | 24 MB | `OCR_MAX_EMBED_IMAGE_BYTES` | Later page images are omitted from the DOCX only; text and other exports stay complete, with a warning |
 | Result cache total | 32 MB | `RESULT_CACHE_MAX_BYTES` | LRU eviction keeps the store under the cap |
 | Result cache entry | 4 MB | `RESULT_CACHE_MAX_ENTRY_BYTES` | Larger single results are not cached |

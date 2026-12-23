@@ -205,6 +205,16 @@ async function testLoadWithRealOperations(pdf: Uint8Array): Promise<void> {
   console.log(`load: ${jobs.length} mixed conversions under a peak weight of ${peakWeight}/2`);
 }
 
+async function testRenderBounds(pdf: Uint8Array): Promise<void> {
+  const pageCount = (await runOperation("pdfToImages", [{ name: "invoice.pdf", data: pdf, mime: "application/pdf" }], {
+    scale: 100,
+    format: "jpeg",
+  })) as { meta: { resolution?: number; pages?: number }; outputs: unknown[] };
+  assert(pageCount.outputs.length === 2, "pdfToImages should render both fixture pages");
+  assert(pageCount.meta.resolution === 288, `scale 100 should clamp to 4x (288 dpi), got ${pageCount.meta.resolution}`);
+  console.log(`render: oversized scale clamped to ${pageCount.meta.resolution} dpi`);
+}
+
 async function main(): Promise<void> {
   const pdf = await createInvoiceTablePdf();
   await testConcurrency();
@@ -212,6 +222,7 @@ async function main(): Promise<void> {
   await testPageBudgets();
   await testResultCache();
   await testOperationCache(pdf);
+  await testRenderBounds(pdf);
   await testLoadWithRealOperations(pdf);
 
   const before = process.memoryUsage().rss;

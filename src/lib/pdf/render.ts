@@ -40,7 +40,9 @@ export async function* renderPdfPageStream(
     for (const number of wanted) {
       const page = await doc.getPage(number);
       try {
-        let scale = options.dpi ? options.dpi / 72 : options.scale ?? 2;
+        let scale = options.dpi
+          ? options.dpi / 72
+          : Math.min(4, Math.max(0.5, options.scale ?? 2));
         const offset = options.rotationOffsets?.[number] ?? 0;
         const rotation = ((((page.rotate ?? 0) + offset) % 360) + 360) % 360;
         if (options.dpi) {

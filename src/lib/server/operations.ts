@@ -19,6 +19,8 @@ import {
 } from "@/lib/pdf/ops";
 import { base64, type DecodedFile } from "@/lib/server/files";
 import { operationCacheKey, operationResultBytes, withResultCache } from "@/lib/server/result-cache";
+import { envInt } from "@/lib/server/env";
+import { assertPageBudget } from "@/lib/server/limits";
 
 export type OutputFile = { name: string; mime: string; data: string };
 
@@ -153,7 +155,9 @@ async function executeOperation(
     }
     case "pdfToImages": {
       const format = optStr(options, "format", "png") === "jpeg" ? "jpeg" : "png";
-      const scale = optNum(options, "scale", 2);
+      const scale = Math.min(4, Math.max(0.5, optNum(options, "scale", 2)));
+      const pageCount = (await extractPdf(files[0].data)).pageCount;
+      assertPageBudget(pageCount, envInt("PDF_TO_IMAGES_MAX_PAGES", 100), "PDF-to-image");
       const pages = await renderPdfPages(files[0].data, { scale, format });
       for (const page of pages) {
         outputs.push({
