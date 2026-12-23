@@ -68,6 +68,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={`${inter.variable} ${plexArabic.variable} ${geistMono.variable}`}
     >
       <head>
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: DIRECTION_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col bg-background font-sans text-foreground">

@@ -29,16 +29,12 @@ import { ExtractionTemplates } from "@/components/extraction-templates";
 import { authClient } from "@/lib/auth-client";
 import { useLibrary } from "@/lib/store";
 import type { Tool } from "@/lib/tools/catalog";
-import { cn } from "@/lib/utils";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import dynamic from "next/dynamic";
+
+const SheetTrendChart = dynamic(() => import("@/components/sheet-trend-chart"), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full rounded-lg" />,
+});
 
 type OutputFile = { name: string; mime: string; data: string };
 
@@ -761,15 +757,7 @@ function SpreadsheetResult({ workbooks }: { workbooks: WorkbookAnalysis[] }) {
 
               {sheet.timeSeries && sheet.timeSeries.length > 1 ? (
                 <div className="mt-5 h-56 rounded-lg border bg-background p-2">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={sheet.timeSeries}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Line type="monotone" dataKey="value" stroke="var(--chart-1)" strokeWidth={2} dot={false} />
-                    </LineChart>
-                  </ResponsiveContainer>
+                  <SheetTrendChart data={sheet.timeSeries} />
                 </div>
               ) : null}
 
