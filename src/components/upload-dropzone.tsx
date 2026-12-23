@@ -48,24 +48,30 @@ export function UploadDropzone({ accept, multiple = false, onFiles, busy, hint, 
           handleFiles(event.dataTransfer.files);
         }}
         className={cn(
-          "rounded-xl border-2 border-dashed p-8 text-center transition-colors",
-          dragging ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30" : "border-border bg-card",
+          "rounded-xl border-2 border-dashed p-8 text-center transition-[border-color,background-color] duration-150 ease-standard",
+          dragging
+            ? "border-primary bg-accent"
+            : "border-border bg-card hover:border-ring/40",
         )}
       >
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-          {busy ? <Loader2 className="h-6 w-6 animate-spin text-blue-600" /> : <FileUp className="h-6 w-6 text-blue-600" />}
+        <div className="mx-auto grid size-12 place-items-center rounded-full bg-accent text-accent-foreground">
+          {busy ? (
+            <Loader2 className="size-6 animate-spin motion-reduce:animate-none" />
+          ) : (
+            <FileUp className="size-6" aria-hidden="true" />
+          )}
         </div>
         <p className="mt-4 text-sm font-medium">
           {busy ? "Processing…" : (label ?? "Drop your document here")}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
           {hint ?? "PDF, DOCX, XLSX, PPTX, TXT, PNG or JPG — up to 25 MB"}
         </p>
         <Button
           type="button"
           variant="outline"
-          className="mt-4"
-          disabled={busy}
+          className="mt-5"
+          loading={busy}
           onClick={() => inputRef.current?.click()}
         >
           Choose file{multiple ? "s" : ""}
@@ -83,8 +89,8 @@ export function UploadDropzone({ accept, multiple = false, onFiles, busy, hint, 
         />
       </div>
       {error ? (
-        <p className="flex items-center gap-2 text-xs text-destructive">
-          <X className="h-3.5 w-3.5" />
+        <p role="alert" className="flex items-center gap-2 text-xs text-destructive">
+          <X className="size-3.5 shrink-0" aria-hidden="true" />
           {error}
         </p>
       ) : null}

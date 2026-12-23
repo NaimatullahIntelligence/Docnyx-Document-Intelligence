@@ -44,7 +44,7 @@ export function HeroUpload() {
   }
 
   return (
-    <div className="rounded-2xl border bg-card p-5 shadow-sm">
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
       <UploadDropzone
         accept="application/pdf,image/jpeg,image/png,text/plain,.docx,.xlsx"
         onFiles={handleFiles}
@@ -59,9 +59,9 @@ export function HeroUpload() {
             {suggestions.map((suggestion) => (
               <Button key={suggestion.slug} asChild variant="outline" size="sm">
                 <Link href={suggestion.slug === "chat" ? "/chat" : `/tools/${suggestion.slug}`}>
-                  <Sparkles className="mr-2 h-3.5 w-3.5" />
+                  <Sparkles className="me-2 size-3.5" />
                   {suggestion.label}
-                  <ArrowRight className="ml-2 h-3.5 w-3.5" />
+                  <ArrowRight className="ms-2 size-3.5 rtl:rotate-180" />
                 </Link>
               </Button>
             ))}

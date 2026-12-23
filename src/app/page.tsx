@@ -13,8 +13,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { HeroUpload } from "@/components/hero-upload";
-import { TOOLS, TOOLS_BY_SLUG } from "@/lib/tools/catalog";
+import { TOOLS, TOOLS_BY_SLUG, CATEGORY_LABELS } from "@/lib/tools/catalog";
 
 const FEATURES = [
   {
@@ -101,171 +107,241 @@ export default function Home() {
 
   return (
     <>
-      <section className="border-b bg-gradient-to-b from-blue-50/60 to-background dark:from-blue-950/30">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 lg:grid-cols-2 lg:py-24">
-          <div className="flex flex-col justify-center">
-            <Badge variant="outline" className="mb-4 w-fit gap-1.5">
-              <BadgeCheck className="h-3.5 w-3.5 text-blue-600" />
+      <section className="border-b border-border bg-muted/20">
+        <div className="container-page grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
+          <div className="min-w-0">
+            <Badge variant="outline" className="gap-1.5 border-border bg-background px-3 py-1">
+              <BadgeCheck className="size-3.5 text-primary" />
               Document intelligence, not just conversion
             </Badge>
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Read, understand and transform
-              <span className="text-blue-600"> any document</span>
+            <h1 className="mt-6 text-display font-semibold tracking-tight">
+              Read, understand and transform{" "}
+              <span className="text-primary">any document</span>
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-              DOCNYX converts PDFs, OCRs scanned pages, extracts structured data and answers questions with page-level
-              citations — with first-class Arabic and English support.
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              DOCNYX converts PDFs, OCRs scanned pages, extracts structured data and
+              answers questions with page-level citations — with first-class Arabic
+              and English support.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <Link href="/tools">
-                  Explore all tools <ArrowRight className="ml-2 h-4 w-4" />
+                  Explore all tools
+                  <ArrowRight className="size-4 rtl:rotate-180" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
                 <Link href="/chat">Ask your document</Link>
               </Button>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" /> No sign-up required
+            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
+              <li className="flex items-center gap-2">
+                <ShieldCheck className="size-4 text-success" aria-hidden="true" />
+                No sign-up required
               </li>
-              <li className="flex items-center gap-1.5">
-                <Lock className="h-4 w-4 text-emerald-600" /> Files never used for training
+              <li className="flex items-center gap-2">
+                <Lock className="size-4 text-success" aria-hidden="true" />
+                Files never used for training
               </li>
-              <li className="flex items-center gap-1.5">
-                <Zap className="h-4 w-4 text-emerald-600" /> Instant processing
+              <li className="flex items-center gap-2">
+                <Zap className="size-4 text-success" aria-hidden="true" />
+                Instant processing
               </li>
             </ul>
           </div>
 
-          <div className="lg:pt-6">
+          <div className="min-w-0">
+            <div className="mb-3 flex items-center justify-between text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <span>Try it now</span>
+              <span>No sign-up</span>
+            </div>
             <HeroUpload />
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Popular document tools</h2>
-            <p className="mt-2 text-muted-foreground">Every tool is a working app, not an article about one.</p>
+      <section className="container-page section-space">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Popular document tools
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Every tool is a working app, not an article about one.
+            </p>
           </div>
-          <Button asChild variant="ghost" className="shrink-0">
+          <Button asChild variant="ghost">
             <Link href="/tools">
-              All {TOOLS.length} tools <ArrowRight className="ml-2 h-4 w-4" />
+              All {TOOLS.length} tools
+              <ArrowRight className="size-4 rtl:rotate-180" />
             </Link>
           </Button>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((tool) => (
             <Link
               key={tool.slug}
               href={`/tools/${tool.slug}`}
-              className="group rounded-xl border bg-card p-5 transition-shadow hover:shadow-md"
+              className="group flex min-h-40 flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs transition-[border-color,box-shadow,transform] duration-200 ease-standard hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <p className="text-sm font-medium group-hover:text-blue-600">{tool.name}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{tool.tagline}</p>
+              <div>
+                <p className="text-2xs font-medium uppercase tracking-wider text-muted-foreground">
+                  {CATEGORY_LABELS[tool.category]}
+                </p>
+                <p className="mt-2 font-semibold transition-colors duration-150 group-hover:text-primary">
+                  {tool.name}
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {tool.tagline}
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                Open
+                <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180" />
+              </span>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="border-y bg-muted/30">
-        <div className="mx-auto max-w-7xl px-4 py-16">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Built for the whole document lifecycle</h2>
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            Conversion is the entry point. The intelligence layer is where DOCNYX earns its keep.
-          </p>
+      <section className="border-y border-border bg-muted/30">
+        <div className="container-page section-space">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Built for the whole document lifecycle
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Conversion is the entry point. The intelligence layer is where DOCNYX
+              earns its keep.
+            </p>
+          </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((feature) => (
-              <div key={feature.title} className="rounded-xl border bg-card p-6">
-                <feature.icon className="h-6 w-6 text-blue-600" />
-                <h3 className="mt-4 font-semibold">{feature.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{feature.body}</p>
+              <div
+                key={feature.title}
+                className="rounded-xl border border-border bg-card p-6 shadow-xs"
+              >
+                <span className="grid size-11 place-items-center rounded-lg bg-accent text-accent-foreground">
+                  <feature.icon className="size-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold tracking-tight">
+                  {feature.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {feature.body}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <div className="grid gap-12 lg:grid-cols-2">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Ask one question across many documents</h2>
-            <p className="mt-3 text-muted-foreground">
-              Upload a folder of reports and ask which one has the highest operating expenses. DOCNYX retrieves the
-              relevant passages, reads the numbers, compares them and shows the pages that support the answer.
+      <section className="container-page section-space">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+          <div className="min-w-0">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Ask one question across many documents
+            </h2>
+            <p className="mt-4 text-muted-foreground">
+              Upload a folder of reports and ask which one has the highest operating
+              expenses. DOCNYX retrieves the relevant passages, reads the numbers,
+              compares them and shows the pages that support the answer.
             </p>
-            <ul className="mt-6 space-y-3 text-sm">
+            <ul className="mt-8 space-y-3 text-sm">
               {[
                 "Multi-document conversations with cross-references",
                 "Conflicting information is flagged, not smoothed over",
                 "Every answer carries page numbers and source quotes",
                 "Works with or without an AI key — deterministic fallback included",
               ].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  {item}
+                <li key={item} className="flex items-start gap-2.5">
+                  <BadgeCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                  <span className="text-muted-foreground">{item}</span>
                 </li>
               ))}
             </ul>
             <Button asChild className="mt-8">
               <Link href="/chat">
-                Open AI Document Chat <ArrowRight className="ml-2 h-4 w-4" />
+                Open AI document chat
+                <ArrowRight className="size-4 rtl:rotate-180" />
               </Link>
             </Button>
           </div>
 
-          <div className="rounded-xl border bg-card p-6">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Example</p>
-            <p className="mt-3 text-sm leading-relaxed">
-              <span className="font-medium">You:</span> Which report contains the highest operating expenses, and why?
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+            <p className="text-2xs font-medium uppercase tracking-wider text-muted-foreground">
+              Example
             </p>
-            <div className="mt-4 space-y-3 rounded-lg bg-muted/50 p-4 text-sm">
-              <p className="font-medium">DOCNYX:</p>
-              <p>
-                Q3 Operating Report (page 12) has the highest operating expenses at 4.82M, ahead of Q2 (4.31M) and Q1
-                (3.97M). The increase is driven by logistics (+18%), facility costs (+11%) and the new tooling programme
-                (+0.6M) <span className="text-muted-foreground">[page 12]</span>.
+            <p className="mt-4 text-sm leading-relaxed">
+              <span className="font-semibold">You:</span> Which report contains the
+              highest operating expenses, and why?
+            </p>
+            <div className="mt-4 space-y-3 rounded-xl border border-border bg-muted/40 p-5 text-sm leading-relaxed">
+              <p className="font-semibold">DOCNYX:</p>
+              <p className="text-muted-foreground">
+                Q3 Operating Report (page 12) has the highest operating expenses at
+                4.82M, ahead of Q2 (4.31M) and Q1 (3.97M). The increase is driven by
+                logistics (+18%), facility costs (+11%) and the new tooling programme
+                (+0.6M){" "}
+                <span className="font-medium text-foreground">[page 12]</span>.
               </p>
-              <div className="flex flex-wrap gap-2 pt-1 text-xs text-muted-foreground">
-                <span className="rounded-md border px-2 py-1">Q3 Operating Report — p.12</span>
-                <span className="rounded-md border px-2 py-1">Q2 Operating Report — p.9</span>
-                <span className="rounded-md border px-2 py-1">Q1 Operating Report — p.9</span>
+              <div className="flex flex-wrap gap-2 pt-1 text-xs">
+                <span className="rounded-md border border-border bg-background px-2 py-1 text-muted-foreground">
+                  Q3 Operating Report — p.12
+                </span>
+                <span className="rounded-md border border-border bg-background px-2 py-1 text-muted-foreground">
+                  Q2 Operating Report — p.9
+                </span>
+                <span className="rounded-md border border-border bg-background px-2 py-1 text-muted-foreground">
+                  Q1 Operating Report — p.9
+                </span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="border-y bg-muted/30">
-        <div className="mx-auto max-w-7xl px-4 py-16">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Supported formats</h2>
+      <section className="border-y border-border bg-muted/30">
+        <div className="container-page section-space">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Supported formats
+          </h2>
           <div className="mt-6 flex flex-wrap gap-2">
             {FORMATS.map((format) => (
-              <span key={format} className="rounded-lg border bg-card px-3 py-1.5 text-sm font-medium">
+              <span
+                key={format}
+                className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium shadow-xs"
+              >
                 {format}
               </span>
             ))}
           </div>
 
-          <h2 className="mt-14 text-2xl font-semibold tracking-tight sm:text-3xl">Who it is for</h2>
+          <h2 className="mt-16 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Who it is for
+          </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {USE_CASES.map((useCase) => (
-              <div key={useCase.title} className="rounded-xl border bg-card p-5">
-                <p className="font-medium">{useCase.title}</p>
-                <p className="mt-2 text-sm text-muted-foreground">{useCase.body}</p>
+              <div
+                key={useCase.title}
+                className="rounded-xl border border-border bg-card p-5 shadow-xs"
+              >
+                <p className="font-semibold">{useCase.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {useCase.body}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Security and privacy by default</h2>
+      <section className="container-page section-space">
+        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          Security and privacy by default
+        </h2>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {[
             {
@@ -281,36 +357,59 @@ export default function Home() {
               body: "Bring your own provider credentials. You decide where inference happens and what it costs.",
             },
           ].map((item) => (
-            <div key={item.title} className="rounded-xl border bg-card p-6">
-              <Lock className="h-5 w-5 text-emerald-600" />
-              <h3 className="mt-4 font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
+            <div
+              key={item.title}
+              className="rounded-xl border border-border bg-card p-6 shadow-xs"
+            >
+              <span className="grid size-11 place-items-center rounded-lg bg-accent text-accent-foreground">
+                <Lock className="size-5" aria-hidden="true" />
+              </span>
+              <h3 className="mt-5 text-lg font-semibold tracking-tight">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {item.body}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="border-y bg-muted/30">
-        <div className="mx-auto max-w-7xl px-4 py-16">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Frequently asked questions</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {FAQ.map((item) => (
-              <div key={item.q} className="rounded-xl border bg-card p-5">
-                <p className="font-medium">{item.q}</p>
-                <p className="mt-2 text-sm text-muted-foreground">{item.a}</p>
-              </div>
-            ))}
+      <section className="border-y border-border bg-muted/30">
+        <div className="container-page section-space">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Frequently asked questions
+            </h2>
           </div>
+          <Accordion
+            type="single"
+            collapsible
+            className="mt-8 rounded-xl border border-border bg-card px-5 shadow-xs sm:px-6"
+          >
+            {FAQ.map((item, index) => (
+              <AccordionItem key={item.q} value={`faq-${index}`}>
+                <AccordionTrigger className="text-base">{item.q}</AccordionTrigger>
+                <AccordionContent>
+                  <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    {item.a}
+                  </p>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <div className="rounded-2xl border bg-card p-8 text-center">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Start with your first document</h2>
+      <section className="container-page section-space">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-sm sm:p-12">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Start with your first document
+          </h2>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
             No account, no setup. Pick a tool, drop a file, download the result.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">
               <Link href="/tools">Browse {TOOLS.length} tools</Link>
             </Button>
@@ -320,8 +419,9 @@ export default function Home() {
               </Button>
             ) : null}
           </div>
-          <p className="mt-6 text-xs text-muted-foreground">
-            {intelligence.length} intelligence tools · Arabic & English OCR · Page-cited answers
+          <p className="mt-8 text-xs text-muted-foreground">
+            {intelligence.length} intelligence tools · Arabic &amp; English OCR ·
+            Page-cited answers
           </p>
         </div>
       </section>
