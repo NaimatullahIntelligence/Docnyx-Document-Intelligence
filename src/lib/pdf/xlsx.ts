@@ -1,31 +1,57 @@
 import * as XLSX from "xlsx";
 import type { ExtractedPdf } from "./extract";
 import { detectTables, tablesToMatrix } from "./tables";
+import { sheetFromMatrix } from "@/lib/sheets/workbook";
 
-export function pdfToWorkbook(pdf: ExtractedPdf): Uint8Array {
+export function pdfToWorkbook(pdf: ExtractedPdf, detected = detectTables(pdf.pages)): Uint8Array {
   const workbook = XLSX.utils.book_new();
-  const tables = detectTables(pdf.pages);
+  const tables = detected;
 
   tables.forEach((table, index) => {
-    const matrix = tablesToMatrix(table);
-    const sheet = XLSX.utils.aoa_to_sheet(matrix);
-    sheet["!cols"] = matrix[0].map(() => ({ wch: 24 }));
+    const sheet = sheetFromMatrix(tablesToMatrix(table));
     XLSX.utils.book_append_sheet(workbook, sheet, `Table ${index + 1} (p${table.page})`);
   });
 
-  const textRows: (string | number)[][] = [["Page", "Text"]];
+  const textRows: string[][] = [["Page", "Text"]];
   for (const page of pdf.pages) {
-    for (const line of page.lines) textRows.push([page.number, line.text]);
+    for (const line of page.lines) textRows.push([String(page.number), line.text]);
   }
-  const textSheet = XLSX.utils.aoa_to_sheet(textRows);
-  textSheet["!cols"] = [{ wch: 8 }, { wch: 110 }];
-  XLSX.utils.book_append_sheet(workbook, textSheet, "Extracted Text");
+  XLSX.utils.book_append_sheet(workbook, sheetFromMatrix(textRows), "Extracted Text");
 
   const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "buffer" });
   return new Uint8Array(buffer);
 }
 
-export function textToCsv(pdf: ExtractedPdf): string {
+function csvCell(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+/**
+ * Tabular CSV: when real tables are found they become the columns (matching the
+ * XLSX export), otherwise the page text lines are written as before.
+ */
+export function textToCsv(pdf: ExtractedPdf, detected = detectTables(pdf.pages)): string {
+  const tables = detected;
+
+  if (tables.length > 0) {
+    const maxColumns = Math.max(...tables.map((table) => table.columns));
+    const rows: string[][] = [];
+    const header = ["page", "table"];
+    for (let index = 0; index < maxColumns; index++) header.push(`column ${index + 1}`);
+    rows.push(header);
+
+    tables.forEach((table, tableIndex) => {
+      for (const row of tablesToMatrix(table)) {
+        const values = new Array<string>(maxColumns).fill("");
+        row.forEach((cell, index) => {
+          if (index < maxColumns) values[index] = cell;
+        });
+        rows.push([String(table.page), String(tableIndex + 1), ...values]);
+      }
+    });
+    return rows.map((row) => row.map(csvCell).join(",")).join("\n") + "\n";
+  }
+
   const rows: string[][] = [["page", "text"]];
   for (const page of pdf.pages) {
     for (const line of page.lines) {

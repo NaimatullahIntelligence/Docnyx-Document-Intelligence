@@ -31,7 +31,9 @@ export type DetectedTable = {
 
 const MIN_GAP = 9;
 const MIN_COLUMNS = 2;
+const MAX_COLUMNS = 16;
 const MIN_ROWS = 3;
+const MAX_COLUMN_DRIFT = 24;
 
 /** Split a line into visual columns using horizontal gaps between text items. */
 function splitLineIntoColumns(line: ExtractedLine, visualOrder = false): TableCell[] {
@@ -129,6 +131,118 @@ function confidenceSignals(
   };
 }
 
+type RawRow = {
+  cells: TableCell[];
+  y: number;
+  fontSize: number;
+  /** Text that belongs to the row but sits on a wrapped second line. */
+  extra?: TableCell[];
+};
+
+function medianFontSize(rows: RawRow[]): number {
+  const sizes = rows.map((row) => row.fontSize).filter((size) => size > 0).sort((a, b) => a - b);
+  if (sizes.length === 0) return 10;
+  return sizes[Math.floor(sizes.length / 2)];
+}
+
+/**
+ * Cluster cell start positions into shared columns. Unlike requiring an equal
+ * cell count on every row, this keeps tables that contain blank cells (a row
+ * simply has fewer cells) and cells that drift a few points between rows.
+ */
+function clusterColumns(rows: RawRow[]): { centers: number[]; counts: number[]; tolerance: number } {
+  const tolerance = Math.max(8, medianFontSize(rows) * 1.4);
+  const starts = rows.flatMap((row) => row.cells.map((cell) => cell.x)).sort((a, b) => a - b);
+  const centers: number[] = [];
+  const counts: number[] = [];
+
+  for (const start of starts) {
+    const index = centers.length - 1;
+    if (index >= 0 && start - centers[index] <= tolerance) {
+      centers[index] = (centers[index] * counts[index] + start) / (counts[index] + 1);
+      counts[index] += 1;
+    } else {
+      centers.push(start);
+      counts.push(1);
+    }
+  }
+
+  return { centers, counts, tolerance };
+}
+
+function nearestColumn(centers: number[], x: number): number {
+  let nearest = 0;
+  let best = Infinity;
+  for (let index = 0; index < centers.length; index++) {
+    const distance = Math.abs(centers[index] - x);
+    if (distance < best) {
+      best = distance;
+      nearest = index;
+    }
+  }
+  return nearest;
+}
+
+/**
+ * Collect consecutive multi-cell lines into table blocks. A single-cell line
+ * close below a row and inside the table's span is a wrapped continuation of
+ * that row rather than the end of the table.
+ */
+function collectBlocks(bodyLines: ExtractedLine[], page: ExtractedPage): RawRow[][] {
+  const blocks: RawRow[][] = [];
+  let block: RawRow[] = [];
+  let pitch = 0;
+  let tableLeft = Infinity;
+  let tableRight = -Infinity;
+
+  const reset = () => {
+    block = [];
+    pitch = 0;
+    tableLeft = Infinity;
+    tableRight = -Infinity;
+  };
+
+  const flush = () => {
+    if (block.length >= MIN_ROWS) blocks.push(block);
+    reset();
+  };
+
+  for (const line of bodyLines) {
+    const cells = splitLineIntoColumns(line, page.visualOrder).filter((cell) => cell.text.length > 0);
+    const previous = block[block.length - 1];
+    const maxGap = Math.max(24, (pitch || line.fontSize * 1.8) * 2);
+
+    if (cells.length >= MIN_COLUMNS && cells.length <= MAX_COLUMNS) {
+      if (previous && previous.y - line.y > maxGap) flush();
+      if (block.length === 0) {
+        tableLeft = line.x;
+        tableRight = line.x + line.width;
+      } else {
+        const gap = block[block.length - 1].y - line.y;
+        if (previous && gap > 0) pitch = pitch ? (pitch * 3 + gap) / 4 : gap;
+        tableLeft = Math.min(tableLeft, line.x);
+        tableRight = Math.max(tableRight, line.x + line.width);
+      }
+      block.push({ cells, y: line.y, fontSize: line.fontSize });
+      continue;
+    }
+
+    const single = cells.length === 1 ? cells[0] : null;
+    const withinSpan =
+      single !== null && single.x >= tableLeft - 8 && single.x <= tableRight + 8;
+    const near = Boolean(previous) && previous!.y - line.y > 0 && previous!.y - line.y <= maxGap;
+    if (single && withinSpan && near) {
+      previous!.extra = [...(previous!.extra ?? []), single];
+      continue;
+    }
+
+    flush();
+  }
+
+  flush();
+  return blocks;
+}
+
 export function detectTables(pages: ExtractedPage[]): DetectedTable[] {
   const tables: DetectedTable[] = [];
 
@@ -136,68 +250,59 @@ export function detectTables(pages: ExtractedPage[]): DetectedTable[] {
     const bodyLines = page.lines.filter(
       (line) => line.y >= page.height * 0.12 && line.y <= page.height * 0.9,
     );
-    const blocks: TableRow[][] = [];
-    let block: TableRow[] = [];
-    let expected: number | null = null;
 
-    const close = () => {
-      if (block.length >= MIN_ROWS) blocks.push(block);
-      block = [];
-      expected = null;
-    };
+    for (const rawRows of collectBlocks(bodyLines, page)) {
+      const { centers, counts } = clusterColumns(rawRows);
+      if (centers.length < MIN_COLUMNS || centers.length > MAX_COLUMNS) continue;
+      // Ignore a "column" that only appears once inside a multi-row block.
+      const solid = centers.filter((_, index) => counts[index] >= Math.min(2, rawRows.length));
+      if (solid.length < MIN_COLUMNS) continue;
 
-    for (const line of bodyLines) {
-      const cells = splitLineIntoColumns(line, page.visualOrder);
-      const usable =
-        cells.length >= MIN_COLUMNS &&
-        cells.every((cell) => cell.text.length > 0) &&
-        cells.length <= 16;
-      if (usable) {
-        if (expected === null) {
-          expected = cells.length;
-          block = [{ cells, y: line.y }];
-        } else if (cells.length === expected) {
-          block.push({ cells, y: line.y });
-        } else {
-          close();
-          expected = cells.length;
-          block = [{ cells, y: line.y }];
-        }
-      } else {
-        close();
-      }
-    }
-    close();
-
-    for (const rows of blocks) {
-      const columns = rows[0].cells.length;
-      if (rows.some((row) => row.cells.length !== columns)) continue;
-      // Column starts must line up across rows (within 12pt).
       let maxDeviation = 0;
-      if (columns > 0) {
-        for (let column = 0; column < columns; column++) {
-          const xs = rows.map((row) => row.cells[column].x);
-          maxDeviation = Math.max(maxDeviation, Math.max(...xs) - Math.min(...xs));
-          if (maxDeviation > 12) {
-            rows.length = 0;
-            break;
-          }
-        }
+      const mapped: TableRow[] = [];
+      for (const row of rawRows) {
+        const values = new Array<string>(centers.length).fill("");
+        const place = (cell: TableCell) => {
+          const index = nearestColumn(centers, cell.x);
+          maxDeviation = Math.max(maxDeviation, Math.abs(centers[index] - cell.x));
+          values[index] = values[index] ? `${values[index]} ${cell.text}` : cell.text;
+        };
+        row.cells.forEach(place);
+        (row.extra ?? []).forEach(place);
+        mapped.push({
+          y: row.y,
+          cells: values.map((text, index) => ({ text, x: centers[index], width: 0 })),
+        });
       }
-      if (rows.length < MIN_ROWS) continue;
 
-      const left = Math.min(...rows.flatMap((row) => row.cells.map((cell) => cell.x)));
-      const right = Math.max(...rows.flatMap((row) => row.cells.map((cell) => cell.x + cell.width)));
-      const top = Math.max(...rows.map((row) => row.y));
-      const bottom = Math.min(...rows.map((row) => row.y));
+      if (maxDeviation > MAX_COLUMN_DRIFT) continue;
+
+      // Every block needs mostly multi-cell rows or it is just spaced prose.
+      const multiCellRows = mapped.filter(
+        (row) => row.cells.filter((cell) => cell.text.length > 0).length >= MIN_COLUMNS,
+      ).length;
+      if (multiCellRows < Math.max(MIN_ROWS, Math.ceil(mapped.length * 0.6))) continue;
+
+      const columns = centers.length;
+      const cells = rawRows.flatMap((row) => row.cells);
+      const left = Math.min(...cells.map((cell) => cell.x));
+      const right = Math.max(...cells.map((cell) => cell.x + cell.width));
+      const top = Math.max(...mapped.map((row) => row.y));
+      const bottom = Math.min(...mapped.map((row) => row.y));
       const bordered = hasRuling(page, left, right, top, bottom);
-      if (!bordered && rows.length < MIN_ROWS) continue;
 
-      const header = rows[0].cells.map((cell) => cell.text);
-      const signals = confidenceSignals(rows, columns, maxDeviation, page.width, right - left, bordered);
+      const header = mapped[0].cells.map((cell) => cell.text);
+      const signals = confidenceSignals(
+        mapped,
+        columns,
+        maxDeviation,
+        page.width,
+        right - left,
+        bordered,
+      );
       tables.push({
         page: page.number,
-        rows,
+        rows: mapped,
         columns,
         confidence: signals.score,
         signals,

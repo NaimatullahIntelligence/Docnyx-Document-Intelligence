@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 import type { OcrParagraph } from "@/lib/ocr";
-import { detectOcrTables, ocrTablesToSheet } from "./tables";
+import { sheetFromMatrix } from "@/lib/sheets/workbook";
+import { detectOcrTables } from "./tables";
 
 export type ExportWord = {
   text: string;
@@ -173,9 +174,7 @@ export function buildOcrXlsx(pages: OcrExportPage[], options: OcrExportOptions =
   const tables = collectTables(pages);
 
   tables.slice(0, 20).forEach((table, index) => {
-    const sheet = XLSX.utils.aoa_to_sheet(ocrTablesToSheet(table));
-    const width = Math.max(1, table.columns);
-    sheet["!cols"] = Array.from({ length: width }, () => ({ wch: 22 }));
+    const sheet = sheetFromMatrix(table.rows);
     XLSX.utils.book_append_sheet(workbook, sheet, `Table ${index + 1} (p${table.page})`);
   });
 

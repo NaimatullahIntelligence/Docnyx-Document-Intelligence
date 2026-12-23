@@ -79,12 +79,18 @@ export async function runOperation(
     }
     case "pdfToXlsx": {
       const pdf = await extractPdf(files[0].data);
+      const tables = detectTables(pdf.pages);
       outputs.push({
         name: "docnyx-tables.xlsx",
         mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        data: base64(pdfToWorkbook(pdf)),
+        data: base64(pdfToWorkbook(pdf, tables)),
       });
-      meta = { pages: pdf.pageCount };
+      meta = { pages: pdf.pageCount, tables: tables.length };
+      if (tables.length === 0) {
+        warnings.push(
+          "No table structure was detected, so the workbook contains one row per extracted text line. Numbers inside detected tables are typed as real Excel numbers.",
+        );
+      }
       break;
     }
     case "pdfToText": {
@@ -115,12 +121,13 @@ export async function runOperation(
     }
     case "pdfToCsv": {
       const pdf = await extractPdf(files[0].data);
+      const tables = detectTables(pdf.pages);
       outputs.push({
         name: "docnyx-text.csv",
         mime: "text/csv",
-        data: base64(new TextEncoder().encode(textToCsv(pdf))),
+        data: base64(new TextEncoder().encode(textToCsv(pdf, tables))),
       });
-      meta = { pages: pdf.pageCount };
+      meta = { pages: pdf.pageCount, tables: tables.length };
       break;
     }
     case "pdfToImages": {

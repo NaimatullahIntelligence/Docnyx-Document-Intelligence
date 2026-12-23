@@ -205,18 +205,3 @@ function detectPageTables(page: OcrExportPage): OcrTable[] {
 export function detectOcrTables(pages: OcrExportPage[]): OcrTable[] {
   return pages.flatMap((page) => detectPageTables(page));
 }
-
-export function ocrTablesToSheet(table: OcrTable): (string | number)[][] {
-  return table.rows.map((row) => {
-    const values: (string | number)[] = row.map((cell) => {
-      if (!cell) return "";
-      // Preserve numeric cells as numbers when they are unambiguous.
-      const numeric = cell.replace(/,/g, "");
-      if (/^-?\d+(\.\d+)?$/.test(numeric) && numeric.length <= 15) {
-        return Number(numeric);
-      }
-      return cell;
-    });
-    return values;
-  });
-}
