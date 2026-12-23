@@ -1,11 +1,15 @@
 import { generateDocument, type GenerationSpec } from "@/lib/generate/studio";
 import { base64, jsonResponse } from "@/lib/server/files";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
   const started = Date.now();
+
+  const limited = enforceRateLimit(request, processingRule("generate"));
+  if (limited) return limited;
 
   let spec: GenerationSpec;
   try {

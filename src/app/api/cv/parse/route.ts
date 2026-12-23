@@ -2,6 +2,7 @@ import { decodeFiles, jsonResponse } from "@/lib/server/files";
 import { cvParseSchema } from "@/lib/cv/schema";
 import { parseCvText } from "@/lib/cv/analysis";
 import { extractCvText } from "@/lib/cv/extract";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +13,9 @@ export const dynamic = "force-dynamic";
  * never invents content — and reports how much it could read.
  */
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, processingRule("cv-parse"));
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();

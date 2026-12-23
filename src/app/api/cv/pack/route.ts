@@ -1,12 +1,16 @@
 import { base64, jsonResponse } from "@/lib/server/files";
 import { cvPackSchema } from "@/lib/cv/schema";
 import { buildApplicationPack } from "@/lib/cv/pack";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Bundles a tailored CV and its cover letter into a single ZIP download. */
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, processingRule("cv-pack"));
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();

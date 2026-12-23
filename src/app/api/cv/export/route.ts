@@ -4,12 +4,16 @@ import { exportCv } from "@/lib/cv/export";
 import { renderCvHtml } from "@/lib/cv/render";
 import { getCvTemplate } from "@/lib/cv/templates";
 import { base64 } from "@/lib/server/files";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Exports the CV as DOCX, PDF or a standalone HTML preview. */
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, processingRule("cv-export"));
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();

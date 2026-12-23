@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import { runOperation, type OutputFile } from "@/lib/server/operations";
 import { base64, decodeFiles, jsonResponse, type DecodedFile } from "@/lib/server/files";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 import { PdfError } from "@/lib/pdf/ops";
 
 export const runtime = "nodejs";
@@ -29,6 +30,9 @@ function toBuffer(data: string): Buffer {
 
 export async function POST(request: Request) {
   const started = Date.now();
+
+  const limited = enforceRateLimit(request, processingRule("batch"));
+  if (limited) return limited;
 
   let body: BatchRequest;
   try {

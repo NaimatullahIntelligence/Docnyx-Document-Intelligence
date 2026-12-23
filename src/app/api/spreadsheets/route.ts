@@ -1,11 +1,15 @@
 import { analyzeWorkbook } from "@/lib/sheets/analyze";
 import { base64, decodeFiles, jsonResponse } from "@/lib/server/files";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
   const started = Date.now();
+
+  const limited = enforceRateLimit(request, processingRule("spreadsheets"));
+  if (limited) return limited;
 
   let body: { files?: { name: string; data: string }[] };
   try {

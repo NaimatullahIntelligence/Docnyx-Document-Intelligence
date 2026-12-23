@@ -1,6 +1,7 @@
 import { jsonResponse } from "@/lib/server/files";
 import { cvJobSchema } from "@/lib/cv/schema";
 import { matchJob } from "@/lib/cv/job-match";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,6 +11,9 @@ export const dynamic = "force-dynamic";
  * from the CV text itself — no scores are invented.
  */
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, processingRule("cv-match"));
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();

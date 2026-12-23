@@ -1,6 +1,7 @@
 import { decodeFiles, jsonResponse } from "@/lib/server/files";
 import { runOperation } from "@/lib/server/operations";
 import { resolveOwner } from "@/lib/server/owner";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +13,9 @@ export const maxDuration = 300;
  * Authenticate with `Authorization: Bearer dnyx_…` or a browser session.
  */
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, processingRule("v1-convert"));
+  if (limited) return limited;
+
   const owner = await resolveOwner(request);
   if (!owner) {
     return jsonResponse(

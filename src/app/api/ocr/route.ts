@@ -30,6 +30,7 @@ import {
 } from "@/lib/ocr/exports";
 import { buildSearchablePdf, type SearchablePageInput } from "@/lib/pdf/searchable";
 import { base64, decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
+import { consumeAiBudget, enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -156,6 +157,9 @@ function encodeText(value: string): string {
 export async function POST(request: Request) {
   const started = Date.now();
 
+  const limited = enforceRateLimit(request, processingRule("ocr"));
+  if (limited) return limited;
+
   let body: OcrRequest;
   try {
     body = (await request.json()) as OcrRequest;
@@ -191,6 +195,10 @@ export async function POST(request: Request) {
       warnings.push(
         "AI vision OCR is enabled but no AI provider is configured, so the built-in OCR was used. Set AI_PROVIDER and AI_API_KEY to turn it on.",
       );
+    }
+    if (aiAvailable) {
+      const aiLimited = consumeAiBudget();
+      if (aiLimited) return aiLimited;
     }
     let aiPages = 0;
     const aiFailures: number[] = [];

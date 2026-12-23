@@ -2,6 +2,7 @@ import { extractPdf } from "@/lib/pdf/extract";
 import { buildChunks, extractiveAnswer, retrieve } from "@/lib/ai/retrieval";
 import { aiConfigured, chatCompletion } from "@/lib/ai/provider";
 import { decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
+import { aiRule, consumeAiBudget, enforceRateLimit } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -14,6 +15,9 @@ type ChatRequest = {
 
 export async function POST(request: Request) {
   const started = Date.now();
+
+  const limited = enforceRateLimit(request, aiRule("chat"));
+  if (limited) return limited;
 
   let body: ChatRequest;
   try {
@@ -71,6 +75,8 @@ export async function POST(request: Request) {
       .join("\n\n");
 
     if (aiConfigured()) {
+      const aiLimited = consumeAiBudget();
+      if (aiLimited) return aiLimited;
       const history = (body.history ?? []).slice(-6);
       const result = await chatCompletion(
         [

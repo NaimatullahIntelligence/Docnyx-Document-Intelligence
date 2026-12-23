@@ -1,6 +1,8 @@
 import { jsonResponse } from "@/lib/server/files";
 import { cvJobSchema } from "@/lib/cv/schema";
 import { tailorCv, writeCoverLetter } from "@/lib/cv/ai";
+import { aiConfigured } from "@/lib/ai/provider";
+import { aiRule, consumeAiBudget, enforceRateLimit } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,6 +13,9 @@ export const dynamic = "force-dynamic";
  * keyword comparison is returned instead.
  */
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, aiRule("cv-ai"));
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();
@@ -24,6 +29,11 @@ export async function POST(request: Request) {
   }
 
   const mode = (body as { mode?: string })?.mode ?? "tailor";
+
+  if (aiConfigured()) {
+    const budgetLimited = consumeAiBudget();
+    if (budgetLimited) return budgetLimited;
+  }
 
   try {
     if (mode === "cover-letter") {

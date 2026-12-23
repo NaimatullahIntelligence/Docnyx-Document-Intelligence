@@ -5,6 +5,7 @@ import { jsonResponse } from "@/lib/server/files";
 import { getSessionUser } from "@/lib/server/session";
 import { runWorkflow, WorkflowError } from "@/lib/server/workflow";
 import { deliverWebhook } from "@/lib/server/webhooks";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +14,9 @@ export const maxDuration = 300;
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function POST(request: Request, { params }: RouteContext) {
+  const limited = enforceRateLimit(request, processingRule("workflow-run"));
+  if (limited) return limited;
+
   const user = await getSessionUser();
   if (!user) {
     return jsonResponse({ ok: false, error: "Sign in to run workflows." }, 401);

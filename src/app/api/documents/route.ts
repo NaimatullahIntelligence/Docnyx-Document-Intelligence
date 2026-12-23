@@ -4,6 +4,7 @@ import { documents } from "@/lib/schema/documents";
 import { jsonResponse } from "@/lib/server/files";
 import { insertDocumentSchema } from "@/lib/server/document-schema";
 import { getSessionUser } from "@/lib/server/session";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +31,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, processingRule("documents-save"));
+  if (limited) return limited;
+
   const user = await getSessionUser();
   if (!user) {
     return jsonResponse({ ok: false, error: "Sign in to save documents." }, 401);

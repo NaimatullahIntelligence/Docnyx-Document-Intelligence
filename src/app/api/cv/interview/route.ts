@@ -1,6 +1,7 @@
 import { jsonResponse } from "@/lib/server/files";
 import { cvJobSchema } from "@/lib/cv/schema";
 import { buildInterviewPrep } from "@/lib/cv/interview";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,6 +11,9 @@ export const dynamic = "force-dynamic";
  * Deterministic and available without an AI provider.
  */
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, processingRule("cv-interview"));
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();

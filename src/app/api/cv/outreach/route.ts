@@ -1,12 +1,16 @@
 import { jsonResponse } from "@/lib/server/files";
 import { cvOutreachSchema } from "@/lib/cv/schema";
 import { buildApplicationEmail, buildFollowUpEmail } from "@/lib/cv/outreach";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Deterministic application-email and follow-up-letter drafts. */
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, processingRule("cv-outreach"));
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();

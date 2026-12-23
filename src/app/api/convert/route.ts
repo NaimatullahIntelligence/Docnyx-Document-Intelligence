@@ -1,5 +1,6 @@
 import { runOperation } from "@/lib/server/operations";
 import { decodeFiles, jsonResponse } from "@/lib/server/files";
+import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 import { PdfError } from "@/lib/pdf/ops";
 
 export const runtime = "nodejs";
@@ -13,6 +14,9 @@ type ConvertRequest = {
 
 export async function POST(request: Request) {
   const started = Date.now();
+
+  const limited = enforceRateLimit(request, processingRule("convert"));
+  if (limited) return limited;
 
   let body: ConvertRequest;
   try {

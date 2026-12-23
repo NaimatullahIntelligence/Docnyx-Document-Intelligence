@@ -2,6 +2,8 @@ import { z } from "zod";
 import { jsonResponse } from "@/lib/server/files";
 import { cvDocumentSchema } from "@/lib/cv/schema";
 import { localBulletReview, rewriteBullets } from "@/lib/cv/ai";
+import { aiConfigured } from "@/lib/ai/provider";
+import { aiRule, consumeAiBudget, enforceRateLimit } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +19,9 @@ const schema = z.object({
  * something useful.
  */
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, aiRule("cv-rewrite"));
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();
@@ -35,6 +40,11 @@ export async function POST(request: Request) {
 
   if (bullets.length === 0) {
     return jsonResponse({ ok: false, error: "There are no bullet points to review yet." }, 400);
+  }
+
+  if (aiConfigured()) {
+    const budgetLimited = consumeAiBudget();
+    if (budgetLimited) return budgetLimited;
   }
 
   const result = await rewriteBullets(parsed.data.cv, bullets);

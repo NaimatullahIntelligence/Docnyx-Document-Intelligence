@@ -8,6 +8,7 @@ import { aiConfigured, chatCompletion, chatJson } from "@/lib/ai/provider";
 import { repairTablesWithAi } from "@/lib/ai/table-repair";
 import { buildLayoutTranslatedPdf, translateLinesWithAi, TranslatePdfError } from "@/lib/pdf/translate";
 import { base64, decodeFiles, jsonResponse, type IncomingFile } from "@/lib/server/files";
+import { consumeAiBudget, enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -54,11 +55,19 @@ function contextOf(pages: { number: number; text: string }[]): string {
 export async function POST(request: Request) {
   const started = Date.now();
 
+  const limited = enforceRateLimit(request, processingRule("intelligence"));
+  if (limited) return limited;
+
   let body: IntelligenceRequest;
   try {
     body = (await request.json()) as IntelligenceRequest;
   } catch {
     return jsonResponse({ ok: false, error: "Invalid request body." }, 400);
+  }
+
+  if (aiConfigured()) {
+    const aiLimited = consumeAiBudget();
+    if (aiLimited) return aiLimited;
   }
 
   try {
