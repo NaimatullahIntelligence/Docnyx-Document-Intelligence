@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { desc, eq } from "drizzle-orm";
@@ -7,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { cvs } from "@/lib/schema/cv";
 import { CvVersions } from "@/components/cv/cv-versions";
+import { PageHeader, PageShell } from "@/components/page-header";
 
 export const metadata: Metadata = {
   title: "My CV Versions — DOCNYX",
@@ -36,22 +36,16 @@ export default async function CvVersionsPage() {
     .limit(100);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <nav className="flex items-center gap-1 text-xs text-muted-foreground">
-        <Link href="/" className="hover:text-foreground">Home</Link>
-        <span>/</span>
-        <Link href="/cv" className="hover:text-foreground">CV &amp; career</Link>
-        <span>/</span>
-        <span>My CVs</span>
-      </nav>
-
-      <div className="mt-6 max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">My CV versions</h1>
-        <p className="mt-3 text-muted-foreground">
-          Keep one CV per role you are applying for. Duplicate a version before tailoring it, so the original stays
-          intact. Saved CVs are private to your account and can be deleted at any time.
-        </p>
-      </div>
+    <PageShell width="default">
+      <PageHeader
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "CV & career", href: "/cv" },
+          { label: "My CVs" },
+        ]}
+        title="My CV versions"
+        description="Keep one CV per role you are applying for. Duplicate a version before tailoring it, so the original stays intact. Saved CVs are private to your account and can be deleted at any time."
+      />
 
       <div className="mt-10">
         <CvVersions
@@ -65,6 +59,6 @@ export default async function CvVersionsPage() {
           }))}
         />
       </div>
-    </div>
+    </PageShell>
   );
 }

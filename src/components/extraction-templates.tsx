@@ -73,7 +73,7 @@ export function ExtractionTemplates({
             placeholder="Purchase order"
           />
           <Button type="button" variant="secondary" onClick={save} disabled={!name.trim()}>
-            <Save className="mr-1 h-4 w-4" /> {saved ? "Saved" : "Save"}
+            <Save className="me-1 h-4 w-4" /> {saved ? "Saved" : "Save"}
           </Button>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">

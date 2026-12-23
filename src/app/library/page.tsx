@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { LibraryView } from "@/components/library-view";
+import { PageHeader, PageShell } from "@/components/page-header";
 import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -19,18 +20,15 @@ export default async function LibraryPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">My Documents</h1>
-        <p className="mt-3 text-muted-foreground">
-          Every job you run is recorded against your account: the file name, the tool and the result summary. The
-          documents themselves are processed in memory and never stored.
-        </p>
-      </div>
+    <PageShell width="wide">
+      <PageHeader
+        title="My Documents"
+        description="Every job you run is recorded against your account: the file name, the tool and the result summary. The documents themselves are processed in memory and never stored."
+      />
 
       <div className="mt-10">
         <LibraryView />
       </div>
-    </div>
+    </PageShell>
   );
 }

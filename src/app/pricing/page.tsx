@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PageShell } from "@/components/page-header";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -83,10 +84,10 @@ const PLANS = [
 
 export default function PricingPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <PageShell width="default">
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Simple, honest pricing</h1>
-        <p className="mt-3 text-muted-foreground">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Simple, honest pricing</h1>
+        <p className="mt-3 text-muted-foreground text-pretty">
           The utility tools stay free. You pay when you want managed AI processing, batch workloads and team features.
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
@@ -99,7 +100,7 @@ export default function PricingPage() {
           <div
             key={plan.name}
             className={`flex flex-col rounded-2xl border p-6 ${
-              plan.highlight ? "border-blue-600 shadow-lg shadow-blue-600/10" : "bg-card"
+              plan.highlight ? "border-primary bg-card shadow-md ring-1 ring-primary/15" : "bg-card"
             }`}
           >
             {plan.highlight ? (
@@ -108,12 +109,12 @@ export default function PricingPage() {
             <p className="font-medium">{plan.name}</p>
             <p className="mt-3">
               <span className="text-4xl font-semibold">{plan.price}</span>
-              <span className="ml-1 text-sm text-muted-foreground">{plan.period}</span>
+              <span className="ms-1 text-sm text-muted-foreground">{plan.period}</span>
             </p>
             <ul className="mt-6 flex-1 space-y-2.5 text-sm">
               {plan.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                   <span className="text-muted-foreground">{feature}</span>
                 </li>
               ))}
@@ -125,13 +126,13 @@ export default function PricingPage() {
         ))}
       </div>
 
-      <div className="mt-12 rounded-xl border bg-muted/30 p-6 text-sm text-muted-foreground">
+      <div className="mt-12 rounded-xl border border-border bg-muted/30 p-6 text-sm text-muted-foreground">
         <p className="font-medium text-foreground">A note on AI costs</p>
         <p className="mt-2">
           AI features run through your own provider credentials, so your AI bill is your bill — we never resell unbounded
           processing. Pro and Business add managed credits only where you want us to run inference on your behalf.
         </p>
       </div>
-    </div>
+    </PageShell>
   );
 }

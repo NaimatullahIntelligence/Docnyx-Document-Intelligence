@@ -107,7 +107,7 @@ export function CvVersions({ initial }: { initial: CvVersionSummary[] }) {
         </p>
         <Button asChild>
           <Link href="/cv/builder">
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="me-2 h-4 w-4" />
             New CV
           </Link>
         </Button>
@@ -121,7 +121,7 @@ export function CvVersions({ initial }: { initial: CvVersionSummary[] }) {
       ) : null}
 
       {notice ? (
-        <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm text-emerald-700 dark:text-emerald-400">
+        <p className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm text-success">
           {notice}
         </p>
       ) : null}
@@ -152,7 +152,7 @@ export function CvVersions({ initial }: { initial: CvVersionSummary[] }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate font-medium">{row.name}</p>
                     {row.targetRole ? (
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-2xs">
                         {row.targetRole}
                       </Badge>
                     ) : null}
@@ -175,7 +175,7 @@ export function CvVersions({ initial }: { initial: CvVersionSummary[] }) {
                     aria-label={`Duplicate ${row.name}`}
                   >
                     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Copy className="h-4 w-4" />}
-                    <span className="ml-1.5">Duplicate</span>
+                    <span className="ms-1.5">Duplicate</span>
                   </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>

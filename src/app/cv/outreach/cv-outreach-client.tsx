@@ -171,7 +171,7 @@ export function CvOutreachClient() {
         </div>
 
         <Button onClick={() => void generate()} disabled={busy}>
-          {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
+          {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Mail className="me-2 h-4 w-4" />}
           {busy ? "Drafting…" : "Generate draft"}
         </Button>
 
@@ -196,7 +196,7 @@ export function CvOutreachClient() {
                   window.setTimeout(() => setCopied(false), 2000);
                 }}
               >
-                <Copy className="mr-1.5 h-3.5 w-3.5" /> {copied ? "Copied" : "Copy"}
+                <Copy className="me-1.5 h-3.5 w-3.5" /> {copied ? "Copied" : "Copy"}
               </Button>
               <Button
                 size="sm"
@@ -211,7 +211,7 @@ export function CvOutreachClient() {
                   URL.revokeObjectURL(url);
                 }}
               >
-                <Download className="mr-1.5 h-3.5 w-3.5" /> Download
+                <Download className="me-1.5 h-3.5 w-3.5" /> Download
               </Button>
             </div>
           </div>

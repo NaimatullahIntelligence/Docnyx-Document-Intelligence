@@ -27,16 +27,16 @@ export function AiStatus({ required }: { required: boolean }) {
 
   if (status.ai.configured) {
     return (
-      <p className="mb-4 flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-        <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+      <p className="mb-4 flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+        <Sparkles className="h-3.5 w-3.5 text-success" />
         AI connected — {status.ai.provider} · {status.ai.model}
       </p>
     );
   }
 
   return (
-    <p className="mb-4 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+    <p className="mb-4 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-foreground">
+      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
       {required
         ? "No AI provider is connected, so this tool runs in deterministic mode: it extracts and quotes the document instead of generating an answer. Add AI_PROVIDER and AI_API_KEY in .env for full AI output."
         : "No AI provider is connected. This tool works fully without one."}

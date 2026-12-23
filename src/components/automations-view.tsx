@@ -255,12 +255,12 @@ function WorkflowsPanel() {
             </div>
           ))}
           <Button type="button" size="sm" variant="outline" onClick={() => setSteps((current) => [...current, "pdfToText"])}>
-            <Plus className="mr-1 h-3.5 w-3.5" /> Add step
+            <Plus className="me-1 h-3.5 w-3.5" /> Add step
           </Button>
         </div>
 
         <Button className="mt-4" onClick={createWorkflow} disabled={saving || !name.trim()}>
-          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {saving ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
           {saving ? "Saving…" : "Create workflow"}
         </Button>
       </div>
@@ -271,7 +271,7 @@ function WorkflowsPanel() {
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Your workflows</h3>
         <Button variant="ghost" size="sm" onClick={() => void load()} disabled={loading}>
-          {loading ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1.5 h-3.5 w-3.5" />}
+          {loading ? <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="me-1.5 h-3.5 w-3.5" />}
           Refresh
         </Button>
       </div>
@@ -409,15 +409,15 @@ function ApiKeysPanel() {
             className="max-w-xs"
           />
           <Button onClick={createKey} disabled={loading}>
-            <KeyRound className="mr-2 h-4 w-4" /> Create key
+            <KeyRound className="me-2 h-4 w-4" /> Create key
           </Button>
         </div>
 
         {secret ? (
-          <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm">
+          <div className="mt-4 rounded-lg border border-info/40 bg-info/10 p-3 text-sm">
             <p className="font-medium">Copy this key now — it will not be shown again.</p>
             <div className="mt-2 flex items-center gap-2">
-              <code className="flex-1 overflow-x-auto rounded bg-white px-2 py-1 text-xs">{secret}</code>
+              <code className="flex-1 overflow-x-auto rounded bg-background px-2 py-1 text-xs">{secret}</code>
               <Button
                 size="sm"
                 variant="outline"
@@ -427,7 +427,7 @@ function ApiKeysPanel() {
                   window.setTimeout(() => setCopied(false), 2000);
                 }}
               >
-                <Copy className="mr-1.5 h-3.5 w-3.5" /> {copied ? "Copied" : "Copy"}
+                <Copy className="me-1.5 h-3.5 w-3.5" /> {copied ? "Copied" : "Copy"}
               </Button>
             </div>
           </div>
@@ -439,7 +439,7 @@ function ApiKeysPanel() {
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Your keys</h3>
         <Button variant="ghost" size="sm" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Refresh
+          <RefreshCw className="me-1.5 h-3.5 w-3.5" /> Refresh
         </Button>
       </div>
 
@@ -570,15 +570,15 @@ function WebhooksPanel() {
           </div>
           <div className="flex items-end">
             <Button onClick={addEndpoint} disabled={!url.trim()}>
-              <Webhook className="mr-2 h-4 w-4" /> Add
+              <Webhook className="me-2 h-4 w-4" /> Add
             </Button>
           </div>
         </div>
 
         {secret ? (
-          <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm">
+          <div className="mt-4 rounded-lg border border-info/40 bg-info/10 p-3 text-sm">
             <p className="font-medium">Signing secret — copy it now, it is not shown again.</p>
-            <code className="mt-2 block overflow-x-auto rounded bg-white px-2 py-1 text-xs">{secret}</code>
+            <code className="mt-2 block overflow-x-auto rounded bg-background px-2 py-1 text-xs">{secret}</code>
           </div>
         ) : null}
       </div>
@@ -588,7 +588,7 @@ function WebhooksPanel() {
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Endpoints</h3>
         <Button variant="ghost" size="sm" onClick={() => void load()} disabled={loading}>
-          <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Refresh
+          <RefreshCw className="me-1.5 h-3.5 w-3.5" /> Refresh
         </Button>
       </div>
 

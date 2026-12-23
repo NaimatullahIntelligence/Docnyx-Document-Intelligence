@@ -164,13 +164,13 @@ export function UserButton({
               <>
                 <UserAvatar />
 
-                <div className="grid flex-1 text-left text-sm/tight">
+                <div className="grid flex-1 text-start text-sm/tight">
                   {localization.auth.account}
                 </div>
               </>
             )}
 
-            <ChevronsUpDown className="ml-auto size-4" />
+            <ChevronsUpDown className="ms-auto size-4" />
           </>
         )}
       </DropdownMenuTrigger>

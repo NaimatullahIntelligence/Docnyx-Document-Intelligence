@@ -106,7 +106,7 @@ export function CvImporter({
       </div>
 
       <Button onClick={() => void runImport()} disabled={busy}>
-        {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
+        {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <FileUp className="me-2 h-4 w-4" />}
         {busy ? "Reading your CV…" : "Import this CV"}
       </Button>
 

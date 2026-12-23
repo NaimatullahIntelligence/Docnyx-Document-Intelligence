@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { and, eq } from "drizzle-orm";
 import { CvBuilder } from "@/components/cv/cv-builder";
+import { PageHeader, PageShell } from "@/components/page-header";
 import { CV_TEMPLATES_BY_ID } from "@/lib/cv/templates";
 import { cvDocumentSchema } from "@/lib/cv/schema";
 import type { CvDocument } from "@/lib/cv/model";
@@ -46,34 +47,28 @@ export default async function CvBuilderPage({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <nav className="flex items-center gap-1 text-xs text-muted-foreground">
-        <Link href="/" className="hover:text-foreground">Home</Link>
-        <span>/</span>
-        <Link href="/cv" className="hover:text-foreground">CV &amp; career</Link>
-        <span>/</span>
-        <span>Builder</span>
-      </nav>
-
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-3xl">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">CV builder</h1>
-          <p className="mt-3 text-muted-foreground">
-            Write your CV once, keep every version, and export it as PDF or Word. Nothing is sent to an AI provider unless
-            you explicitly ask for it.
-          </p>
-        </div>
-        <Link
-          href="/cv/versions"
-          className="text-sm font-medium text-blue-600 underline-offset-4 hover:underline"
-        >
-          My saved CVs
-        </Link>
-      </div>
+    <PageShell width="wide">
+      <PageHeader
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "CV & career", href: "/cv" },
+          { label: "Builder" },
+        ]}
+        title="CV builder"
+        description="Write your CV once, keep every version, and export it as PDF or Word. Nothing is sent to an AI provider unless you explicitly ask for it."
+        actions={
+          <Link
+            href="/cv/versions"
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            My saved CVs
+          </Link>
+        }
+      />
 
       <div className="mt-10">
         <CvBuilder initial={initial} initialTemplateId={initial ? undefined : templateId} />
       </div>
-    </div>
+    </PageShell>
   );
 }

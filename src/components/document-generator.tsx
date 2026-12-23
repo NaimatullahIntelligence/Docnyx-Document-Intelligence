@@ -307,7 +307,7 @@ export function DocumentGenerator() {
               variant="outline"
               onClick={() => setSections((current) => [...current, { heading: "", body: "", bullets: "" }])}
             >
-              <Plus className="mr-1 h-3.5 w-3.5" /> Add section
+              <Plus className="me-1 h-3.5 w-3.5" /> Add section
             </Button>
           </div>
           {sections.map((section, index) => (
@@ -381,7 +381,7 @@ export function DocumentGenerator() {
               variant="outline"
               onClick={() => setCharts((current) => [...current, { title: "", type: "bar", labels: "", values: "" }])}
             >
-              <Plus className="mr-1 h-3.5 w-3.5" /> Add chart
+              <Plus className="me-1 h-3.5 w-3.5" /> Add chart
             </Button>
           </div>
           {charts.length === 0 ? (
@@ -442,7 +442,7 @@ export function DocumentGenerator() {
         </div>
       </div>
 
-      <aside className="h-fit space-y-4 rounded-xl border bg-card p-5">
+      <aside className="h-fit space-y-4 rounded-xl border bg-card p-5 lg:sticky lg:top-24">
         <div>
           <h3 className="text-sm font-semibold">Generate</h3>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -451,18 +451,24 @@ export function DocumentGenerator() {
           </p>
         </div>
         <Button onClick={generate} disabled={busy} className="w-full">
-          {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : null}
           {busy ? "Generating…" : "Generate document"}
         </Button>
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
-        {result ? (
-          <div className="space-y-2">
-            <p className="text-sm font-medium">{result.name}</p>
-            <Button onClick={download} variant="secondary" className="w-full">
-              <Download className="mr-2 h-4 w-4" /> Download
-            </Button>
-          </div>
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
         ) : null}
+        <div aria-live="polite" className="space-y-2">
+          {result ? (
+            <>
+              <p className="text-sm font-medium">{result.name}</p>
+              <Button onClick={download} variant="secondary" className="w-full">
+                <Download className="me-2 h-4 w-4" /> Download
+              </Button>
+            </>
+          ) : null}
+        </div>
         {warnings.map((warning) => (
           <p key={warning} className="text-xs text-muted-foreground">
             {warning}

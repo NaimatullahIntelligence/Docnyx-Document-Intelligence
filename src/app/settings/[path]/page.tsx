@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { viewPaths } from "@better-auth-ui/core";
 import { Settings } from "@/components/auth/settings/settings";
+import { PageShell } from "@/components/page-header";
 import { auth } from "@/lib/auth";
 
 const SETTINGS_PATHS = new Set<string>(Object.values(viewPaths.settings));
@@ -20,11 +21,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ path:
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    <PageShell width="narrow">
       <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
       <div className="mt-8">
         <Settings path={path} />
       </div>
-    </div>
+    </PageShell>
   );
 }

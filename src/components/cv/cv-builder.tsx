@@ -72,6 +72,7 @@ export function CvBuilder({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(initial?.id ?? null);
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
 
   const template = useMemo(() => getCvTemplate(cv.templateId), [cv.templateId]);
   const countryPack = getCountryPack(cv.country);
@@ -79,6 +80,14 @@ export function CvBuilder({
   useEffect(() => {
     setPreview(renderCvHtml(cv, template));
   }, [cv, template]);
+
+  useEffect(() => {
+    setSavedSnapshot((current) => current ?? JSON.stringify(cv));
+    // Snapshot the initial document once so we can report unsaved changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const dirty = savedSnapshot !== null && JSON.stringify(cv) !== savedSnapshot;
 
   const patch = useCallback((changes: Partial<CvDocument>) => {
     setCv((current) => ({ ...current, ...changes }));
@@ -231,6 +240,7 @@ export function CvBuilder({
         return;
       }
       setSavedId(data.id ?? null);
+      setSavedSnapshot(JSON.stringify(cv));
       setNotice("Saved to your account.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The CV was not saved.");
@@ -306,19 +316,43 @@ export function CvBuilder({
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          {countWords(cv)} words · {template.name} · {paperLabel(countryPack.paper)} paper ·{" "}
-          <a href={`/cv/templates`} className="underline underline-offset-2 hover:text-foreground">
-            browse all templates
-          </a>
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">
+            {countWords(cv)} words · {template.name} · {paperLabel(countryPack.paper)} paper ·{" "}
+            <a href={`/cv/templates`} className="underline underline-offset-2 hover:text-foreground">
+              browse all templates
+            </a>
+          </p>
+          <span
+            aria-live="polite"
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-2xs font-medium",
+              busy === "save"
+                ? "border-border bg-muted text-muted-foreground"
+                : dirty
+                  ? "border-warning/40 bg-warning/10 text-warning"
+                  : savedId
+                    ? "border-success/30 bg-success/10 text-success"
+                    : "border-border bg-muted text-muted-foreground",
+            )}
+          >
+            {busy === "save" ? (
+              <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" />
+            ) : dirty ? (
+              <span className="size-1.5 rounded-full bg-warning" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="h-3 w-3" />
+            )}
+            {busy === "save" ? "Saving…" : dirty ? "Unsaved changes" : savedId ? "Saved" : "Draft"}
+          </span>
+        </div>
 
         <div className="rounded-lg border bg-muted/30 p-4 text-sm">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-medium">{countryPack.name} conventions</p>
-            <Badge variant="outline" className="text-[10px]">{paperLabel(countryPack.paper)}</Badge>
-            <Badge variant="outline" className="text-[10px]">Photo: {CONVENTION_LABELS[countryPack.photo]}</Badge>
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-2xs">{paperLabel(countryPack.paper)}</Badge>
+            <Badge variant="outline" className="text-2xs">Photo: {CONVENTION_LABELS[countryPack.photo]}</Badge>
+            <Badge variant="outline" className="text-2xs">
               Personal details: {CONVENTION_LABELS[countryPack.personalDetails]}
             </Badge>
           </div>
@@ -340,8 +374,8 @@ export function CvBuilder({
           </p>
         ) : null}
         {notice ? (
-          <p className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-100">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <p className="flex items-center gap-2 rounded-lg border border-info/40 bg-info/10 p-3 text-sm text-foreground">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-info" />
             {notice}
           </p>
         ) : null}
@@ -449,7 +483,7 @@ export function CvBuilder({
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Work experience</h3>
                 <Button type="button" size="sm" variant="outline" onClick={addExperience}>
-                  <Plus className="mr-1 h-3.5 w-3.5" /> Add role
+                  <Plus className="me-1 h-3.5 w-3.5" /> Add role
                 </Button>
               </div>
               <div className="mt-3 space-y-3">
@@ -521,7 +555,7 @@ export function CvBuilder({
                       className="mt-2 text-destructive"
                       onClick={() => removeExperience(item.id)}
                     >
-                      <Trash2 className="mr-1 h-3.5 w-3.5" /> Remove role
+                      <Trash2 className="me-1 h-3.5 w-3.5" /> Remove role
                     </Button>
                   </div>
                 ))}
@@ -532,7 +566,7 @@ export function CvBuilder({
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Education</h3>
                 <Button type="button" size="sm" variant="outline" onClick={addEducation}>
-                  <Plus className="mr-1 h-3.5 w-3.5" /> Add qualification
+                  <Plus className="me-1 h-3.5 w-3.5" /> Add qualification
                 </Button>
               </div>
               <div className="mt-3 space-y-3">
@@ -588,7 +622,7 @@ export function CvBuilder({
                       className="mt-2 text-destructive"
                       onClick={() => removeEducation(item.id)}
                     >
-                      <Trash2 className="mr-1 h-3.5 w-3.5" /> Remove
+                      <Trash2 className="me-1 h-3.5 w-3.5" /> Remove
                     </Button>
                   </div>
                 ))}
@@ -599,7 +633,7 @@ export function CvBuilder({
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Skills</h3>
                 <Button type="button" size="sm" variant="outline" onClick={addSkillGroup}>
-                  <Plus className="mr-1 h-3.5 w-3.5" /> Add group
+                  <Plus className="me-1 h-3.5 w-3.5" /> Add group
                 </Button>
               </div>
               <div className="mt-3 space-y-3">
@@ -638,7 +672,7 @@ export function CvBuilder({
                       className="mt-2 text-destructive"
                       onClick={() => removeSkillGroup(group.id)}
                     >
-                      <Trash2 className="mr-1 h-3.5 w-3.5" /> Remove group
+                      <Trash2 className="me-1 h-3.5 w-3.5" /> Remove group
                     </Button>
                   </div>
                 ))}
@@ -649,7 +683,7 @@ export function CvBuilder({
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">Projects</h3>
                 <Button type="button" size="sm" variant="outline" onClick={addProject}>
-                  <Plus className="mr-1 h-3.5 w-3.5" /> Add project
+                  <Plus className="me-1 h-3.5 w-3.5" /> Add project
                 </Button>
               </div>
               <div className="mt-3 space-y-3">
@@ -696,7 +730,7 @@ export function CvBuilder({
                       className="mt-2 text-destructive"
                       onClick={() => removeProject(item.id)}
                     >
-                      <Trash2 className="mr-1 h-3.5 w-3.5" /> Remove
+                      <Trash2 className="me-1 h-3.5 w-3.5" /> Remove
                     </Button>
                   </div>
                 ))}
@@ -754,22 +788,22 @@ export function CvBuilder({
 
         <div className="flex flex-wrap gap-2 border-t pt-5">
           <Button onClick={() => void exportCv("pdf")} disabled={busy !== null}>
-            {busy === "export-pdf" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+            {busy === "export-pdf" ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Download className="me-2 h-4 w-4" />}
             Download PDF
           </Button>
           <Button variant="outline" onClick={() => void exportCv("docx")} disabled={busy !== null}>
-            {busy === "export-docx" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            {busy === "export-docx" ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
             Download Word
           </Button>
           <Button variant="outline" onClick={() => void exportCv("html")} disabled={busy !== null}>
-            {busy === "export-html" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            {busy === "export-html" ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
             Download HTML
           </Button>
           <Button variant="outline" onClick={printPreview}>
-            <Wand2 className="mr-2 h-4 w-4" /> Print
+            <Wand2 className="me-2 h-4 w-4" /> Print
           </Button>
           <Button variant="ghost" onClick={() => void saveCv()} disabled={busy !== null}>
-            {busy === "save" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            {busy === "save" ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Save className="me-2 h-4 w-4" />}
             Save version
           </Button>
         </div>
@@ -777,17 +811,32 @@ export function CvBuilder({
 
       <div className="min-w-0">
         <div className="sticky top-20">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Preview</h2>
-            <Badge variant="outline">{template.layout === "two" ? "Two column" : "Single column"}</Badge>
-          </div>
-          <div className="mt-3 overflow-hidden rounded-xl border bg-muted/30">
-            <iframe
-              id="cv-preview-frame"
-              title="CV preview"
-              srcDoc={preview}
-              className="h-[70vh] w-full bg-white"
-            />
+          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/30 px-4 py-2.5">
+              <div className="flex items-center gap-2">
+                <span className="relative flex size-2" aria-hidden="true">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success/60 motion-reduce:hidden" />
+                  <span className="relative inline-flex size-2 rounded-full bg-success" />
+                </span>
+                <h2 className="text-sm font-semibold">Live preview</h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-2xs">{paperLabel(countryPack.paper)}</Badge>
+                <Badge variant="outline" className="text-2xs">
+                  {template.layout === "two" ? "Two column" : "Single column"}
+                </Badge>
+              </div>
+            </div>
+            <div className="bg-muted/40 p-3">
+              <div className="overflow-hidden rounded-xl border border-border bg-white">
+                <iframe
+                  id="cv-preview-frame"
+                  title="CV preview"
+                  srcDoc={preview}
+                  className="h-[70vh] w-full bg-white"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -810,15 +859,15 @@ export function CvTemplateCard({
       type="button"
       onClick={() => onSelect(templateId)}
       className={cn(
-        "rounded-xl border p-4 text-left transition-shadow hover:shadow-md",
-        selected && "border-blue-600 ring-2 ring-blue-600/20",
+        "rounded-xl border p-4 text-start transition-shadow hover:shadow-md",
+        selected && "border-primary ring-2 ring-primary/20",
       )}
     >
       <p className="font-medium">{template.name}</p>
       <p className="mt-1 text-sm text-muted-foreground">{template.tagline}</p>
       <div className="mt-3 flex flex-wrap gap-1">
         {template.tags.slice(0, 3).map((tag) => (
-          <Badge key={tag} variant="outline" className="text-[10px]">
+          <Badge key={tag} variant="outline" className="text-2xs">
             {tag}
           </Badge>
         ))}

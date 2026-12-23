@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { CvDocument } from "@/lib/cv/model";
 
@@ -111,11 +112,11 @@ export function CvIntelligence({ cv, onApply }: { cv: CvDocument; onApply: (cv: 
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => void analyse()} disabled={busy !== null}>
-          {busy === "analyse" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+          {busy === "analyse" ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Wand2 className="me-2 h-4 w-4" />}
           {busy === "analyse" ? "Reviewing…" : "Review this CV"}
         </Button>
         <Button variant="outline" onClick={() => void rewrite()} disabled={busy !== null}>
-          {busy === "rewrite" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {busy === "rewrite" ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
           {busy === "rewrite" ? "Rewriting…" : "Improve bullet wording"}
         </Button>
       </div>
@@ -127,8 +128,8 @@ export function CvIntelligence({ cv, onApply }: { cv: CvDocument; onApply: (cv: 
         </p>
       ) : null}
       {notice ? (
-        <p className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-100">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+        <p className="flex items-start gap-2 rounded-lg border border-info/40 bg-info/10 p-3 text-sm text-foreground">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-info" />
           {notice}
         </p>
       ) : null}
@@ -142,8 +143,8 @@ export function CvIntelligence({ cv, onApply }: { cv: CvDocument; onApply: (cv: 
                 <span
                   className={
                     item.passed
-                      ? "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white"
-                      : "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] text-muted-foreground"
+                      ? "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success text-2xs text-success-foreground"
+                      : "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-2xs text-muted-foreground"
                   }
                   aria-hidden
                 >
@@ -171,7 +172,7 @@ export function CvIntelligence({ cv, onApply }: { cv: CvDocument; onApply: (cv: 
                   <p className="text-sm font-medium">{finding.title}</p>
                   <Badge
                     variant={finding.severity === "high" ? "destructive" : "outline"}
-                    className="text-[10px]"
+                    className="text-2xs"
                   >
                     {finding.severity}
                   </Badge>
@@ -281,11 +282,11 @@ export function CoverLetterComposer({
           <label htmlFor="cover-role" className="text-sm font-medium">
             Job title
           </label>
-          <input
+          <Input
             id="cover-role"
             value={jobTitle}
             onChange={(event) => setJobTitle(event.target.value)}
-            className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+            className="mt-1"
             placeholder="Senior Data Engineer"
           />
         </div>
@@ -293,11 +294,11 @@ export function CoverLetterComposer({
           <label htmlFor="cover-company" className="text-sm font-medium">
             Company
           </label>
-          <input
+          <Input
             id="cover-company"
             value={company}
             onChange={(event) => setCompany(event.target.value)}
-            className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+            className="mt-1"
           />
         </div>
       </div>
@@ -316,7 +317,7 @@ export function CoverLetterComposer({
       </div>
 
       <Button onClick={() => void generate()} disabled={busy}>
-        {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+        {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
         {busy ? "Drafting…" : "Draft cover letter"}
       </Button>
 

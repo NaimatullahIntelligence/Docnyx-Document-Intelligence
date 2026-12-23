@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { ToolWorkspace } from "@/components/tool-workspace";
 import { DocumentGenerator } from "@/components/document-generator";
 import { AiStatus } from "@/components/ai-status";
+import { PageHeader, PageShell } from "@/components/page-header";
 import { TOOLS, TOOLS_BY_SLUG, CATEGORY_LABELS } from "@/lib/tools/catalog";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -38,22 +38,19 @@ export default async function ToolPage({ params }: PageProps) {
   const related = TOOLS.filter((candidate) => candidate.category === tool.category && candidate.slug !== tool.slug).slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <nav className="flex items-center gap-1 text-xs text-muted-foreground">
-        <Link href="/" className="hover:text-foreground">Home</Link>
-        <ChevronRight className="h-3 w-3" />
-        <Link href="/tools" className="hover:text-foreground">Tools</Link>
-        <ChevronRight className="h-3 w-3" />
-        <span>{tool.name}</span>
-      </nav>
+    <PageShell width="wide">
+      <PageHeader
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "Tools", href: "/tools" },
+          { label: tool.name },
+        ]}
+        eyebrow={CATEGORY_LABELS[tool.category]}
+        title={tool.name}
+        description={tool.description}
+      />
 
-      <div className="mt-6 max-w-3xl">
-        <p className="text-xs font-medium uppercase tracking-wide text-blue-600">{CATEGORY_LABELS[tool.category]}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{tool.name}</h1>
-        <p className="mt-3 text-muted-foreground">{tool.description}</p>
-      </div>
-
-      <div className="mt-10">
+      <div className="mt-8">
         <AiStatus required={tool.requiresAi} />
         {tool.custom === "generate" ? <DocumentGenerator /> : <ToolWorkspace tool={tool} />}
       </div>
@@ -66,7 +63,7 @@ export default async function ToolPage({ params }: PageProps) {
               <Link
                 key={candidate.slug}
                 href={`/tools/${candidate.slug}`}
-                className="rounded-xl border bg-card p-4 text-sm font-medium transition-shadow hover:shadow-md"
+                className="rounded-xl border border-border bg-card p-4 text-sm font-medium shadow-xs transition-[border-color,box-shadow,transform] duration-200 ease-standard hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {candidate.name}
                 <p className="mt-1 text-xs font-normal text-muted-foreground">{candidate.tagline}</p>
@@ -88,6 +85,6 @@ export default async function ToolPage({ params }: PageProps) {
           OCR workflow instead of returning an empty result.
         </p>
       </section>
-    </div>
+    </PageShell>
   );
 }

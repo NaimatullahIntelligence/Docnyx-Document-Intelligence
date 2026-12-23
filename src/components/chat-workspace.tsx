@@ -160,27 +160,27 @@ export function ChatWorkspace() {
             messages.map((message, index) => (
               <div key={index} className={`flex gap-3 ${message.role === "user" ? "justify-end" : ""}`}>
                 {message.role === "assistant" ? (
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <Bot className="h-4 w-4" />
                   </div>
                 ) : null}
                 <div
                   className={`max-w-[85%] rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
-                    message.role === "user" ? "bg-blue-600 text-white" : "bg-muted/60"
+                    message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted/60"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{message.content}</p>
                   {message.citations && message.citations.length > 0 ? (
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {message.citations.map((citation) => (
-                        <Badge key={`${citation.marker}-${citation.page}`} variant="outline" className="text-[10px]">
+                        <Badge key={`${citation.marker}-${citation.page}`} variant="outline" className="text-2xs">
                           page {citation.page}
                         </Badge>
                       ))}
                     </div>
                   ) : null}
                   {message.mode ? (
-                    <p className="mt-2 text-[10px] uppercase tracking-wide opacity-70">
+                    <p className="mt-2 text-2xs uppercase tracking-wide opacity-70">
                       {message.mode === "ai" ? "AI answer" : "Extractive answer (no AI key connected)"}
                     </p>
                   ) : null}
@@ -203,7 +203,7 @@ export function ChatWorkspace() {
         <div className="border-t p-4">
           {error ? <p className="mb-2 text-xs text-destructive">{error}</p> : null}
           {mode ? (
-            <p className="mb-2 text-[10px] uppercase tracking-wide text-muted-foreground">
+            <p className="mb-2 text-2xs uppercase tracking-wide text-muted-foreground">
               Answer mode: {mode === "ai" ? "AI, grounded in retrieved pages" : "deterministic extractive"}
             </p>
           ) : null}
@@ -221,7 +221,7 @@ export function ChatWorkspace() {
               }}
             />
             <Button onClick={send} disabled={busy || !question.trim()}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Send className="h-4 w-4 rtl:-scale-x-100" />}
             </Button>
           </div>
         </div>

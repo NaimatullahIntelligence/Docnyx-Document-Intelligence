@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageShell } from "@/components/page-header";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -7,12 +8,13 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString("en-GB")}</p>
+    <PageShell width="narrow">
+      <article>
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">Privacy Policy</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString("en-GB")}</p>
 
-      <div className="mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground">
-        <section>
+        <div className="mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground">
+          <section>
           <h2 className="text-lg font-semibold text-foreground">What we process</h2>
           <p className="mt-2">
             When you run a tool, the file you selected is transferred to the DOCNYX server for the duration of that job.
@@ -74,7 +76,8 @@ export default function PrivacyPage() {
             processing agreements, retention and breach notification are part of the Business plan roadmap.
           </p>
         </section>
-      </div>
-    </div>
+        </div>
+      </article>
+    </PageShell>
   );
 }

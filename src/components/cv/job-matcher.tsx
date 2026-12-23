@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, MessageSquare, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { CvDocument } from "@/lib/cv/model";
 
@@ -110,7 +111,7 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
             id="job-role"
             value={jobTitle}
             onChange={(event) => setJobTitle(event.target.value)}
-            className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+            className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm sm:h-10"
             placeholder="Senior Data Engineer"
           />
         </div>
@@ -122,7 +123,7 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
             id="job-company"
             value={company}
             onChange={(event) => setCompany(event.target.value)}
-            className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+            className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm sm:h-10"
           />
         </div>
       </div>
@@ -141,7 +142,7 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
       </div>
 
       <Button onClick={() => void compare()} disabled={busy}>
-        {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Target className="mr-2 h-4 w-4" />}
+        {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Target className="me-2 h-4 w-4" />}
         {busy ? "Comparing…" : "Compare with this CV"}
       </Button>
 
@@ -209,8 +210,8 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
                       <span
                         className={
                           requirement.matched
-                            ? "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white"
-                            : "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] text-muted-foreground"
+                            ? "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success text-2xs text-success-foreground"
+                            : "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-2xs text-muted-foreground"
                         }
                         aria-hidden
                       >
@@ -242,9 +243,9 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
               </div>
               <Button variant="outline" size="sm" onClick={() => void prepareInterview()} disabled={interviewBusy}>
                 {interviewBusy ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
                 ) : (
-                  <MessageSquare className="mr-2 h-4 w-4" />
+                  <MessageSquare className="me-2 h-4 w-4" />
                 )}
                 {interviewBusy ? "Preparing…" : interview ? "Regenerate questions" : "Prepare questions"}
               </Button>

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CV_TEMPLATES, CV_TEMPLATE_CATEGORIES } from "@/lib/cv/templates";
 import { COUNTRY_PACKS, CONVENTION_LABELS, paperLabel } from "@/lib/cv/countries";
+import { PageHeader, PageShell } from "@/components/page-header";
 
 export const metadata: Metadata = {
   title: "Free CV & Resume Templates — DOCNYX",
@@ -14,22 +15,16 @@ export const metadata: Metadata = {
 
 export default function CvTemplatesPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <nav className="flex items-center gap-1 text-xs text-muted-foreground">
-        <Link href="/" className="hover:text-foreground">Home</Link>
-        <span>/</span>
-        <Link href="/cv" className="hover:text-foreground">CV &amp; career</Link>
-        <span>/</span>
-        <span>Templates</span>
-      </nav>
-
-      <div className="mt-6 max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">CV and resume templates</h1>
-        <p className="mt-3 text-muted-foreground">
-          {CV_TEMPLATES.length} layouts built for real hiring situations. Each one is a plain, single-purpose design —
-          no stock photos, no skill bars, no icons in the margin. Pick one and open the builder.
-        </p>
-      </div>
+    <PageShell width="wide">
+      <PageHeader
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "CV & career", href: "/cv" },
+          { label: "Templates" },
+        ]}
+        title="CV and resume templates"
+        description={`${CV_TEMPLATES.length} layouts built for real hiring situations. Each one is a plain, single-purpose design — no stock photos, no skill bars, no icons in the margin. Pick one and open the builder.`}
+      />
 
       <div className="mt-12 space-y-12">
         {CV_TEMPLATE_CATEGORIES.map((category) => {
@@ -46,16 +41,16 @@ export default function CvTemplatesPage() {
                     <p className="mt-3 text-sm text-muted-foreground">{template.description}</p>
                     <div className="mt-4 flex flex-wrap gap-1">
                       {template.tags.map((tag) => (
-                        <Badge key={tag} variant="outline" className="text-[10px]">
+                        <Badge key={tag} variant="outline" className="text-2xs">
                           {tag}
                         </Badge>
                       ))}
                     </div>
                     <Link
                       href={`/cv/builder?template=${template.id}`}
-                      className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline"
+                      className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                     >
-                      Use this template <ArrowRight className="h-3.5 w-3.5" />
+                      Use this template <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
                     </Link>
                   </div>
                 ))}
@@ -87,13 +82,13 @@ export default function CvTemplatesPage() {
             <div key={pack.code} className="flex flex-col rounded-xl border bg-card p-5">
               <div className="flex items-start justify-between gap-3">
                 <p className="font-medium">{pack.name}</p>
-                <Badge variant="outline" className="text-[10px]">{paperLabel(pack.paper)}</Badge>
+                <Badge variant="outline" className="text-2xs">{paperLabel(pack.paper)}</Badge>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">{pack.region}</p>
               <p className="mt-3 text-sm text-muted-foreground">{pack.summary}</p>
               <div className="mt-3 flex flex-wrap gap-1">
-                <Badge variant="outline" className="text-[10px]">Photo: {CONVENTION_LABELS[pack.photo]}</Badge>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-2xs">Photo: {CONVENTION_LABELS[pack.photo]}</Badge>
+                <Badge variant="outline" className="text-2xs">
                   Personal details: {CONVENTION_LABELS[pack.personalDetails]}
                 </Badge>
               </div>
@@ -102,6 +97,6 @@ export default function CvTemplatesPage() {
         </div>
       </section>
 
-    </div>
+    </PageShell>
   );
 }

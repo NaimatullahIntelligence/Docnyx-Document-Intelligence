@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -197,7 +198,7 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
                   className="flex items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm"
                 >
                   <span className="flex min-w-0 items-center gap-2">
-                    <FileText className="h-4 w-4 shrink-0 text-blue-600" />
+                    <FileText className="h-4 w-4 shrink-0 text-primary" />
                     <span className="truncate">{file.name}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {(file.size / 1024).toFixed(0)} KB
@@ -284,10 +285,19 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
 
           <div className="mt-6 flex gap-2">
             <Button className="flex-1" onClick={run} disabled={!ready || (needsTwo && files.length !== 2)}>
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+              {busy ? (
+                <Loader2 className="me-2 h-4 w-4 animate-spin motion-reduce:animate-none" />
+              ) : (
+                <Sparkles className="me-2 h-4 w-4" />
+              )}
               {busy ? "Processing" : needsTwo ? "Compare documents" : "Run tool"}
             </Button>
-            <Button variant="outline" onClick={reset} disabled={busy || files.length === 0}>
+            <Button
+              variant="outline"
+              onClick={reset}
+              disabled={busy || files.length === 0}
+              aria-label="Reset and start over"
+            >
               <RotateCcw className="h-4 w-4" />
             </Button>
           </div>
@@ -300,9 +310,21 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
         </div>
       </div>
 
-      <div className="space-y-4">
-        {!response ? (
-          <div className="flex h-full min-h-[280px] items-center justify-center rounded-xl border border-dashed bg-muted/20 text-sm text-muted-foreground">
+      <div className="space-y-4" aria-live="polite" aria-busy={busy}>
+        {busy && !response ? (
+          <div className="rounded-xl border bg-card p-5" role="status">
+            <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
+              Processing your document…
+            </p>
+            <div className="mt-4 space-y-2">
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </div>
+        ) : !response ? (
+          <div className="flex h-full min-h-[280px] items-center justify-center rounded-xl border border-dashed bg-muted/20 px-6 text-center text-sm text-muted-foreground">
             Results, warnings and download buttons appear here.
           </div>
         ) : (
@@ -332,7 +354,7 @@ function ResultPanel({ response, onDownload }: { response: ToolResponse; onDownl
     <div className="space-y-4">
       <div className="rounded-xl border bg-card p-5">
         <p className="flex items-center gap-2 font-medium">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <CheckCircle2 className="h-4 w-4 text-success" />
           Completed
           {typeof response.timingMs === "number" ? (
             <span className="text-xs font-normal text-muted-foreground">
@@ -357,11 +379,11 @@ function ResultPanel({ response, onDownload }: { response: ToolResponse; onDownl
             {response.files.map((file) => (
               <div key={file.name} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
                 <span className="flex min-w-0 items-center gap-2 text-sm">
-                  <FileText className="h-4 w-4 shrink-0 text-blue-600" />
+                  <FileText className="h-4 w-4 shrink-0 text-primary" />
                   <span className="truncate">{file.name}</span>
                 </span>
                 <Button size="sm" onClick={() => onDownload(file)}>
-                  <Download className="mr-2 h-4 w-4" /> Download
+                  <Download className="me-2 h-4 w-4" /> Download
                 </Button>
               </div>
             ))}
@@ -370,9 +392,9 @@ function ResultPanel({ response, onDownload }: { response: ToolResponse; onDownl
       </div>
 
       {response.warnings?.map((warning) => (
-        <div key={warning} className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <div key={warning} className="rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm text-foreground">
           <p className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
             {warning}
           </p>
         </div>
@@ -423,12 +445,12 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
                 Table {index + 1} — page {table.page} — {table.columns} columns
               </span>
               {typeof table.confidence === "number" ? (
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-2xs">
                   confidence {(table.confidence * 100).toFixed(0)}%
                 </Badge>
               ) : null}
               {table.method ? (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-2xs">
                   {table.method === "ai"
                     ? "AI checked"
                     : table.method === "rules"
@@ -474,7 +496,7 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
               {items.slice(0, 40).map((item, index) => (
                 <li key={index} className="text-sm">
                   <span className="font-medium">{item.value}</span>
-                  <Badge variant="outline" className="ml-2 text-[10px]">
+                  <Badge variant="outline" className="ms-2 text-2xs">
                     page {item.page}
                   </Badge>
                   <p className="mt-0.5 text-xs text-muted-foreground">{item.context}</p>
@@ -493,7 +515,7 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
       <div className="overflow-x-auto rounded-xl border bg-card p-4">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-muted/50 text-left">
+            <tr className="bg-muted/50 text-start">
               <th className="px-2 py-2 font-medium">Field</th>
               <th className="px-2 py-2 font-medium">Value</th>
               <th className="px-2 py-2 font-medium">Source</th>
@@ -528,22 +550,22 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
         {diff.modified.map((item, index) => (
           <div key={`m${index}`} className="rounded-xl border bg-card p-4 text-sm">
             <p className="text-destructive line-through">{item.before}</p>
-            <p className="mt-1 text-emerald-700 dark:text-emerald-400">{item.after}</p>
+            <p className="mt-1 text-success">{item.after}</p>
             <p className="mt-2 text-xs text-muted-foreground">
               page {item.pageBefore} → page {item.pageAfter}
             </p>
           </div>
         ))}
         {diff.added.slice(0, 20).map((item, index) => (
-          <div key={`a${index}`} className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm dark:bg-emerald-950/30">
-            <span className="text-emerald-800 dark:text-emerald-300">{item.text}</span>
-            <span className="ml-2 text-xs text-muted-foreground">page {item.page}</span>
+          <div key={`a${index}`} className="rounded-xl border border-success/30 bg-success/10 p-4 text-sm">
+            <span className="text-success">{item.text}</span>
+            <span className="ms-2 text-xs text-muted-foreground">page {item.page}</span>
           </div>
         ))}
         {diff.removed.slice(0, 20).map((item, index) => (
           <div key={`r${index}`} className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
             <span className="line-through">{item.text}</span>
-            <span className="ml-2 text-xs text-muted-foreground">page {item.page}</span>
+            <span className="ms-2 text-xs text-muted-foreground">page {item.page}</span>
           </div>
         ))}
       </div>
@@ -645,7 +667,7 @@ function BatchResult({ items }: { items: BatchItem[] }) {
             <div className="flex items-center justify-between gap-3">
               <span className="flex min-w-0 items-center gap-2">
                 {item.status === "completed" ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
                 ) : (
                   <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" />
                 )}
@@ -658,7 +680,7 @@ function BatchResult({ items }: { items: BatchItem[] }) {
               </span>
             </div>
             {item.warnings.map((warning) => (
-              <p key={warning} className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+              <p key={warning} className="mt-1 text-xs text-warning">
                 {warning}
               </p>
             ))}
@@ -709,7 +731,7 @@ function SpreadsheetResult({ workbooks }: { workbooks: WorkbookAnalysis[] }) {
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full border-collapse text-sm">
                   <thead>
-                    <tr className="bg-muted/50 text-left">
+                    <tr className="bg-muted/50 text-start">
                       <th className="px-2 py-2 font-medium">Column</th>
                       <th className="px-2 py-2 font-medium">Type</th>
                       <th className="px-2 py-2 font-medium">Missing</th>
@@ -741,11 +763,11 @@ function SpreadsheetResult({ workbooks }: { workbooks: WorkbookAnalysis[] }) {
                 <div className="mt-5 h-56 rounded-lg border bg-background p-2">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={sheet.timeSeries}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                       <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip />
-                      <Line type="monotone" dataKey="value" stroke="#2563eb" strokeWidth={2} dot={false} />
+                      <Line type="monotone" dataKey="value" stroke="var(--chart-1)" strokeWidth={2} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

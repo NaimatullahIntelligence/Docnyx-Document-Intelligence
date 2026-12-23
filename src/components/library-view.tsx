@@ -6,6 +6,7 @@ import { FileText, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -144,11 +145,11 @@ export function LibraryView() {
           aria-label="Filter documents"
           className="h-10 w-full max-w-xs"
         />
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           <Badge variant="secondary">{rows.length} jobs</Badge>
           {session?.user ? (
             <Button variant="ghost" size="sm" onClick={() => void load()} disabled={loading}>
-              {loading ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1.5 h-3.5 w-3.5" />}
+              {loading ? <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="me-1.5 h-3.5 w-3.5" />}
               Refresh
             </Button>
           ) : null}
@@ -159,8 +160,20 @@ export function LibraryView() {
       {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}
 
       {loading && rows.length === 0 ? (
-        <div className="flex items-center gap-2 rounded-xl border border-dashed p-12 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading your documents…
+        <div className="rounded-xl border border-border" aria-busy="true" aria-live="polite">
+          <span className="sr-only">Loading your documents…</span>
+          <div className="divide-y divide-border">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <div key={index} className="flex items-center gap-4 p-4">
+                <Skeleton className="h-9 w-9 rounded-lg" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-1/3" />
+                  <Skeleton className="h-3 w-1/5" />
+                </div>
+                <Skeleton className="h-6 w-16 rounded-full" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : visible.length === 0 ? (
         <div className="rounded-xl border border-dashed p-12 text-center">
@@ -178,7 +191,7 @@ export function LibraryView() {
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-muted/50 text-left">
+              <tr className="bg-muted/50 text-start">
                 <th className="px-4 py-3 font-medium">Document</th>
                 <th className="px-4 py-3 font-medium">Tool</th>
                 <th className="px-4 py-3 font-medium">Size</th>
@@ -195,14 +208,14 @@ export function LibraryView() {
                     {row.note ? <span className="text-xs text-muted-foreground">{row.note}</span> : null}
                   </td>
                   <td className="px-4 py-3">
-                    <Link href={`/tools/${row.tool}`} className="text-blue-600 hover:underline">
+                    <Link href={`/tools/${row.tool}`} className="text-primary hover:underline">
                       {row.toolLabel}
                     </Link>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{(row.size / 1024).toFixed(0)} KB</td>
                   <td className="px-4 py-3">
                     {row.status === "completed" ? (
-                      <Badge variant="secondary" className="text-emerald-700">
+                      <Badge variant="success">
                         completed
                       </Badge>
                     ) : (
@@ -212,7 +225,7 @@ export function LibraryView() {
                   <td className="px-4 py-3 text-muted-foreground">
                     {new Date(row.createdAt).toLocaleString()}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-end">
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button

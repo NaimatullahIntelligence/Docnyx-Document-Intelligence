@@ -115,7 +115,7 @@ export function CvCoverLetterClient() {
                   window.setTimeout(() => setCopied(false), 2000);
                 }}
               >
-                <Copy className="mr-1.5 h-3.5 w-3.5" /> {copied ? "Copied" : "Copy"}
+                <Copy className="me-1.5 h-3.5 w-3.5" /> {copied ? "Copied" : "Copy"}
               </Button>
               <Button
                 size="sm"
@@ -130,7 +130,7 @@ export function CvCoverLetterClient() {
                   URL.revokeObjectURL(url);
                 }}
               >
-                <Download className="mr-1.5 h-3.5 w-3.5" /> Download
+                <Download className="me-1.5 h-3.5 w-3.5" /> Download
               </Button>
               <Button
                 size="sm"
@@ -138,9 +138,9 @@ export function CvCoverLetterClient() {
                 disabled={packBusy !== null}
               >
                 {packBusy === "pdf" ? (
-                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Package className="mr-1.5 h-3.5 w-3.5" />
+                  <Package className="me-1.5 h-3.5 w-3.5" />
                 )}
                 Pack (PDF)
               </Button>
@@ -151,7 +151,7 @@ export function CvCoverLetterClient() {
                 disabled={packBusy !== null}
               >
                 {packBusy === "docx" ? (
-                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" />
                 ) : null}
                 Pack (Word)
               </Button>
