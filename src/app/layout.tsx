@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { PwaRegister } from "@/components/pwa-register";
+import { InstallPrompt } from "@/components/install-prompt";
 import { DIRECTION_SCRIPT } from "@/lib/direction";
 import { PAGE_SEO, SITE, SITE_URL } from "@/lib/seo";
 
@@ -82,6 +84,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               {children}
             </main>
             <SiteFooter />
+            <PwaRegister />
+            <InstallPrompt />
           </Providers>
         </TooltipProvider>
         <Script src="https://cdn.jsdelivr.net/gh/IdeavoAI/ideavo-scripts@latest/scripts/ideavo.min.js" />
