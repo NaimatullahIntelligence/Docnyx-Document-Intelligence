@@ -28,6 +28,7 @@ import { UploadDropzone } from "@/components/upload-dropzone";
 import { ExtractionTemplates } from "@/components/extraction-templates";
 import { authClient } from "@/lib/auth-client";
 import { useLibrary } from "@/lib/store";
+import { usePersonalization } from "@/lib/personalization";
 import type { Tool } from "@/lib/tools/catalog";
 import dynamic from "next/dynamic";
 
@@ -61,6 +62,11 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
   const { data: session } = useSession(authClient);
   const pendingFiles = useLibrary((state) => state.pendingFiles);
   const setPendingFiles = useLibrary((state) => state.setPendingFiles);
+  const recordVisit = usePersonalization((state) => state.recordVisit);
+
+  useEffect(() => {
+    recordVisit(tool.slug);
+  }, [recordVisit, tool.slug]);
 
   useEffect(() => {
     if (pendingFiles.length > 0) {

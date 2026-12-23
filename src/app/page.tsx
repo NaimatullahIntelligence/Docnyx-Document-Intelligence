@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/accordion";
 import { JsonLd } from "@/components/json-ld";
 import { HeroUpload } from "@/components/hero-upload";
+import { RecentTools } from "@/components/recent-tools";
 import { TOOLS, TOOLS_BY_SLUG, CATEGORY_LABELS } from "@/lib/tools/catalog";
 import { PAGE_SEO, buildMetadata } from "@/lib/seo";
 import { faqPageSchema, organizationSchema, webSiteSchema } from "@/lib/structured-data";
@@ -166,6 +167,10 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <div className="container-page mt-8 empty:hidden">
+        <RecentTools />
+      </div>
 
       <section className="container-page section-space">
         <div className="flex flex-wrap items-end justify-between gap-4">
