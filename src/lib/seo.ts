@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { CATEGORY_LABELS, TOOLS, type Tool } from "@/lib/tools/catalog";
 import { ARABIC_FLAGSHIP, type ArabicSeo } from "@/lib/seo/arabic";
+import {
+  COUNTRY_TEMPLATES,
+  countryTemplatePath,
+  getCountryTemplate,
+  isGulfCountry,
+} from "@/lib/cv/country-templates";
+import { getCountryPack, paperLabel } from "@/lib/cv/countries";
 
 export const SITE = {
   name: "DOCNYX",
@@ -237,11 +244,82 @@ export function buildMetadata(entry: SeoEntry): Metadata {
   };
 }
 
+const ARABIC_COUNTRY_META: Record<string, { title: string; description: string }> = {
+  SA: {
+    title: "قالب سيرة ذاتية للسعودية — مجاني وقابل للتعديل | DOCNYX",
+    description:
+      "قالب سيرة ذاتية مجاني للسعودية على ورق A4 مع صورة وبيانات شخصية اختيارية، وإمكانية العناوين العربية والتصدير إلى PDF أو Word.",
+  },
+  QA: {
+    title: "قالب سيرة ذاتية لقطر — مجاني وقابل للتعديل | DOCNYX",
+    description:
+      "قالب سيرة ذاتية مجاني لقطر على ورق A4 مع صورة وبيانات شخصية اختيارية، وإمكانية العناوين العربية والتصدير إلى PDF أو Word.",
+  },
+  AE: {
+    title: "قالب سيرة ذاتية للإمارات — مجاني وقابل للتعديل | DOCNYX",
+    description:
+      "قالب سيرة ذاتية مجاني للإمارات على ورق A4 مع صورة وبيانات شخصية اختيارية، وإمكانية العناوين العربية والتصدير إلى PDF أو Word.",
+  },
+  KW: {
+    title: "قالب سيرة ذاتية للكويت — مجاني وقابل للتعديل | DOCNYX",
+    description:
+      "قالب سيرة ذاتية مجاني للكويت على ورق A4 مع صورة وبيانات شخصية اختيارية، وإمكانية العناوين العربية والتصدير إلى PDF أو Word.",
+  },
+  OM: {
+    title: "قالب سيرة ذاتية لعُمان — مجاني وقابل للتعديل | DOCNYX",
+    description:
+      "قالب سيرة ذاتية مجاني لعُمان على ورق A4 مع صورة وبيانات شخصية اختيارية، وإمكانية العناوين العربية والتصدير إلى PDF أو Word.",
+  },
+  BH: {
+    title: "قالب سيرة ذاتية للبحرين — مجاني وقابل للتعديل | DOCNYX",
+    description:
+      "قالب سيرة ذاتية مجاني للبحرين على ورق A4 مع صورة وبيانات شخصية اختيارية، وإمكانية العناوين العربية والتصدير إلى PDF أو Word.",
+  },
+};
+
+export function countryTemplateSeoEntry(code: string): SeoEntry {
+  const template = getCountryTemplate(code);
+  const pack = getCountryPack(template.code);
+  const path = countryTemplatePath(template.code);
+  const photo = template.photo === "none" ? "no photo" : "an optional photo area";
+  const personal =
+    template.personalFields.length === 0
+      ? "no personal details"
+      : `${template.personalFields.length} personal-detail fields`;
+  const title = `${template.name} CV Template — Free, Editable | DOCNYX`;
+  const description = `Free, editable ${template.name} CV template built for the ${template.region} job market: ${paperLabel(
+    template.paper,
+  )} paper, ${photo}, ${personal}. ${pack.summary}`;
+
+  const arabic = isGulfCountry(template.code) ? ARABIC_COUNTRY_META[template.code] : undefined;
+
+  return {
+    path,
+    title,
+    description,
+    keywords: [
+      `${template.name} cv template`,
+      `${template.name} resume template`,
+      `${template.region} cv format`,
+      `${template.name.toLowerCase()} cv`,
+      photo === "no photo" ? "cv without photo" : "cv with photo",
+    ],
+    ar: arabic ? { ...arabic, path } : undefined,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  };
+}
+
+export const COUNTRY_TEMPLATE_SEO: SeoEntry[] = COUNTRY_TEMPLATES.map((template) =>
+  countryTemplateSeoEntry(template.code),
+);
+
 export const PUBLIC_PAGES: SeoEntry[] = [
   PAGE_SEO.home,
   PAGE_SEO.tools,
   PAGE_SEO.cv,
   ...Object.values(CV_PAGES),
+  ...COUNTRY_TEMPLATE_SEO,
   ...TOOLS.map(toolSeoEntry),
   PAGE_SEO.chat,
   PAGE_SEO.pricing,
