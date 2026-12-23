@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import type { CvDocument } from "@/lib/cv/model";
+import { SAMPLE_CV_TEXT } from "@/lib/samples";
 
 type ImportResponse = {
   ok: boolean;
@@ -27,25 +28,21 @@ export function CvImporter({
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
 
-  async function runImport() {
-    if (!file && !text.trim()) {
-      setError("Choose a file or paste your CV text.");
-      return;
-    }
+  async function parse(input: { file: File | null; text: string }) {
     setBusy(true);
     setError(null);
     setNotes([]);
 
     try {
-      const files = file
+      const files = input.file
         ? [
             {
-              name: file.name,
+              name: input.file.name,
               data: await new Promise<string>((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
                 reader.onerror = () => reject(new Error("Could not read the file."));
-                reader.readAsDataURL(file);
+                reader.readAsDataURL(input.file as File);
               }),
             },
           ]
@@ -54,7 +51,7 @@ export function CvImporter({
       const res = await fetch("/api/cv/parse", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files, text: file ? undefined : text }),
+        body: JSON.stringify({ files, text: input.file ? undefined : input.text }),
       });
       const data = (await res.json()) as ImportResponse;
 
@@ -70,6 +67,22 @@ export function CvImporter({
     } finally {
       setBusy(false);
     }
+  }
+
+  async function runImport() {
+    if (!file && !text.trim()) {
+      setError("Choose a file or paste your CV text.");
+      return;
+    }
+    if (busy) return;
+    await parse({ file, text });
+  }
+
+  async function runSample() {
+    if (busy) return;
+    setText(SAMPLE_CV_TEXT);
+    setFile(null);
+    await parse({ file: null, text: SAMPLE_CV_TEXT });
   }
 
   return (
@@ -105,10 +118,16 @@ export function CvImporter({
         />
       </div>
 
-      <Button onClick={() => void runImport()} disabled={busy}>
-        {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <FileUp className="me-2 h-4 w-4" />}
-        {busy ? "Reading your CV…" : "Import this CV"}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={() => void runImport()} disabled={busy}>
+          {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <FileUp className="me-2 h-4 w-4" />}
+          {busy ? "Reading your CV…" : "Import this CV"}
+        </Button>
+        <Button variant="outline" onClick={() => void runSample()} disabled={busy}>
+          Try with a sample CV
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">The sample is synthetic and contains no real personal data.</p>
 
       {error ? (
         <p className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">

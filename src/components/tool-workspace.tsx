@@ -29,6 +29,7 @@ import { ExtractionTemplates } from "@/components/extraction-templates";
 import { authClient } from "@/lib/auth-client";
 import { useLibrary } from "@/lib/store";
 import { usePersonalization } from "@/lib/personalization";
+import { TOOL_SAMPLES } from "@/lib/samples";
 import type { Tool } from "@/lib/tools/catalog";
 import dynamic from "next/dynamic";
 
@@ -57,6 +58,7 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
     Object.fromEntries(tool.options.map((option) => [option.key, option.default])),
   );
   const [busy, setBusy] = useState(false);
+  const [loadingSample, setLoadingSample] = useState(false);
   const [response, setResponse] = useState<ToolResponse | null>(null);
   const addEntry = useLibrary((state) => state.addEntry);
   const { data: session } = useSession(authClient);
@@ -78,6 +80,7 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
   const ready = files.length > 0 && !busy;
   const needsTwo = tool.op === "compare";
   const isBatch = tool.endpoint === "batch";
+  const sample = TOOL_SAMPLES[tool.slug];
 
   const acceptLabel = useMemo(() => {
     const map: Record<string, string> = {
@@ -93,14 +96,15 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
       .join(", ");
   }, [tool.accept]);
 
-  async function run() {
-    if (!ready) return;
+  async function run(nextFiles?: File[]) {
+    const selected = nextFiles ?? files;
+    if (selected.length === 0 || busy) return;
     setBusy(true);
     setResponse(null);
 
     try {
       const payload = await Promise.all(
-        files.map(async (file) => ({
+        selected.map(async (file) => ({
           name: file.name,
           data: await new Promise<string>((resolve, reject) => {
             const reader = new FileReader();
@@ -124,10 +128,10 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
 
       const meta = data.meta ?? {};
       const entry = {
-        name: files.map((file) => file.name).join(" + "),
+        name: selected.map((file) => file.name).join(" + "),
         tool: tool.slug,
         toolLabel: tool.name,
-        size: files.reduce((acc, file) => acc + file.size, 0),
+        size: selected.reduce((acc, file) => acc + file.size, 0),
         pages: typeof meta.pages === "number" ? meta.pages : null,
         status: data.ok ? ("completed" as const) : ("failed" as const),
         note: data.ok ? undefined : data.error,
@@ -153,6 +157,24 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
       setResponse({ ok: false, error: error instanceof Error ? error.message : "Something went wrong." });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function loadSample() {
+    if (!sample || busy || loadingSample) return;
+    setLoadingSample(true);
+    try {
+      const res = await fetch(sample.url);
+      if (!res.ok) throw new Error("The sample could not be loaded.");
+      const blob = await res.blob();
+      const file = new File([blob], sample.fileName, { type: sample.mime });
+      setFiles([file]);
+      setResponse(null);
+      await run([file]);
+    } catch (error) {
+      setResponse({ ok: false, error: error instanceof Error ? error.message : "The sample could not be loaded." });
+    } finally {
+      setLoadingSample(false);
     }
   }
 
@@ -191,6 +213,25 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
                 : `${acceptLabel} — ${tool.multiple ? "select one or more files" : "one file per job"}`
             }
           />
+
+          {sample ? (
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+              <span>No file handy? Try a synthetic sample — no real personal data.</span>
+              <Button
+                type="button"
+                variant="link"
+                size="xs"
+                className="h-auto p-0 text-xs"
+                onClick={() => void loadSample()}
+                disabled={busy || loadingSample}
+              >
+                {loadingSample ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />
+                ) : null}
+                {sample.label}
+              </Button>
+            </div>
+          ) : null}
 
           {files.length > 0 ? (
             <ul className="mt-4 space-y-2">
@@ -286,7 +327,7 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
           ) : null}
 
           <div className="mt-6 flex gap-2">
-            <Button className="flex-1" onClick={run} disabled={!ready || (needsTwo && files.length !== 2)}>
+            <Button className="flex-1" onClick={() => void run()} disabled={!ready || (needsTwo && files.length !== 2)}>
               {busy ? (
                 <Loader2 className="me-2 h-4 w-4 animate-spin motion-reduce:animate-none" />
               ) : (
