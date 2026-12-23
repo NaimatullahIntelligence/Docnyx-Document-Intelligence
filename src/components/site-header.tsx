@@ -5,6 +5,7 @@ import { AccountMenu } from "@/components/account-menu";
 import { DirectionToggle } from "@/components/direction-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MobileNav } from "@/components/mobile-nav";
+import { CommandPaletteTrigger } from "@/components/command-palette";
 import { auth } from "@/lib/auth";
 
 const NAV = [
@@ -50,6 +51,8 @@ export async function SiteHeader() {
         </nav>
 
         <div className="ms-auto flex items-center gap-1">
+          <CommandPaletteTrigger />
+          <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-border md:block" />
           <div className="hidden items-center gap-0.5 sm:flex">
             <DirectionToggle />
             <ThemeToggle />
