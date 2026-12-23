@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { assertProductionEnv, validateProductionEnv } from "../src/lib/env";
 
-const good = {
+const good: NodeJS.ProcessEnv = {
   NODE_ENV: "production",
   DATABASE_URL: "postgresql://user:pass@ep-example-pooler.eu-central-1.aws.neon.tech/docnyx?sslmode=require",
   BETTER_AUTH_SECRET: "x".repeat(48),
