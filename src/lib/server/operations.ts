@@ -158,12 +158,12 @@ export async function runOperation(
       break;
     }
     case "docxToPdf": {
-      const { pdf, paragraphs } = await docxToPdf(files[0].data);
+      const { pdf, paragraphs, images, tables } = await docxToPdf(files[0].data);
       outputs.push({ name: "docnyx-document.pdf", mime: "application/pdf", data: base64(pdf) });
       warnings.push(
-        "DOCX to PDF keeps text and paragraph order; original fonts, columns and images are simplified.",
+        "Headings, inline styling, lists, tables and images are kept; exact original fonts, multi-column layouts and page breaks are approximated.",
       );
-      meta = { paragraphs };
+      meta = { paragraphs, images, tables };
       break;
     }
     case "mergePdf": {

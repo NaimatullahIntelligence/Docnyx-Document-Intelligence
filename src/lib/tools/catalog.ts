@@ -190,7 +190,7 @@ export const TOOLS: Tool[] = [
     name: "Word to PDF",
     tagline: "Convert .docx files to PDF",
     description:
-      "Convert a Word (.docx) document to PDF. Text content and paragraph order are preserved; complex layouts are simplified and flagged in the quality report.",
+      "Convert a Word (.docx) document to PDF. Headings, text, inline styling, lists, tables and images are preserved; exact original fonts and multi-column layouts are approximated and flagged in the quality report.",
     category: "convert",
     icon: "FileType",
     op: "docxToPdf",

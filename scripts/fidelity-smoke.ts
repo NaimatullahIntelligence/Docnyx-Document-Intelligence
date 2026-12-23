@@ -126,8 +126,9 @@ async function countPdfImages(data: Uint8Array): Promise<number> {
   const doc = await PDFDocument.load(data);
   let images = 0;
   for (const [, object] of doc.context.enumerateIndirectObjects()) {
-    const dict = object as unknown as { get?: (name: PDFName) => { toString(): string } | undefined };
-    if (typeof dict.get === "function") {
+    const carrier = object as unknown as { dict?: unknown; get?: unknown };
+    const dict = (carrier.dict ?? object) as { get?: (name: PDFName) => { toString(): string } | undefined };
+    if (typeof dict?.get === "function") {
       const subtype = dict.get(PDFName.of("Subtype"));
       if (subtype && subtype.toString() === "/Image") images += 1;
     }
@@ -165,7 +166,7 @@ async function checkOcrExportTypes(): Promise<void> {
 
 async function checkDocxStructure(): Promise<void> {
   const { pdf } = await docxToPdf(await createStructuredDocx());
-  const extracted = await extractPdf(pdf);
+  const extracted = await extractPdf(pdf, { fontTraits: true });
   const text = extracted.pages.map((page) => page.text).join("\n");
   for (const needle of ["Quarterly Operations Review", "Highlights", "Opened three new depots", "Revenue", "4800", "Prepared by Finance"]) {
     assert(text.includes(needle), `DOCX→PDF dropped "${needle}"`);
