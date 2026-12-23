@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { cvToDocx, cvToPdf, safeFileName } from "./export";
+import { paperPoints, paperSizeForCountry, paperTwips } from "./countries";
 import type { CvDocument } from "./model";
 
 export type CoverLetter = {
@@ -71,12 +72,18 @@ export async function renderCoverLetterDocx(cv: CvDocument, letter: CoverLetter)
     }),
   );
 
+  const [pageWidthTwips, pageHeightTwips] = paperTwips(paperSizeForCountry(cv.country));
   const doc = new Document({
     creator: "DOCNYX",
     title: letter.subject || `Cover letter — ${cv.contact.fullName || cv.name}`,
     sections: [
       {
-        properties: { page: { margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 } } },
+        properties: {
+          page: {
+            size: { width: pageWidthTwips, height: pageHeightTwips },
+            margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 },
+          },
+        },
         children,
       },
     ],
@@ -84,7 +91,6 @@ export async function renderCoverLetterDocx(cv: CvDocument, letter: CoverLetter)
   return new Uint8Array(await Packer.toBuffer(doc));
 }
 
-const A4: [number, number] = [595.28, 841.89];
 const MARGIN = 56;
 
 export async function renderCoverLetterPdf(cv: CvDocument, letter: CoverLetter): Promise<Uint8Array> {
@@ -92,12 +98,13 @@ export async function renderCoverLetterPdf(cv: CvDocument, letter: CoverLetter):
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const [PAGE_W, PAGE_H] = paperPoints(paperSizeForCountry(cv.country));
 
-  const page = doc.addPage(A4);
-  const width = A4[0] - MARGIN * 2;
+  const page = doc.addPage([PAGE_W, PAGE_H]);
+  const width = PAGE_W - MARGIN * 2;
   const dark = rgb(0.07, 0.09, 0.12);
   const muted = rgb(0.4, 0.45, 0.52);
-  let y = A4[1] - MARGIN;
+  let y = PAGE_H - MARGIN;
 
   const wrap = (text: string, size: number, activeFont: typeof font): string[] => {
     const out: string[] = [];

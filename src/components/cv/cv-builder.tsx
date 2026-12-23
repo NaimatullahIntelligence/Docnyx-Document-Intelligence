@@ -33,6 +33,7 @@ import {
   type CvExperienceItem,
 } from "@/lib/cv/model";
 import { CV_TEMPLATES, getCvTemplate } from "@/lib/cv/templates";
+import { COUNTRY_PACKS, CONVENTION_LABELS, getCountryPack, paperLabel } from "@/lib/cv/countries";
 import { renderCvHtml } from "@/lib/cv/render";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +74,7 @@ export function CvBuilder({
   const [savedId, setSavedId] = useState<string | null>(initial?.id ?? null);
 
   const template = useMemo(() => getCvTemplate(cv.templateId), [cv.templateId]);
+  const countryPack = getCountryPack(cv.country);
 
   useEffect(() => {
     setPreview(renderCvHtml(cv, template));
@@ -287,14 +289,49 @@ export function CvBuilder({
               </SelectContent>
             </Select>
           </div>
+          <div className="min-w-52">
+            <Label htmlFor="cv-country">Country / region</Label>
+            <Select value={countryPack.code} onValueChange={(value) => patch({ country: value })}>
+              <SelectTrigger id="cv-country" className="mt-1">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {COUNTRY_PACKS.map((pack) => (
+                  <SelectItem key={pack.code} value={pack.code}>
+                    {pack.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <p className="text-xs text-muted-foreground">
-          {countWords(cv)} words · {template.name} ·{" "}
+          {countWords(cv)} words · {template.name} · {paperLabel(countryPack.paper)} paper ·{" "}
           <a href={`/cv/templates`} className="underline underline-offset-2 hover:text-foreground">
             browse all templates
           </a>
         </p>
+
+        <div className="rounded-lg border bg-muted/30 p-4 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-medium">{countryPack.name} conventions</p>
+            <Badge variant="outline" className="text-[10px]">{paperLabel(countryPack.paper)}</Badge>
+            <Badge variant="outline" className="text-[10px]">Photo: {CONVENTION_LABELS[countryPack.photo]}</Badge>
+            <Badge variant="outline" className="text-[10px]">
+              Personal details: {CONVENTION_LABELS[countryPack.personalDetails]}
+            </Badge>
+          </div>
+          <p className="mt-2 text-muted-foreground">{countryPack.summary}</p>
+          <ul className="mt-2 space-y-1 text-muted-foreground">
+            {countryPack.notes.map((note) => (
+              <li key={note}>— {note}</li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Regional guidance, not legal advice. Choose what you are comfortable sharing.
+          </p>
+        </div>
 
         {error ? (
           <p className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">

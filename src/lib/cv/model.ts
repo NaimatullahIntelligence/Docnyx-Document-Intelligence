@@ -77,6 +77,8 @@ export type CvDocument = {
   name: string;
   templateId: string;
   targetRole?: string;
+  /** ISO country code (or "INT") selecting the regional convention pack. */
+  country?: string;
   contact: CvContact;
   summary: string;
   sections: CvSection[];
@@ -107,6 +109,7 @@ export function createEmptyCv(name = "Untitled CV"): CvDocument {
     id: crypto.randomUUID(),
     name,
     templateId: "modern-single",
+    country: "INT",
     contact: { fullName: "" },
     summary: "",
     sections: [

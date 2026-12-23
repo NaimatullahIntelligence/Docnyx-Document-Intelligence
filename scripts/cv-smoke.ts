@@ -4,6 +4,13 @@ import { renderCvHtml } from "../src/lib/cv/render";
 import { exportCv } from "../src/lib/cv/export";
 import { buildApplicationPack, renderCoverLetterText } from "../src/lib/cv/pack";
 import { buildApplicationEmail, buildFollowUpEmail, outreachToPlainText } from "../src/lib/cv/outreach";
+import {
+  COUNTRY_PACKS,
+  getCountryPack,
+  paperLabel,
+  paperPoints,
+  paperSizeForCountry,
+} from "../src/lib/cv/countries";
 import { matchJob } from "../src/lib/cv/job-match";
 import { buildInterviewPrep } from "../src/lib/cv/interview";
 import { CV_TEMPLATES } from "../src/lib/cv/templates";
@@ -174,3 +181,30 @@ if (!interviewFollowUp.body.includes("12 March 2026")) {
   throw new Error("follow-up does not reference the supplied interview date");
 }
 console.log("follow-up ok:", followUp.subject);
+
+const codes = new Set(COUNTRY_PACKS.map((pack) => pack.code));
+if (codes.size !== COUNTRY_PACKS.length) throw new Error("country pack codes are not unique");
+if (getCountryPack("US").paper !== "letter") throw new Error("US pack should use Letter paper");
+if (getCountryPack("GB").paper !== "a4") throw new Error("UK pack should use A4 paper");
+if (paperSizeForCountry(undefined) !== "a4") throw new Error("the default pack should use A4");
+if (getCountryPack("ZZ").code !== "INT") throw new Error("an unknown code should fall back to the neutral pack");
+const [letterW, letterH] = paperPoints("letter");
+if (letterW !== 612 || letterH !== 792) throw new Error("Letter points are wrong");
+console.log("country packs ok:", COUNTRY_PACKS.length, "packs;", paperLabel(getCountryPack("US").paper));
+
+const usCv = { ...parsed.cv, country: "US", id: "smoke-us" };
+const usPdf = await exportCv(usCv, "pdf");
+const { PDFDocument } = await import("pdf-lib");
+const usDoc = await PDFDocument.load(usPdf.data);
+const usSize = usDoc.getPages()[0].getSize();
+if (Math.round(usSize.width) !== 612 || Math.round(usSize.height) !== 792) {
+  throw new Error(`US CV PDF is not Letter-sized: ${usSize.width}x${usSize.height}`);
+}
+const a4Doc = await PDFDocument.load((await exportCv({ ...parsed.cv, country: "GB" }, "pdf")).data);
+const a4Size = a4Doc.getPages()[0].getSize();
+if (Math.round(a4Size.width) !== 595 || Math.round(a4Size.height) !== 842) {
+  throw new Error(`UK CV PDF is not A4-sized: ${a4Size.width}x${a4Size.height}`);
+}
+if (!renderCvHtml(usCv).includes("215.9mm")) throw new Error("US HTML does not use Letter width");
+if (!renderCvHtml({ ...parsed.cv, country: "GB" }).includes("210mm")) throw new Error("UK HTML does not use A4 width");
+console.log("country paper sizes: Letter", `${Math.round(usSize.width)}x${Math.round(usSize.height)}`, "· A4", `${Math.round(a4Size.width)}x${Math.round(a4Size.height)}`);

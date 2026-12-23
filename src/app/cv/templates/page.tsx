@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CV_TEMPLATES, CV_TEMPLATE_CATEGORIES } from "@/lib/cv/templates";
+import { COUNTRY_PACKS, CONVENTION_LABELS, paperLabel } from "@/lib/cv/countries";
 
 export const metadata: Metadata = {
   title: "Free CV & Resume Templates — DOCNYX",
@@ -74,6 +75,33 @@ export default function CvTemplatesPage() {
           your CV.
         </p>
       </section>
+
+      <section className="mt-12">
+        <h2 className="text-xl font-semibold tracking-tight">Country packs</h2>
+        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+          Pick a market in the builder to set the paper size automatically and see its photo and personal-detail
+          conventions. These packs describe common local expectations, not legal requirements.
+        </p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {COUNTRY_PACKS.map((pack) => (
+            <div key={pack.code} className="flex flex-col rounded-xl border bg-card p-5">
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-medium">{pack.name}</p>
+                <Badge variant="outline" className="text-[10px]">{paperLabel(pack.paper)}</Badge>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">{pack.region}</p>
+              <p className="mt-3 text-sm text-muted-foreground">{pack.summary}</p>
+              <div className="mt-3 flex flex-wrap gap-1">
+                <Badge variant="outline" className="text-[10px]">Photo: {CONVENTION_LABELS[pack.photo]}</Badge>
+                <Badge variant="outline" className="text-[10px]">
+                  Personal details: {CONVENTION_LABELS[pack.personalDetails]}
+                </Badge>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
     </div>
   );
 }

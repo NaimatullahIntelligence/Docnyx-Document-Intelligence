@@ -5,6 +5,7 @@ export const cvDocumentSchema = z.object({
   name: z.string().min(1).max(160),
   templateId: z.string().min(1).max(60),
   targetRole: z.string().max(160).optional(),
+  country: z.string().max(8).optional(),
   contact: z.object({
     fullName: z.string().max(160),
     title: z.string().max(160).optional(),

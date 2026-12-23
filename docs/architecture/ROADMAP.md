@@ -44,11 +44,11 @@ Blueprint Module 16 (Section 18) is live:
 - Interview preparation: practice prompts built from the job description, the CV's own evidence and the gaps between them, with an explicit "not a prediction" disclaimer
 - Application pack export: a tailored CV and its drafted cover letter are bundled into one ZIP download, with both as PDF or Word plus a plain-text copy of the letter for online forms; if the letter cannot be rendered in the chosen format the pack still succeeds with the text copy and a warning
 - Application email and follow-up letter generators: deterministic, provider-free drafts assembled only from CV facts, reusing quantified achievements verbatim; the follow-up only mentions an interview when a date is supplied, and every draft carries notes about the role, recipient and any missing evidence so nothing is invented
+- Country packs with reviewed regional conventions: seventeen markets (plus a neutral default) describe whether a photo and personal details are expected, common, optional or usually omitted, and the chosen pack sets the export paper size automatically (A4 or US Letter) across the PDF, Word and print-HTML outputs and cover letters; the builder shows the guidance inline and the template library lists every pack
 - Dedicated routes: `/cv`, `/cv/builder`, `/cv/templates`, `/cv/import`, `/cv/intelligence`, `/cv/job-match`, `/cv/cover-letter`, `/cv/outreach`, `/cv/versions`
 
 Still to build in this pillar:
 
-- Country packs with reviewed regional conventions (paper size, photo and personal-detail norms)
 - Premium template gating and fair-use limits once billing and entitlements exist
 - Retention controls and a documented deletion schedule for stored CVs, beyond the current per-version delete
 

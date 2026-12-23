@@ -1,5 +1,6 @@
 import { buildOutline, type CvBlock } from "./render";
 import { getCvTemplate } from "./templates";
+import { paperPoints, paperSizeForCountry, paperTwips } from "./countries";
 import type { CvDocument } from "./model";
 
 export type CvExportOutput = { name: string; mime: string; data: Uint8Array };
@@ -144,13 +145,19 @@ export async function cvToDocx(cv: CvDocument): Promise<Uint8Array> {
   pushBlocks(outline.blocks);
   pushBlocks(outline.sidebar);
 
+  const [pageWidthTwips, pageHeightTwips] = paperTwips(paperSizeForCountry(cv.country));
   const doc = new Document({
     creator: "DOCNYX",
     title: cv.name,
     description: `CV for ${cv.contact.fullName || "unnamed applicant"}`,
     sections: [
       {
-        properties: { page: { margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 } } },
+        properties: {
+          page: {
+            size: { width: pageWidthTwips, height: pageHeightTwips },
+            margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 },
+          },
+        },
         children,
       },
     ],
@@ -160,7 +167,6 @@ export async function cvToDocx(cv: CvDocument): Promise<Uint8Array> {
   return new Uint8Array(buffer);
 }
 
-const A4: [number, number] = [595.28, 841.89];
 const MARGIN = 48;
 
 export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
@@ -169,21 +175,22 @@ export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
   const outline = buildOutline(cv);
   const accent = hexToRgb(template.accent);
   const accentColor = rgb(accent.r, accent.g, accent.b);
+  const [PAGE_W, PAGE_H] = paperPoints(paperSizeForCountry(cv.country));
 
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const italic = await doc.embedFont(StandardFonts.HelveticaOblique);
 
-  let page = doc.addPage(A4);
-  let y = A4[1] - MARGIN;
+  let page = doc.addPage([PAGE_W, PAGE_H]);
+  let y = PAGE_H - MARGIN;
 
   const newPage = () => {
-    page = doc.addPage(A4);
-    y = A4[1] - MARGIN;
+    page = doc.addPage([PAGE_W, PAGE_H]);
+    y = PAGE_H - MARGIN;
   };
 
-  const width = A4[0] - MARGIN * 2;
+  const width = PAGE_W - MARGIN * 2;
 
   const wrap = (text: string, size: number, activeFont: typeof font): string[] => {
     const lines: string[] = [];
@@ -220,7 +227,7 @@ export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
     if (template.headingRule) {
       page.drawLine({
         start: { x: MARGIN, y },
-        end: { x: A4[0] - MARGIN, y },
+        end: { x: PAGE_W - MARGIN, y },
         thickness: 0.6,
         color: rgb(0.85, 0.87, 0.91),
       });
@@ -266,7 +273,7 @@ export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
             const metaWidth = font.widthOfTextAtSize(block.meta, 8.5);
             page.drawText(block.title, { x: MARGIN, y, size: 10.5, font: bold });
             page.drawText(block.meta, {
-              x: A4[0] - MARGIN - metaWidth,
+              x: PAGE_W - MARGIN - metaWidth,
               y,
               size: 8.5,
               font,

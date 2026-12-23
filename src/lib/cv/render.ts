@@ -1,4 +1,5 @@
 import { getCvTemplate, type CvTemplate } from "./templates";
+import { paperMillimetres, paperSizeForCountry } from "./countries";
 import { visibleSections, type CvDocument, type CvSectionKind } from "./model";
 
 export type CvBlock =
@@ -191,8 +192,8 @@ export function renderCvHtml(cv: CvDocument, template: CvTemplate = getCvTemplat
     line-height: 1.45;
   }
   .cv-page {
-    max-width: 210mm;
-    min-height: 297mm;
+    max-width: ${paperMillimetres(paperSizeForCountry(cv.country))[0]}mm;
+    min-height: ${paperMillimetres(paperSizeForCountry(cv.country))[1]}mm;
     margin: 0 auto;
     padding: 16mm 15mm;
     background: #ffffff;
