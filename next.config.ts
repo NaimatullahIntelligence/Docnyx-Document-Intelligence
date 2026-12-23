@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactCompiler: true,
   cacheComponents:false,
+  // Emit a self-contained server for the Docker image (see Dockerfile).
+  output: "standalone",
   serverExternalPackages: [
     "@napi-rs/canvas",
     "pdfjs-dist",
@@ -14,6 +16,13 @@ const nextConfig: NextConfig = {
   ],
   outputFileTracingIncludes: {
     "/api/ocr": ["./src/assets/fonts/**/*"],
+    // Native/worker assets loaded at runtime by the OCR and PDF paths.
+    "/*": [
+      "./node_modules/@napi-rs/canvas/**/*",
+      "./node_modules/tesseract.js/**/*",
+      "./node_modules/tesseract.js-core/**/*",
+      "./node_modules/pdfjs-dist/standard_fonts/**/*",
+    ],
   },
   images: {
     unoptimized: process.env.NODE_ENV === 'development',

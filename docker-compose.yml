@@ -1,0 +1,64 @@
+# App-only stack. PostgreSQL lives in Neon and is reached over the network via
+# DATABASE_URL (pooled) in .env — there is no local database container.
+#
+# The app listens on 127.0.0.1:3000 so it is not exposed directly. Put a
+# reverse proxy in front of it, e.g.:
+#
+#   Caddy (automatic HTTPS) /etc/caddy/Caddyfile:
+#     docnyx.example.com {
+#       reverse_proxy 127.0.0.1:3000
+#     }
+#
+#   nginx:
+#     location / {
+#       proxy_pass http://127.0.0.1:3000;
+#       proxy_set_header Host $host;
+#       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#       proxy_set_header X-Real-IP $remote_addr;
+#       proxy_set_header X-Forwarded-Proto $scheme;
+#     }
+#
+# Set TRUST_PROXY=true in .env so the proxy headers above are trusted for rate
+# limiting. Leave it unset if the app is ever exposed without a proxy.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: docnyx:latest
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      # Tesseract language data is downloaded on first use and cached here.
+      - docnyx-cache:/app/.cache
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  docnyx-cache:
