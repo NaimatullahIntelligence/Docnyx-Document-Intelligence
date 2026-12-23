@@ -3,6 +3,14 @@
 Phase 0–2 (foundation, MVP utilities, document intelligence) are implemented. This
 document records what remains, in the order the blueprint prioritises it.
 
+## Test-environment notes
+
+- `bun run smoke:docx` renders output through LibreOffice to count pages. On CI
+  and sandboxes whose LibreOffice substitutes wider fonts, the "long body rendered
+  2 pages, expected 1" check can fail as a **false alarm**; the same PDF opened in
+  Microsoft Word is confirmed 1 page. Do not change converter logic to chase this —
+  treat it as environment-dependent and verify against Word when in doubt.
+
 ## Phase 3 — Advanced processing (mostly shipped)
 
 Shipped:
