@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { PwaRegister } from "@/components/pwa-register";
 import { InstallPrompt } from "@/components/install-prompt";
 import { CommandPalette } from "@/components/command-palette";
+import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
 import { DIRECTION_SCRIPT } from "@/lib/direction";
 import { PAGE_SEO, SITE, SITE_URL } from "@/lib/seo";
 
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <PwaRegister />
             <InstallPrompt />
             <CommandPalette />
+            <KeyboardShortcuts />
           </Providers>
         </TooltipProvider>
         <Script src="https://cdn.jsdelivr.net/gh/IdeavoAI/ideavo-scripts@latest/scripts/ideavo.min.js" />
