@@ -1,6 +1,7 @@
 import { jsonResponse } from "@/lib/server/files";
 import { cvDocumentSchema } from "@/lib/cv/schema";
 import { analyseCv } from "@/lib/cv/analysis";
+import { atsAudit } from "@/lib/cv/ats";
 import { countWords } from "@/lib/cv/model";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
   }
 
   const analysis = analyseCv(parsed.data);
+  const ats = atsAudit(parsed.data);
 
   return jsonResponse({
     ok: true,
@@ -33,5 +35,6 @@ export async function POST(request: Request) {
     checklist: analysis.checklist,
     words: countWords(parsed.data),
     sections: parsed.data.sections.filter((section) => section.visible).length,
+    ats,
   });
 }

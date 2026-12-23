@@ -6,12 +6,15 @@ import { buildApplicationPack, renderCoverLetterText } from "../src/lib/cv/pack"
 import { buildApplicationEmail, buildFollowUpEmail, outreachToPlainText } from "../src/lib/cv/outreach";
 import {
   COUNTRY_PACKS,
+  atsNotesFor,
   getCountryPack,
   paperLabel,
   paperPoints,
   paperSizeForCountry,
 } from "../src/lib/cv/countries";
 import { matchJob } from "../src/lib/cv/job-match";
+import { atsAudit } from "../src/lib/cv/ats";
+import { contentIdeas, findJobFamily, GENERIC_BULLETS, JOB_FAMILIES } from "../src/lib/cv/content-library";
 import { buildInterviewPrep } from "../src/lib/cv/interview";
 import { CV_TEMPLATES } from "../src/lib/cv/templates";
 import {
@@ -79,6 +82,73 @@ const match = matchJob(parsed.cv, { title: "Senior Data Engineer", text: job });
 console.log("match score:", match.score);
 console.log("matched:", match.matchedKeywords.slice(0, 12));
 console.log("missing:", match.missingKeywords.slice(0, 12));
+
+// 1B — deterministic ATS audit with keyword coverage, format risks and country notes.
+const ats = atsAudit(parsed.cv, { jobDescription: job, country: "GB" });
+if (ats.score <= 0 || ats.score > 100) throw new Error(`ATS score out of range: ${ats.score}`);
+if (!ats.keywordCoverage || ats.keywordCoverage.total === 0) {
+  throw new Error("ATS audit did not compute keyword coverage from the job description");
+}
+if (!ats.keywordCoverage.matched.includes("python")) {
+  throw new Error(`ATS keyword coverage missed python: ${ats.keywordCoverage.matched.join(", ")}`);
+}
+for (const id of ["contact", "sections", "dates", "bullet-coverage", "quantified", "clarity", "keywords", "format"]) {
+  if (!ats.checks.some((check) => check.id === id)) throw new Error(`ATS audit is missing the ${id} check`);
+}
+if (ats.quantified.withMetric === 0) throw new Error("ATS audit counted no quantified bullets");
+if (!ats.countryNotes.length) throw new Error("ATS audit returned no country notes");
+if (!ats.suggestions.familyAr) throw new Error("ATS content ideas should include the Arabic family label");
+if (!ats.suggestions.summariesAr.some(Boolean) || !ats.suggestions.bulletsAr.some(Boolean)) {
+  throw new Error("ATS content ideas should include Arabic summaries and bullets");
+}
+if (ats.suggestions.bulletsAr.length !== ats.suggestions.bullets.length) {
+  throw new Error("Arabic and English bullet suggestions should stay aligned");
+}
+
+const blankAts = atsAudit(createEmptyCv("Blank CV"));
+if (blankAts.score >= ats.score) {
+  throw new Error(`blank CV ATS score (${blankAts.score}) should be below the populated CV (${ats.score})`);
+}
+if (!blankAts.sections.missing.includes("experience")) {
+  throw new Error("blank CV should report missing experience");
+}
+
+// 1B — content library is deterministic, bilingual and role-aware.
+if (findJobFamily("Senior Data Engineer")?.id !== "data-analytics") {
+  throw new Error("content library did not map a data role to the analytics family");
+}
+const nurseIdeas = contentIdeas("Registered Nurse");
+if (nurseIdeas.family?.id !== "healthcare-nursing") {
+  throw new Error("content library did not map a nursing role to healthcare");
+}
+if (!nurseIdeas.bullets.some((bullet) => bullet.ar)) {
+  throw new Error("nursing bullet ideas should include Arabic");
+}
+const genericIdeas = contentIdeas("Space Archaeologist");
+if (genericIdeas.family !== null || genericIdeas.bullets.length === 0) {
+  throw new Error("unknown roles should fall back to generic bullet templates");
+}
+if (!JOB_FAMILIES.every((family) => family.labelAr && family.bullets.length >= 4)) {
+  throw new Error("every job family needs an Arabic label and at least four bullets");
+}
+if (!JOB_FAMILIES.every((family) => family.bullets.every((bullet) => bullet.ar))) {
+  throw new Error("every job-family bullet should have an Arabic variant");
+}
+if (!GENERIC_BULLETS.every((bullet) => bullet.ar)) {
+  throw new Error("every generic bullet should have an Arabic variant");
+}
+if (!atsNotesFor("SA").some((note) => /iqama|saudi/i.test(note))) {
+  throw new Error("Saudi ATS notes should mention iqama/Saudi conventions");
+}
+if (!atsNotesFor("US").some((note) => /photo/i.test(note))) {
+  throw new Error("US ATS notes should mention the photo convention");
+}
+for (const pack of COUNTRY_PACKS) {
+  if (!atsNotesFor(pack.code).length) throw new Error(`no ATS notes for ${pack.code}`);
+}
+console.log(
+  `ats ops: score ${ats.score}%, keywords ${ats.keywordCoverage.matched.length}/${ats.keywordCoverage.total}, quantified ${ats.quantified.withMetric}/${ats.quantified.bullets}; content families ${JOB_FAMILIES.length}`,
+);
 
 const prep = buildInterviewPrep(parsed.cv, {
   title: "Senior Data Engineer",

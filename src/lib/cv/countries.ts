@@ -425,3 +425,148 @@ export const CONVENTION_LABELS: Record<ConventionLevel, string> = {
   optional: "Optional",
   avoid: "Usually omitted",
 };
+
+/**
+ * Country-specific applicant-tracking notes. These describe how local ATS
+ * pipelines usually parse a CV; they are guidance, not rules.
+ */
+export const COUNTRY_ATS_NOTES: Record<string, string[]> = {
+  INT: [
+    "Use standard section headings (Summary, Experience, Education, Skills) so parsers can map them.",
+    "Keep core content as selectable text, not images, text boxes or tables.",
+  ],
+  US: [
+    "US pipelines often ignore photos and personal details; keep a single-column, keyword-rich resume.",
+    "Mirror the job title and its exact skill terms from the posting.",
+  ],
+  CA: [
+    "Canadian ATS parse English and French; include both only when the role is bilingual.",
+    "Keep dates as month and year so tenure is parsed correctly.",
+  ],
+  GB: [
+    "UK CVs parse best as plain text with a short personal statement above experience.",
+    "Avoid graphics and sidebars for core sections; ATS commonly drop them.",
+  ],
+  DE: [
+    "German pipelines expect a Lebenslauf structure; add language levels (for example B2, C1).",
+    "Include the job title in German as well as English when the posting is German.",
+  ],
+  FR: [
+    "French ATS match on French job titles and terms; a short Profil section helps.",
+    "Keep experience headings in French (Expérience professionnelle) when applying locally.",
+  ],
+  ES: [
+    "Spanish pipelines look for Experiencia and Formación headings.",
+    "Include the role title in Spanish when the posting is in Spanish.",
+  ],
+  IT: [
+    "Italian ATS expect Esperienze professionali and Istruzione headings.",
+    "Keep dates and company names as text; avoid logo images.",
+  ],
+  NL: [
+    "Dutch pipelines parse English and Dutch; keep a clear Werkervaring heading for local roles.",
+    "State language proficiency with CEFR levels where relevant.",
+  ],
+  AE: [
+    "Gulf ATS often search the job title plus visa or nationality status when the posting asks for it.",
+    "Put visa status in text only if it is true and the employer requested it.",
+  ],
+  SA: [
+    "Saudi pipelines may look for iqama or transferable-status wording; add it as text only if accurate.",
+    "Include the job title in Arabic for Arabic-language postings.",
+  ],
+  QA: [
+    "Qatar ATS usually parse English; include visa status as text when requested.",
+    "Mirror the exact job title used in the posting.",
+  ],
+  KW: [
+    "Kuwaiti pipelines usually parse English; state availability as text.",
+    "Avoid photos when the posting follows international ATS conventions.",
+  ],
+  OM: [
+    "Omani ATS parse English; include nationality or visa details only when requested.",
+    "Keep section headings standard so parsers map them.",
+  ],
+  BH: [
+    "Bahraini pipelines parse English and Arabic; choose one heading language consistently.",
+    "Include visa status as text only if the posting asks for it.",
+  ],
+  PK: [
+    "Pakistani ATS often parse notice period and current location; include them as text.",
+    "Use standard headings in English for multinational employers.",
+  ],
+  IN: [
+    "Indian pipelines frequently parse notice period, current location and total experience.",
+    "Include those details as text only when the posting asks for them.",
+  ],
+  AU: [
+    "Australian ATS expect a resume with work rights stated as text.",
+    "Keep the format single-column and avoid graphics.",
+  ],
+  BR: [
+    "Brazilian pipelines look for Experiência and Formação headings.",
+    "Include Portuguese keywords when the posting is in Portuguese.",
+  ],
+  JP: [
+    "Japanese hiring often uses rirekisho and shokumu-keirekisho; keep dates unambiguous.",
+    "Add Japanese-language headings only if you can maintain them accurately.",
+  ],
+  ZA: [
+    "South African ATS parse English; include availability as text.",
+    "Keep contact details and dates in the main text flow.",
+  ],
+  BD: [
+    "Bangladeshi pipelines parse English; state availability and location as text.",
+    "Use standard headings for multinational employers.",
+  ],
+  PH: [
+    "Philippine ATS usually parse English; include notice period as text when asked.",
+    "Keep the format plain and keyword-focused.",
+  ],
+  EG: [
+    "Egyptian pipelines parse English and Arabic; keep headings consistent in one language.",
+    "Include the job title in Arabic for local postings.",
+  ],
+  JO: [
+    "Jordanian ATS parse English and Arabic; include work-authorisation details only if asked.",
+    "Keep dates as text so tenure parses.",
+  ],
+  MY: [
+    "Malaysian pipelines parse English; include work-authorisation status as text when requested.",
+    "Mirror the job title from the posting.",
+  ],
+  SG: [
+    "Singaporean ATS parse English and often check work-pass status.",
+    "State work authorisation as text only if the posting requires it.",
+  ],
+  NG: [
+    "Nigerian pipelines parse English; include location and availability as text.",
+    "Keep headings standard for multinational employers.",
+  ],
+  KE: [
+    "Kenyan ATS parse English; include availability as text.",
+    "Keep the format plain and avoid image-based headings.",
+  ],
+  TR: [
+    "Turkish pipelines parse Turkish and English; include the role title in Turkish for local postings.",
+    "Keep dates and company names as text.",
+  ],
+  ID: [
+    "Indonesian pipelines parse Bahasa Indonesia and English; mirror local job titles.",
+    "Include availability as text when requested.",
+  ],
+  NP: [
+    "Nepali pipelines parse English; keep standard headings.",
+    "Include location and availability as text.",
+  ],
+  LK: [
+    "Sri Lankan ATS parse English; include notice period as text when asked.",
+    "Keep referee details as text rather than images.",
+  ],
+};
+
+export function atsNotesFor(code?: string): string[] {
+  const key = (code ?? DEFAULT_COUNTRY_CODE).toUpperCase();
+  return COUNTRY_ATS_NOTES[key] ?? COUNTRY_ATS_NOTES[DEFAULT_COUNTRY_CODE];
+}
+

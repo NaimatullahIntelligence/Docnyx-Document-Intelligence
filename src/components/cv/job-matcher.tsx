@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { CvDocument } from "@/lib/cv/model";
 
+type AtsCheck = { id: string; label: string; status: "pass" | "warn" | "fail"; detail: string };
+
 type MatchResponse = {
   ok: boolean;
   error?: string;
@@ -16,6 +18,14 @@ type MatchResponse = {
   missingKeywords?: string[];
   score?: number;
   summary?: string;
+  ats?: {
+    score: number;
+    checks: AtsCheck[];
+    formatRisks: string[];
+    quantified: { bullets: number; withMetric: number; ratio: number };
+    sections: { present: string[]; missing: string[] };
+    countryNotes: string[];
+  };
 };
 
 type InterviewResponse = {
@@ -166,6 +176,61 @@ export function JobMatcher({ cv }: { cv: CvDocument }) {
               hiring, and applicant tracking systems differ by employer.
             </p>
           </section>
+
+          {result.ats ? (
+            <section className="rounded-xl border bg-card p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-sm font-semibold">ATS readiness</h3>
+                <p className="text-2xl font-semibold tracking-tight">{result.ats.score}%</p>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Deterministic checks against this job description. Applicant tracking systems differ by employer, so
+                treat this as a guide.
+              </p>
+              <ul className="mt-4 space-y-2">
+                {result.ats.checks.map((check) => (
+                  <li key={check.id} className="flex items-start gap-2 text-sm">
+                    <span
+                      className={
+                        check.status === "pass"
+                          ? "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success text-2xs text-success-foreground"
+                          : check.status === "warn"
+                            ? "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-warning/60 text-2xs text-warning"
+                            : "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-destructive/60 text-2xs text-destructive"
+                      }
+                      aria-hidden
+                    >
+                      {check.status === "pass" ? "✓" : check.status === "warn" ? "!" : "×"}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-medium">{check.label}</p>
+                      <p className="text-xs text-muted-foreground">{check.detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {result.ats.formatRisks.length ? (
+                <div className="mt-4 rounded-lg border border-warning/40 bg-warning/5 p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-warning">Format risks</p>
+                  <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                    {result.ats.formatRisks.map((risk) => (
+                      <li key={risk}>{risk}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {result.ats.countryNotes.length ? (
+                <div className="mt-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Country notes</p>
+                  <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                    {result.ats.countryNotes.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
 
           <section>
             <h3 className="text-sm font-semibold">Terms your CV already covers</h3>

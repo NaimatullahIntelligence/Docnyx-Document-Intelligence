@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Loader2, Wand2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, Loader2, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,23 @@ type AnalyzeResponse = {
   checklist?: { label: string; passed: boolean }[];
   words?: number;
   sections?: number;
+  ats?: {
+    score: number;
+    checks: { id: string; label: string; status: "pass" | "warn" | "fail"; detail: string }[];
+    formatRisks: string[];
+    quantified: { bullets: number; withMetric: number; ratio: number };
+    sections: { present: string[]; missing: string[] };
+    countryNotes: string[];
+    suggestions: {
+      family: string | null;
+      familyAr: string | null;
+      summaries: string[];
+      summariesAr: string[];
+      bullets: string[];
+      bulletsAr: string[];
+      skills: string[];
+    };
+  };
 };
 
 type Suggestion = { original: string; rewritten: string; reason: string };
@@ -36,6 +53,15 @@ export function CvIntelligence({ cv, onApply }: { cv: CvDocument; onApply: (cv: 
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [review, setReview] = useState<{ text: string; issue: string; suggestion: string }[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNotice("Copied to clipboard. Replace the bracketed placeholders with your own facts.");
+    } catch {
+      setNotice("Copy failed — select the wording manually.");
+    }
+  }
 
   async function analyse() {
     setBusy("analyse");
@@ -159,6 +185,138 @@ export function CvIntelligence({ cv, onApply }: { cv: CvDocument; onApply: (cv: 
               {analysis.words} words across {analysis.sections} visible sections.
             </p>
           ) : null}
+        </section>
+      ) : null}
+
+      {analysis?.ats ? (
+        <section className="rounded-xl border bg-card p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-semibold">ATS readiness</h3>
+            <p className="text-2xl font-semibold tracking-tight">{analysis.ats.score}%</p>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Deterministic checks only — no model is involved. Applicant tracking systems differ by employer.
+          </p>
+          <ul className="mt-4 space-y-2">
+            {analysis.ats.checks.map((check) => (
+              <li key={check.id} className="flex items-start gap-2 text-sm">
+                <span
+                  className={
+                    check.status === "pass"
+                      ? "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success text-2xs text-success-foreground"
+                      : check.status === "warn"
+                        ? "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-warning/60 text-2xs text-warning"
+                        : "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-destructive/60 text-2xs text-destructive"
+                  }
+                  aria-hidden
+                >
+                  {check.status === "pass" ? "✓" : check.status === "warn" ? "!" : "×"}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-medium">{check.label}</p>
+                  <p className="text-xs text-muted-foreground">{check.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {analysis.ats.formatRisks.length ? (
+            <div className="mt-4 rounded-lg border border-warning/40 bg-warning/5 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-warning">Format risks</p>
+              <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                {analysis.ats.formatRisks.map((risk) => (
+                  <li key={risk}>{risk}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {analysis.ats.countryNotes.length ? (
+            <div className="mt-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Country notes</p>
+              <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                {analysis.ats.countryNotes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <div className="mt-5 border-t pt-4">
+            <h4 className="text-sm font-semibold">
+              Content ideas{analysis.ats.suggestions.family ? ` for ${analysis.ats.suggestions.family}` : ""}
+            </h4>
+            {analysis.ats.suggestions.familyAr ? (
+              <p className="mt-0.5 text-xs text-muted-foreground" lang="ar" dir="rtl">
+                أفكار محتوى لوظائف {analysis.ats.suggestions.familyAr}
+              </p>
+            ) : null}
+            <p className="mt-1 text-xs text-muted-foreground">
+              Templates, not claims. Replace every [bracketed] placeholder with a fact you can evidence, or leave the
+              line out.
+            </p>
+            {analysis.ats.suggestions.summaries.map((summary, index) => {
+              const arabic = analysis.ats!.suggestions.summariesAr[index];
+              return (
+                <div key={summary} className="mt-3 rounded-lg border bg-muted/20 p-3">
+                  <p className="text-sm">{summary}</p>
+                  {arabic ? (
+                    <p className="mt-2 text-sm leading-relaxed" lang="ar" dir="rtl">
+                      {arabic}
+                    </p>
+                  ) : null}
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    <Button size="sm" variant="ghost" onClick={() => void copy(summary)}>
+                      <Copy className="me-2 h-3.5 w-3.5" />
+                      Copy summary idea
+                    </Button>
+                    {arabic ? (
+                      <Button size="sm" variant="ghost" onClick={() => void copy(arabic)}>
+                        <Copy className="me-2 h-3.5 w-3.5" />
+                        نسخ الفكرة
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+            <ul className="mt-3 space-y-2">
+              {analysis.ats.suggestions.bullets.map((bullet, index) => {
+                const arabic = analysis.ats!.suggestions.bulletsAr[index];
+                return (
+                  <li key={bullet} className="flex items-start justify-between gap-2 rounded-lg border p-3">
+                    <div className="min-w-0">
+                      <p className="text-sm">{bullet}</p>
+                      {arabic ? (
+                        <p className="mt-1 text-sm leading-relaxed" lang="ar" dir="rtl">
+                          {arabic}
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="flex shrink-0 flex-col gap-1">
+                      <Button size="sm" variant="ghost" onClick={() => void copy(bullet)} aria-label="Copy bullet idea">
+                        <Copy className="h-3.5 w-3.5" />
+                      </Button>
+                      {arabic ? (
+                        <Button size="sm" variant="ghost" onClick={() => void copy(arabic)} aria-label="Copy Arabic bullet idea">
+                          <Copy className="h-3.5 w-3.5" />
+                        </Button>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            {analysis.ats.suggestions.skills.length ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {analysis.ats.suggestions.skills.map((skill) => (
+                  <Badge key={skill} variant="secondary">
+                    {skill}
+                  </Badge>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </section>
       ) : null}
 

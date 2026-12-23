@@ -1,6 +1,7 @@
 import { jsonResponse } from "@/lib/server/files";
 import { cvJobSchema } from "@/lib/cv/schema";
 import { matchJob } from "@/lib/cv/job-match";
+import { atsAudit } from "@/lib/cv/ats";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
     company: parsed.data.company,
     text: parsed.data.jobDescription,
   });
+  const ats = atsAudit(parsed.data.cv, { jobDescription: parsed.data.jobDescription });
 
-  return jsonResponse({ ok: true, ...match });
+  return jsonResponse({ ok: true, ...match, ats });
 }
