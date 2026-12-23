@@ -26,10 +26,12 @@ import {
 import { useSession } from "@better-auth-ui/react";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import { ExtractionTemplates } from "@/components/extraction-templates";
+import { CopyButton } from "@/components/copy-button";
 import { authClient } from "@/lib/auth-client";
 import { useLibrary } from "@/lib/store";
 import { usePersonalization } from "@/lib/personalization";
 import { TOOL_SAMPLES } from "@/lib/samples";
+import { datedDownloadName, extensionOf } from "@/lib/download";
 import type { Tool } from "@/lib/tools/catalog";
 import dynamic from "next/dynamic";
 
@@ -178,13 +180,13 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
     }
   }
 
-  function download(file: OutputFile) {
+  function download(file: OutputFile, index = 0, total = 1) {
     const bytes = Uint8Array.from(atob(file.data), (char) => char.charCodeAt(0));
     const blob = new Blob([bytes], { type: file.mime });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = file.name;
+    anchor.download = datedDownloadName(tool.slug, extensionOf(file.name), { index, total });
     anchor.click();
     URL.revokeObjectURL(url);
   }
@@ -378,7 +380,13 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
   );
 }
 
-function ResultPanel({ response, onDownload }: { response: ToolResponse; onDownload: (file: OutputFile) => void }) {
+function ResultPanel({
+  response,
+  onDownload,
+}: {
+  response: ToolResponse;
+  onDownload: (file: OutputFile, index: number, total: number) => void;
+}) {
   if (!response.ok) {
     return (
       <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-5">
@@ -419,13 +427,13 @@ function ResultPanel({ response, onDownload }: { response: ToolResponse; onDownl
 
         {response.files?.length ? (
           <div className="mt-4 space-y-2">
-            {response.files.map((file) => (
+            {response.files.map((file, index) => (
               <div key={file.name} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
                 <span className="flex min-w-0 items-center gap-2 text-sm">
                   <FileText className="h-4 w-4 shrink-0 text-primary" />
                   <span className="truncate">{file.name}</span>
                 </span>
-                <Button size="sm" onClick={() => onDownload(file)}>
+                <Button size="sm" onClick={() => onDownload(file, index, response.files?.length ?? 1)}>
                   <Download className="me-2 h-4 w-4" /> Download
                 </Button>
               </div>
@@ -460,12 +468,18 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
   if (typeof result.summary === "string") {
     return (
       <div className="rounded-xl border bg-card p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Summary</span>
+          <div className="flex items-center gap-2">
+            {typeof result.mode === "string" ? (
+              <Badge variant="secondary">
+                {result.mode === "ai" ? "AI summary" : "Extractive summary"}
+              </Badge>
+            ) : null}
+            <CopyButton value={result.summary} size="xs" variant="ghost" />
+          </div>
+        </div>
         <p className="text-sm leading-relaxed whitespace-pre-wrap">{result.summary}</p>
-        {typeof result.mode === "string" ? (
-          <Badge variant="secondary" className="mt-4">
-            {result.mode === "ai" ? "AI summary" : "Extractive summary"}
-          </Badge>
-        ) : null}
       </div>
     );
   }
@@ -482,39 +496,50 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
     return (
       <div className="space-y-4">
         {tables.map((table, index) => (
-          <div key={index} className="overflow-x-auto rounded-xl border bg-card p-4">
-            <p className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <span>
-                Table {index + 1} — page {table.page} — {table.columns} columns
-              </span>
-              {typeof table.confidence === "number" ? (
-                <Badge variant="secondary" className="text-2xs">
-                  confidence {(table.confidence * 100).toFixed(0)}%
-                </Badge>
-              ) : null}
-              {table.method ? (
-                <Badge variant="outline" className="text-2xs">
-                  {table.method === "ai"
-                    ? "AI checked"
-                    : table.method === "rules"
-                      ? "ruled grid"
-                      : "aligned columns"}
-                </Badge>
-              ) : null}
-            </p>
-            <table className="w-full border-collapse text-sm">
-              <tbody>
-                {table.rows.map((row, rowIndex) => (
-                  <tr key={rowIndex} className={rowIndex === 0 ? "bg-muted/50 font-medium" : "border-t"}>
-                    {row.map((cell, cellIndex) => (
-                      <td key={cellIndex} className="px-2 py-1.5 align-top">
-                        {cell}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div key={index} className="rounded-xl border bg-card p-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <span>
+                  Table {index + 1} — page {table.page} — {table.columns} columns
+                </span>
+                {typeof table.confidence === "number" ? (
+                  <Badge variant="secondary" className="text-2xs">
+                    confidence {(table.confidence * 100).toFixed(0)}%
+                  </Badge>
+                ) : null}
+                {table.method ? (
+                  <Badge variant="outline" className="text-2xs">
+                    {table.method === "ai"
+                      ? "AI checked"
+                      : table.method === "rules"
+                        ? "ruled grid"
+                        : "aligned columns"}
+                  </Badge>
+                ) : null}
+              </p>
+              <CopyButton
+                value={table.rows.map((row) => row.join("\t")).join("\n")}
+                label="Copy table"
+                ariaLabel={`Copy table ${index + 1} as tab-separated text`}
+                size="xs"
+                variant="ghost"
+              />
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <tbody>
+                  {table.rows.map((row, rowIndex) => (
+                    <tr key={rowIndex} className={rowIndex === 0 ? "bg-muted/50 font-medium" : "border-t"}>
+                      {row.map((cell, cellIndex) => (
+                        <td key={cellIndex} className="px-2 py-1.5 align-top">
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         ))}
       </div>
@@ -532,9 +557,18 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
       <div className="space-y-4">
         {Object.entries(grouped).map(([type, items]) => (
           <div key={type} className="rounded-xl border bg-card p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {type.replace(/_/g, " ")} ({items.length})
-            </p>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {type.replace(/_/g, " ")} ({items.length})
+              </p>
+              <CopyButton
+                value={items.map((item) => item.value).join("\n")}
+                label="Copy all"
+                ariaLabel={`Copy all ${type.replace(/_/g, " ")}`}
+                size="xs"
+                variant="ghost"
+              />
+            </div>
             <ul className="space-y-2">
               {items.slice(0, 40).map((item, index) => (
                 <li key={index} className="text-sm">
@@ -555,27 +589,33 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
   if (Array.isArray(result.fields)) {
     const fields = result.fields as { field: string; value: string; page: number | null; confidence?: number }[];
     return (
-      <div className="overflow-x-auto rounded-xl border bg-card p-4">
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="bg-muted/50 text-start">
-              <th className="px-2 py-2 font-medium">Field</th>
-              <th className="px-2 py-2 font-medium">Value</th>
-              <th className="px-2 py-2 font-medium">Source</th>
-            </tr>
-          </thead>
-          <tbody>
-            {fields.map((field) => (
-              <tr key={field.field} className="border-t">
-                <td className="px-2 py-2 font-medium">{field.field}</td>
-                <td className="px-2 py-2">{field.value || <span className="text-muted-foreground">not found</span>}</td>
-                <td className="px-2 py-2 text-muted-foreground">
-                  {field.page ? `page ${field.page}` : "—"}
-                </td>
+      <div className="rounded-xl border bg-card p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Extracted fields</span>
+          <CopyButton value={JSON.stringify(fields, null, 2)} label="Copy JSON" size="xs" variant="ghost" />
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="bg-muted/50 text-start">
+                <th className="px-2 py-2 font-medium">Field</th>
+                <th className="px-2 py-2 font-medium">Value</th>
+                <th className="px-2 py-2 font-medium">Source</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {fields.map((field) => (
+                <tr key={field.field} className="border-t">
+                  <td className="px-2 py-2 font-medium">{field.field}</td>
+                  <td className="px-2 py-2">{field.value || <span className="text-muted-foreground">not found</span>}</td>
+                  <td className="px-2 py-2 text-muted-foreground">
+                    {field.page ? `page ${field.page}` : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }
@@ -643,30 +683,42 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
     }[];
     return (
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">
-          Average OCR confidence: {(result.averageConfidence as number).toFixed(1)}%
-          {typeof result.aiPages === "number" && result.aiPages > 0
-            ? ` · ${result.aiPages} page${result.aiPages === 1 ? "" : "s"} via AI vision`
-            : ""}
-          {typeof result.tables === "number" && result.tables > 0
-            ? ` · ${result.tables} table${result.tables === 1 ? "" : "s"} detected (see XLSX/CSV)`
-            : ""}
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            Average OCR confidence: {(result.averageConfidence as number).toFixed(1)}%
+            {typeof result.aiPages === "number" && result.aiPages > 0
+              ? ` · ${result.aiPages} page${result.aiPages === 1 ? "" : "s"} via AI vision`
+              : ""}
+            {typeof result.tables === "number" && result.tables > 0
+              ? ` · ${result.tables} table${result.tables === 1 ? "" : "s"} detected (see XLSX/CSV)`
+              : ""}
+          </p>
+          <CopyButton value={pages.map((page) => page.text).join("\n\n")} label="Copy all text" size="xs" variant="outline" />
+        </div>
         {pages.map((page) => {
           const stamps = (page.marks ?? []).filter((mark) => mark.kind === "stamp").length;
           const signatures = (page.marks ?? []).filter((mark) => mark.kind === "signature").length;
           return (
             <div key={page.number} className="rounded-xl border bg-card p-4">
-              <p className="text-xs font-medium text-muted-foreground">
-                Page {page.number} —{" "}
-                {page.engine === "ai"
-                  ? "AI vision"
-                  : page.source === "native"
-                    ? "native text"
-                    : `confidence ${page.confidence.toFixed(0)}%`}
-                {stamps > 0 ? ` · ${stamps} stamp${stamps === 1 ? "" : "s"}` : ""}
-                {signatures > 0 ? ` · ${signatures} signature${signatures === 1 ? "" : "s"}` : ""}
-              </p>
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Page {page.number} —{" "}
+                  {page.engine === "ai"
+                    ? "AI vision"
+                    : page.source === "native"
+                      ? "native text"
+                      : `confidence ${page.confidence.toFixed(0)}%`}
+                  {stamps > 0 ? ` · ${stamps} stamp${stamps === 1 ? "" : "s"}` : ""}
+                  {signatures > 0 ? ` · ${signatures} signature${signatures === 1 ? "" : "s"}` : ""}
+                </p>
+                <CopyButton
+                  value={page.text}
+                  label="Copy page"
+                  ariaLabel={`Copy text from page ${page.number}`}
+                  size="xs"
+                  variant="ghost"
+                />
+              </div>
               <p className="mt-2 text-sm whitespace-pre-wrap">{page.text.trim() || "(no text detected)"}</p>
             </div>
           );
@@ -678,6 +730,10 @@ function StructuredResult({ result }: { result: Record<string, unknown> }) {
   if (typeof result.translation === "string") {
     return (
       <div className="rounded-xl border bg-card p-5">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Translation</span>
+          <CopyButton value={result.translation} size="xs" variant="ghost" />
+        </div>
         <p className="text-sm leading-relaxed whitespace-pre-wrap">{result.translation}</p>
       </div>
     );

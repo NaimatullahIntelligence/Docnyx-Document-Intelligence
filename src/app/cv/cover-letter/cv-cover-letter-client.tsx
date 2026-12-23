@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Download, Loader2, Package } from "lucide-react";
+import { Download, Loader2, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/copy-button";
 import { CoverLetterComposer } from "@/components/cv/cv-intelligence";
 import { CvImporter } from "@/components/cv/cv-importer";
+import { datedDownloadName } from "@/lib/download";
 import { useCvDraft } from "@/lib/cv/store";
 import type { CvDocument } from "@/lib/cv/model";
 
@@ -27,7 +29,6 @@ export function CvCoverLetterClient() {
   const setDraft = useCvDraft((state) => state.setDraft);
   const [cv, setCv] = useState<CvDocument | null>(null);
   const [letter, setLetter] = useState<Letter | null>(null);
-  const [copied, setCopied] = useState(false);
   const [packBusy, setPackBusy] = useState<"pdf" | "docx" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,7 +88,7 @@ export function CvCoverLetterClient() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = file.name;
+      anchor.download = datedDownloadName("application-pack", format);
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (caught) {
@@ -106,17 +107,7 @@ export function CvCoverLetterClient() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-semibold">Your draft</h2>
             <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  void navigator.clipboard.writeText(fullText);
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 2000);
-                }}
-              >
-                <Copy className="me-1.5 h-3.5 w-3.5" /> {copied ? "Copied" : "Copy"}
-              </Button>
+              <CopyButton value={fullText} />
               <Button
                 size="sm"
                 variant="outline"
@@ -125,7 +116,7 @@ export function CvCoverLetterClient() {
                   const url = URL.createObjectURL(blob);
                   const anchor = document.createElement("a");
                   anchor.href = url;
-                  anchor.download = "cover-letter.txt";
+                  anchor.download = datedDownloadName("cover-letter", "txt");
                   anchor.click();
                   URL.revokeObjectURL(url);
                 }}

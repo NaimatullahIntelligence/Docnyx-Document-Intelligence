@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Download, Loader2, Mail } from "lucide-react";
+import { Download, Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/copy-button";
 import { CvImporter } from "@/components/cv/cv-importer";
+import { datedDownloadName } from "@/lib/download";
 import { useCvDraft } from "@/lib/cv/store";
 import type { CvDocument } from "@/lib/cv/model";
 
@@ -38,7 +40,6 @@ export function CvOutreachClient() {
   const [result, setResult] = useState<OutreachResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (draft && !cv) setCv(draft);
@@ -187,17 +188,7 @@ export function CvOutreachClient() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-semibold">Your draft</h2>
             <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  void navigator.clipboard.writeText(fullText);
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 2000);
-                }}
-              >
-                <Copy className="me-1.5 h-3.5 w-3.5" /> {copied ? "Copied" : "Copy"}
-              </Button>
+              <CopyButton value={fullText} />
               <Button
                 size="sm"
                 variant="outline"
@@ -206,7 +197,10 @@ export function CvOutreachClient() {
                   const url = URL.createObjectURL(blob);
                   const anchor = document.createElement("a");
                   anchor.href = url;
-                  anchor.download = mode === "follow-up" ? "follow-up-letter.txt" : "application-email.txt";
+                  anchor.download = datedDownloadName(
+                    mode === "follow-up" ? "follow-up-letter" : "application-email",
+                    "txt",
+                  );
                   anchor.click();
                   URL.revokeObjectURL(url);
                 }}
