@@ -2,7 +2,7 @@ import { jsonResponse } from "@/lib/server/files";
 import { cvExportSchema } from "@/lib/cv/schema";
 import { exportCv } from "@/lib/cv/export";
 import { renderCvHtml } from "@/lib/cv/render";
-import { getCvTemplate } from "@/lib/cv/templates";
+import { resolveTemplate } from "@/lib/cv/country-templates";
 import { base64 } from "@/lib/server/files";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   try {
     if (parsed.data.format === "html") {
-      const html = renderCvHtml(parsed.data.cv, getCvTemplate(parsed.data.cv.templateId));
+      const html = renderCvHtml(parsed.data.cv, resolveTemplate(parsed.data.cv.templateId));
       return jsonResponse({ ok: true, files: [{ name: `${parsed.data.cv.name}.html`, mime: "text/html", data: base64(new TextEncoder().encode(html)) }] });
     }
 

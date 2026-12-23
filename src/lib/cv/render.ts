@@ -1,6 +1,13 @@
-import { getCvTemplate, type CvTemplate } from "./templates";
+import type { CvTemplate } from "./templates";
+import { resolveTemplate, headingFor, ARABIC_PERSONAL_HEADING } from "./country-templates";
 import { paperMillimetres, paperSizeForCountry } from "./countries";
-import { visibleSections, type CvDocument, type CvSectionKind } from "./model";
+import {
+  PERSONAL_FIELD_LABELS,
+  PERSONAL_FIELD_ORDER,
+  visibleSections,
+  type CvDocument,
+  type CvSectionKind,
+} from "./model";
 
 export type CvBlock =
   | { type: "heading"; text: string }
@@ -11,8 +18,11 @@ export type CvBlock =
   | { type: "inline"; label: string; items: string[] }
   | { type: "rule" };
 
+export type CvPersonalRow = { label: string; value: string };
+
 export type CvOutline = {
   contact: string[];
+  personal: CvPersonalRow[];
   blocks: CvBlock[];
   sidebar: CvBlock[];
 };
@@ -26,7 +36,7 @@ function isSidebarKind(kind: CvSectionKind): boolean {
   return kind === "skills" || kind === "languages";
 }
 
-function sectionBlocks(cv: CvDocument, kind: CvSectionKind): CvBlock[] {
+function sectionBlocks(cv: CvDocument, kind: CvSectionKind, template: CvTemplate): CvBlock[] {
   switch (kind) {
     case "summary":
       return cv.summary.trim() ? [{ type: "paragraph", text: cv.summary.trim() }] : [];
@@ -64,7 +74,7 @@ function sectionBlocks(cv: CvDocument, kind: CvSectionKind): CvBlock[] {
     case "awards":
       return cv.awards.filter(Boolean).map((award) => ({ type: "entry" as const, title: award }));
     case "skills":
-      if (getCvTemplate(cv.templateId).flatSkills) {
+      if (template.flatSkills) {
         const items = cv.skills.flatMap((group) => group.items).filter(Boolean);
         return items.length ? [{ type: "inline", label: "Skills", items }] : [];
       }
@@ -86,15 +96,36 @@ function sectionBlocks(cv: CvDocument, kind: CvSectionKind): CvBlock[] {
   }
 }
 
-export function buildOutline(cv: CvDocument): CvOutline {
+/**
+ * Converts a CV into ordered render blocks. Honours the template's section
+ * order, heading labels (English or Arabic) and enabled personal-detail rows.
+ *
+ * `headingLanguage` can be forced (e.g. "en" for the PDF engine, which only has
+ * Latin fonts) while the document itself may prefer Arabic headings.
+ */
+export function buildOutline(
+  cv: CvDocument,
+  options?: { template?: CvTemplate; headingLanguage?: "en" | "ar" },
+): CvOutline {
+  const template = options?.template ?? resolveTemplate(cv.templateId);
+  const language = options?.headingLanguage ?? cv.headingLanguage ?? "en";
+
   const blocks: CvBlock[] = [];
   const sidebar: CvBlock[] = [];
 
-  for (const section of visibleSections(cv)) {
-    const sectionBlocksForKind = sectionBlocks(cv, section.kind);
+  const rank = template.sectionOrder
+    ? new Map(template.sectionOrder.map((kind, index) => [kind, index] as const))
+    : undefined;
+  const sections = [...visibleSections(cv)].sort((a, b) =>
+    rank ? (rank.get(a.kind) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.kind) ?? Number.MAX_SAFE_INTEGER) : 0,
+  );
+
+  for (const section of sections) {
+    const sectionBlocksForKind = sectionBlocks(cv, section.kind, template);
     if (sectionBlocksForKind.length === 0) continue;
-    const heading: CvBlock = { type: "heading", text: section.title };
-    if (isSidebarKind(section.kind)) {
+    const text = headingFor(template, section.kind, language, section.title);
+    const heading: CvBlock = { type: "heading", text };
+    if (template.layout === "two" && isSidebarKind(section.kind)) {
       sidebar.push(heading, ...sectionBlocksForKind);
     } else {
       blocks.push(heading, ...sectionBlocksForKind);
@@ -109,7 +140,12 @@ export function buildOutline(cv: CvDocument): CvOutline {
   if (c.website) contact.push(c.website);
   if (c.linkedin) contact.push(c.linkedin);
 
-  return { contact, blocks, sidebar };
+  const fields = cv.personalFields ?? template.personalFields ?? [];
+  const personal: CvPersonalRow[] = PERSONAL_FIELD_ORDER.filter((key) => fields.includes(key))
+    .map((key) => ({ label: PERSONAL_FIELD_LABELS[key], value: (cv.personalDetails?.[key] ?? "").trim() }))
+    .filter((row) => row.value.length > 0);
+
+  return { contact, personal, blocks, sidebar };
 }
 
 function escapeHtml(value: string): string {
@@ -120,11 +156,20 @@ function escapeHtml(value: string): string {
 }
 
 /** Renders the CV as a standalone HTML page used for the live preview and for print-to-PDF. */
-export function renderCvHtml(cv: CvDocument, template: CvTemplate = getCvTemplate(cv.templateId)): string {
-  const outline = buildOutline(cv);
+export function renderCvHtml(cv: CvDocument, template: CvTemplate = resolveTemplate(cv.templateId)): string {
+  const language: "en" | "ar" = cv.headingLanguage === "ar" && template.headingsAr ? "ar" : "en";
+  const arabic = language === "ar";
+  const outline = buildOutline(cv, { template, headingLanguage: language });
+
   const headingText = (text: string) => {
-    const value = template.headingCase === "upper" ? text.toUpperCase() : template.headingCase === "title" ? text : text;
-    return `<h2 class="section-heading${template.headingRule ? " ruled" : ""}">${escapeHtml(value)}</h2>`;
+    const cased = arabic
+      ? text
+      : template.headingCase === "upper"
+        ? text.toUpperCase()
+        : template.headingCase === "title"
+          ? text
+          : text;
+    return `<h2 class="section-heading${template.headingRule ? " ruled" : ""}">${escapeHtml(cased)}</h2>`;
   };
 
   const renderBlocks = (blocks: CvBlock[]) =>
@@ -162,12 +207,32 @@ export function renderCvHtml(cv: CvDocument, template: CvTemplate = getCvTemplat
       })
       .join("\n");
 
+  const photoBlock =
+    template.photo && template.photo !== "none"
+      ? `<div class="cv-photo" style="width:${template.photoWidthMm ?? 28}mm"><span>Photo</span></div>`
+      : "";
+
   const header = `
-  <header class="cv-header">
-    <h1>${escapeHtml(cv.contact.fullName || "Your name")}</h1>
-    ${cv.contact.title ? `<p class="cv-title">${escapeHtml(cv.contact.title)}</p>` : ""}
-    ${outline.contact.length ? `<p class="cv-contact">${outline.contact.map(escapeHtml).join("  ·  ")}</p>` : ""}
-  </header>`;
+  <div class="cv-top">
+    ${template.photo === "left" ? photoBlock : ""}
+    <header class="cv-header">
+      <h1>${escapeHtml(cv.contact.fullName || "Your name")}</h1>
+      ${cv.contact.title ? `<p class="cv-title">${escapeHtml(cv.contact.title)}</p>` : ""}
+      ${outline.contact.length ? `<p class="cv-contact">${outline.contact.map(escapeHtml).join("  ·  ")}</p>` : ""}
+    </header>
+    ${template.photo === "right" ? photoBlock : ""}
+  </div>`;
+
+  const personal = outline.personal.length
+    ? `<section class="cv-personal">
+      ${headingText(arabic ? ARABIC_PERSONAL_HEADING : "Personal details")}
+      <dl class="personal-list">
+        ${outline.personal
+          .map((row) => `<div class="personal-row"><dt>${escapeHtml(row.label)}</dt><dd>${escapeHtml(row.value)}</dd></div>`)
+          .join("")}
+      </dl>
+    </section>`
+    : "";
 
   const body =
     template.layout === "two"
@@ -175,7 +240,7 @@ export function renderCvHtml(cv: CvDocument, template: CvTemplate = getCvTemplat
       : `<main class="cv-main single">${renderBlocks(outline.blocks)}</main>`;
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${language}"${arabic ? ' dir="rtl"' : ""}>
 <head>
 <meta charset="utf-8" />
 <title>${escapeHtml(cv.name)}</title>
@@ -199,10 +264,28 @@ export function renderCvHtml(cv: CvDocument, template: CvTemplate = getCvTemplat
     background: #ffffff;
     box-shadow: 0 1px 3px rgba(0,0,0,.12);
   }
+  .cv-top { display: flex; align-items: flex-start; gap: 16px; }
+  .cv-top .cv-header { flex: 1 1 auto; min-width: 0; }
   .cv-header { margin-bottom: 14px; }
   .cv-header h1 { margin: 0; font-size: 22pt; letter-spacing: -0.01em; }
   .cv-title { margin: 2px 0 0; font-size: 11pt; color: #475569; }
   .cv-contact { margin: 6px 0 0; font-size: 9pt; color: #475569; }
+  .cv-photo {
+    flex: 0 0 auto;
+    aspect-ratio: 3 / 4;
+    border: 1px dashed #cbd5e1;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 8pt;
+  }
+  .cv-personal { margin: 0 0 4px; }
+  .personal-list { margin: 0; }
+  .personal-row { display: flex; gap: 8px; font-size: 9pt; margin-bottom: 2px; }
+  .personal-row dt { color: #64748b; min-width: 120px; }
+  .personal-row dd { margin: 0; }
   .section-heading {
     margin: 16px 0 6px;
     font-size: 10.5pt;
@@ -211,7 +294,7 @@ export function renderCvHtml(cv: CvDocument, template: CvTemplate = getCvTemplat
   }
   .section-heading.ruled { border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; }
   .body { margin: 0 0 6px; }
-  .bullets { margin: 4px 0 8px; padding-left: 16px; }
+  .bullets { margin: 4px 0 8px; padding-inline-start: 16px; }
   .bullets li { margin-bottom: 2px; }
   .entry { margin-bottom: 10px; }
   .entry-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
@@ -237,6 +320,7 @@ export function renderCvHtml(cv: CvDocument, template: CvTemplate = getCvTemplat
 <body>
 <div class="cv-page">
 ${header}
+${personal}
 ${body}
 </div>
 </body>

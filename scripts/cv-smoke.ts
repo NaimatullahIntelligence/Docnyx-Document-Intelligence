@@ -14,6 +14,11 @@ import {
 import { matchJob } from "../src/lib/cv/job-match";
 import { buildInterviewPrep } from "../src/lib/cv/interview";
 import { CV_TEMPLATES } from "../src/lib/cv/templates";
+import {
+  buildCountrySampleCv,
+  getCountryTemplate,
+  REQUIRED_COUNTRY_CODES,
+} from "../src/lib/cv/country-templates";
 
 const SAMPLE = `Amina Haddad
 Senior Data Engineer
@@ -208,3 +213,95 @@ if (Math.round(a4Size.width) !== 595 || Math.round(a4Size.height) !== 842) {
 if (!renderCvHtml(usCv).includes("215.9mm")) throw new Error("US HTML does not use Letter width");
 if (!renderCvHtml({ ...parsed.cv, country: "GB" }).includes("210mm")) throw new Error("UK HTML does not use A4 width");
 console.log("country paper sizes: Letter", `${Math.round(usSize.width)}x${Math.round(usSize.height)}`, "· A4", `${Math.round(a4Size.width)}x${Math.round(a4Size.height)}`);
+
+// --- Country templates: render + export fidelity ---------------------------
+
+const A4_CODES = ["SA", "QA", "GB", "DE", "PK"];
+for (const code of A4_CODES) {
+  const sample = buildCountrySampleCv(code);
+  const pdf = await exportCv(sample, "pdf");
+  const size = (await PDFDocument.load(pdf.data)).getPages()[0].getSize();
+  if (Math.round(size.width) !== 595 || Math.round(size.height) !== 842) {
+    throw new Error(`${code} CV PDF is not A4: ${size.width}x${size.height}`);
+  }
+  const docx = await exportCv(sample, "docx");
+  if (docx.data.byteLength < 500) throw new Error(`${code} DOCX is empty`);
+}
+
+// US stays on Letter paper.
+{
+  const sample = buildCountrySampleCv("US");
+  const size = (await PDFDocument.load((await exportCv(sample, "pdf")).data)).getPages()[0].getSize();
+  if (Math.round(size.width) !== 612 || Math.round(size.height) !== 792) {
+    throw new Error(`US CV PDF is not Letter: ${size.width}x${size.height}`);
+  }
+}
+
+// Personal details: expected in the Gulf and South-Asia packs, absent in GB/US.
+const saHtml = renderCvHtml(buildCountrySampleCv("SA"));
+const qaHtml = renderCvHtml(buildCountrySampleCv("QA"));
+const gbHtml = renderCvHtml(buildCountrySampleCv("GB"));
+const usHtml = renderCvHtml(buildCountrySampleCv("US"));
+const deHtml = renderCvHtml(buildCountrySampleCv("DE"));
+const pkHtml = renderCvHtml(buildCountrySampleCv("PK"));
+
+const headingPattern = (label: string) => new RegExp(`>${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</h2>`, "i");
+const hasHeading = (html: string, label: string) => headingPattern(label).test(html);
+const headingPos = (html: string, label: string) => html.search(headingPattern(label));
+
+if (!hasHeading(saHtml, "Personal details") || !saHtml.includes("Iqama / transferable status")) {
+  throw new Error("SA CV should show personal details including iqama status");
+}
+if (!saHtml.includes(getCountryTemplate("SA").accent)) {
+  throw new Error("SA CV HTML does not use the country template accent");
+}
+if (!hasHeading(qaHtml, "Personal details") || qaHtml.includes("Iqama / transferable status")) {
+  throw new Error("QA CV should show personal details but not an iqama row");
+}
+if (hasHeading(gbHtml, "Personal details")) throw new Error("GB CV should not show a personal-details block");
+if (hasHeading(usHtml, "Personal details")) throw new Error("US CV should not show a personal-details block");
+if (!hasHeading(deHtml, "Personal details")) throw new Error("DE CV should show personal details");
+
+// Photo placeholder: present when the country pack expects a photo.
+if (!saHtml.includes('class="cv-photo"') || !qaHtml.includes('class="cv-photo"') || !deHtml.includes('class="cv-photo"') || !pkHtml.includes('class="cv-photo"')) {
+  throw new Error("Photo-expecting country CVs are missing the photo placeholder");
+}
+if (!saHtml.includes("width:30mm")) throw new Error("SA photo placeholder has the wrong width");
+if (usHtml.includes('class="cv-photo"') || gbHtml.includes('class="cv-photo"')) {
+  throw new Error("GB/US CVs should not render a photo placeholder");
+}
+
+// Section order: the US profile puts skills before education; GB puts education first.
+if (headingPos(usHtml, "Skills") > headingPos(usHtml, "Education")) {
+  throw new Error("US CV should order Skills before Education");
+}
+if (headingPos(gbHtml, "Education") > headingPos(gbHtml, "Skills")) {
+  throw new Error("GB CV should order Education before Skills");
+}
+
+// Arabic headings appear in HTML only, and only when requested.
+const saArabic = { ...buildCountrySampleCv("SA"), headingLanguage: "ar" as const };
+const saArHtml = renderCvHtml(saArabic);
+if (!saArHtml.includes("الخبرة العملية")) throw new Error("Arabic headings are missing from the SA HTML");
+if (!saArHtml.includes('dir="rtl"')) throw new Error("Arabic-heading HTML should be right-to-left");
+if (saHtml.includes("الخبرة العملية")) throw new Error("English SA HTML should not contain Arabic headings");
+// The PDF engine has no Arabic fonts: it must still export (English headings) without throwing.
+if ((await exportCv(saArabic, "pdf")).data.byteLength < 500) {
+  throw new Error("Arabic-heading SA PDF export produced an empty file");
+}
+// DOCX can carry Arabic headings.
+if ((await exportCv(saArabic, "docx")).data.byteLength < 500) {
+  throw new Error("Arabic-heading SA DOCX export produced an empty file");
+}
+
+// Every shipped country renders a populated preview.
+let renderedCountries = 0;
+for (const code of REQUIRED_COUNTRY_CODES) {
+  const sample = buildCountrySampleCv(code);
+  const html = renderCvHtml(sample);
+  if (!html.includes("cv-page") || !html.includes(sample.contact.fullName)) {
+    throw new Error(`${code} CV HTML is missing its page or name`);
+  }
+  renderedCountries += 1;
+}
+console.log("country templates ok:", renderedCountries, "required codes; personal/photo/order checks passed");

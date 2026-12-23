@@ -1,5 +1,5 @@
 import { buildOutline, type CvBlock } from "./render";
-import { getCvTemplate } from "./templates";
+import { resolveTemplate, ARABIC_PERSONAL_HEADING } from "./country-templates";
 import { paperPoints, paperSizeForCountry, paperTwips } from "./countries";
 import type { CvDocument } from "./model";
 
@@ -19,22 +19,21 @@ export async function cvToDocx(cv: CvDocument): Promise<Uint8Array> {
     Document,
     Packer,
     Paragraph,
-    HeadingLevel,
     TextRun,
     TabStopType,
     TabStopPosition,
-    AlignmentType,
   } = await import("docx");
 
-  const template = getCvTemplate(cv.templateId);
-  const outline = buildOutline(cv);
+  const template = resolveTemplate(cv.templateId);
+  const arabic = cv.headingLanguage === "ar" && Boolean(template.headingsAr);
+  const outline = buildOutline(cv, { template });
   const accent = template.accent.replace("#", "").toUpperCase();
 
   const children: InstanceType<typeof Paragraph>[] = [];
 
   const heading = (text: string) =>
     new Paragraph({
-      children: [new TextRun({ text: template.headingCase === "upper" ? text.toUpperCase() : text, bold: true, color: accent, size: 21 })],
+      children: [new TextRun({ text: !arabic && template.headingCase === "upper" ? text.toUpperCase() : text, bold: true, color: accent, size: 21 })],
       spacing: { before: 220, after: 90 },
       border: template.headingRule ? { bottom: { color: "D9DEE7", space: 3, style: "single" } } : undefined,
     });
@@ -45,6 +44,15 @@ export async function cvToDocx(cv: CvDocument): Promise<Uint8Array> {
       spacing: { after: 40 },
     }),
   );
+
+  if (template.photo && template.photo !== "none") {
+    children.push(
+      new Paragraph({
+        children: [new TextRun({ text: "[Photo placeholder — add a photo in your word processor]", italics: true, size: 16, color: "94A3B8" })],
+        spacing: { after: 60 },
+      }),
+    );
+  }
 
   if (cv.contact.title) {
     children.push(
@@ -59,9 +67,21 @@ export async function cvToDocx(cv: CvDocument): Promise<Uint8Array> {
     children.push(
       new Paragraph({
         children: [new TextRun({ text: outline.contact.join("  ·  "), size: 18, color: "475569" })],
-        spacing: { after: 160 },
+        spacing: { after: 120 },
       }),
     );
+  }
+
+  if (outline.personal.length) {
+    children.push(heading(arabic ? ARABIC_PERSONAL_HEADING : "Personal details"));
+    for (const row of outline.personal) {
+      children.push(
+        new Paragraph({
+          children: [new TextRun({ text: `${row.label}: `, bold: true, size: 19 }), new TextRun({ text: row.value, size: 19 })],
+          spacing: { after: 40 },
+        }),
+      );
+    }
   }
 
   const bullet = (text: string) =>
@@ -171,8 +191,10 @@ const MARGIN = 48;
 
 export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
-  const template = getCvTemplate(cv.templateId);
-  const outline = buildOutline(cv);
+  const template = resolveTemplate(cv.templateId);
+  // The PDF engine only ships Helvetica family fonts, which have no Arabic
+  // glyphs. Force English headings here even when the HTML/DOCX use Arabic.
+  const outline = buildOutline(cv, { template, headingLanguage: "en" });
   const accent = hexToRgb(template.accent);
   const accentColor = rgb(accent.r, accent.g, accent.b);
   const [PAGE_W, PAGE_H] = paperPoints(paperSizeForCountry(cv.country));
@@ -244,6 +266,23 @@ export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
     }
   };
 
+  if (template.photo && template.photo !== "none") {
+    const boxW = (template.photoWidthMm ?? 28) * 2.83465;
+    const boxH = boxW * 1.33;
+    const boxX = PAGE_W - MARGIN - boxW;
+    const boxY = PAGE_H - MARGIN - boxH;
+    page.drawRectangle({
+      x: boxX,
+      y: boxY,
+      width: boxW,
+      height: boxH,
+      borderColor: rgb(0.8, 0.83, 0.88),
+      borderWidth: 0.8,
+    });
+    page.drawText("Photo", { x: boxX + boxW / 2 - 10, y: boxY + boxH / 2, size: 8, font, color: rgb(0.6, 0.65, 0.72) });
+    y = boxY - 10;
+  }
+
   page.drawText(cv.contact.fullName || "Your name", { x: MARGIN, y, size: 21, font: bold, color: rgb(0.07, 0.09, 0.12) });
   y -= 26;
   if (cv.contact.title) {
@@ -253,6 +292,18 @@ export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
     draw(outline.contact.join("  ·  "), 9, font, rgb(0.4, 0.45, 0.52));
   }
   y -= 6;
+
+  if (outline.personal.length) {
+    heading("Personal details");
+    for (const row of outline.personal) {
+      if (y < MARGIN + 14) newPage();
+      const label = `${row.label}: `;
+      page.drawText(label, { x: MARGIN, y, size: 9.5, font: bold, color: rgb(0.28, 0.33, 0.4) });
+      page.drawText(row.value, { x: MARGIN + bold.widthOfTextAtSize(label, 9.5), y, size: 9.5, font });
+      y -= 13;
+    }
+    y -= 4;
+  }
 
   const renderBlocks = (blocks: CvBlock[]) => {
     for (const block of blocks) {
