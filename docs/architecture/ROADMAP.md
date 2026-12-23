@@ -11,6 +11,40 @@ document records what remains, in the order the blueprint prioritises it.
   Microsoft Word is confirmed 1 page. Do not change converter logic to chase this —
   treat it as environment-dependent and verify against Word when in doubt.
 
+## Staged gap-closing plan (locked decision)
+
+We close the competitor gaps in four ordered stages. Live deployment, publishing,
+domain and monetisation **activation** come last because the product is not live
+yet. The payment *system code* is built early (Stage 3) but stays inert until
+environment flags are configured — no live keys, no charges, no paid accounts.
+
+1. **Stage 1 — Core quality gaps (start now).**
+   - 1A. Conversion fidelity vs Adobe/ABBYY: audit PDF→DOCX, PDF→Excel and the
+     OCR exports against hard synthetic fixtures, fix the biggest losses
+     (layout, tables, fonts, images, RTL) and add before/after smoke assertions.
+   - 1B. CV content and ATS validation at scale vs Zety/Resume.io: role-based
+     bullet/summary libraries and skills taxonomies (EN + AR), a stronger
+     deterministic ATS checker (keyword coverage, format risks, section
+     completeness, quantified impact) and per-country ATS notes.
+   - 1C. Processing scale/limits on a small machine: profile OCR/batch/convert
+     memory and CPU, add streaming/chunking, a bounded job queue, graceful
+     degradation with clear limit messaging, safe caching, and a light
+     load-style smoke.
+2. **Stage 2 — Growth + flagship (after the Stage 1 re-audit).**
+   - 2A. Internal-link and structured-data pass on country/tool pages.
+   - 2B. Gulf/South Asia/Europe CV guides library feeding country templates.
+   - 2C. Flagship Autonomous Document OS (intake → OCR → classify → extract →
+     automate with explicit user approval).
+   - 2D. Arabic-first bilingual wedge deepening.
+3. **Stage 3 — Payment system code (build now, activate at launch).**
+   Entitlements model, plan-limit enforcement, provider-agnostic checkout
+   adapter behind env flags (test mode only), billing webhook handling, and an
+   invoices/receipts data model. Inert until env is configured.
+4. **Stage 4 — LAST.** Live deployment, domain, publish, monetisation
+   activation, brand and backlinks.
+
+After Stage 1 we re-audit the gaps and report before starting Stage 2.
+
 ## Phase 3 — Advanced processing (mostly shipped)
 
 Shipped:
