@@ -33,8 +33,10 @@ import {
   PERSONAL_FIELD_ORDER,
   type CvDocument,
   type CvExperienceItem,
+  type CvPhoto,
   type PersonalFieldKey,
 } from "@/lib/cv/model";
+import { PhotoEditor } from "@/components/cv/photo-editor";
 import { CV_TEMPLATES } from "@/lib/cv/templates";
 import {
   applyCountryToCv,
@@ -91,6 +93,8 @@ export function CvBuilder({
   const activeCountryTemplate = isCountryTemplateId(cv.templateId) ? template : null;
   const countryTemplateForPack = countryPack.code !== "INT" ? getCountryTemplate(countryPack.code) : null;
   const personalFieldKeys = cv.personalFields ?? template.personalFields ?? [];
+  const templateExpectsPhoto = template.photo === "left" || template.photo === "right";
+  const photoWidthMm = template.photoWidthMm && template.photoWidthMm > 0 ? template.photoWidthMm : 28;
 
   useEffect(() => {
     setPreview(renderCvHtml(cv, template));
@@ -123,6 +127,14 @@ export function CvBuilder({
       else next.delete(key);
       return { ...current, personalFields: PERSONAL_FIELD_ORDER.filter((field) => next.has(field)) };
     });
+  }, []);
+
+  const setPhoto = useCallback((photo: CvPhoto | undefined) => {
+    setCv((current) => ({ ...current, photo, photoEnabled: photo ? true : current.photoEnabled }));
+  }, []);
+
+  const setPhotoEnabled = useCallback((enabled: boolean) => {
+    setCv((current) => ({ ...current, photoEnabled: enabled, photo: enabled ? current.photo : undefined }));
   }, []);
 
   const moveSection = useCallback((id: string, direction: -1 | 1) => {
@@ -587,6 +599,16 @@ export function CvBuilder({
                 some countries and discouraged — or unlawful to weigh — in others.
               </p>
             </section>
+
+            <PhotoEditor
+              photo={cv.photo}
+              photoEnabled={cv.photoEnabled}
+              widthMm={photoWidthMm}
+              expectsPhoto={templateExpectsPhoto}
+              countryName={countryPack.name}
+              onChange={setPhoto}
+              onEnable={setPhotoEnabled}
+            />
 
             <div>
               <Label htmlFor="cv-summary">Professional summary</Label>

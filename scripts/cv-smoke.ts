@@ -19,6 +19,8 @@ import {
   getCountryTemplate,
   REQUIRED_COUNTRY_CODES,
 } from "../src/lib/cv/country-templates";
+import { createCanvas } from "@napi-rs/canvas";
+import { PDFName } from "pdf-lib";
 
 const SAMPLE = `Amina Haddad
 Senior Data Engineer
@@ -263,11 +265,11 @@ if (hasHeading(usHtml, "Personal details")) throw new Error("US CV should not sh
 if (!hasHeading(deHtml, "Personal details")) throw new Error("DE CV should show personal details");
 
 // Photo placeholder: present when the country pack expects a photo.
-if (!saHtml.includes('class="cv-photo"') || !qaHtml.includes('class="cv-photo"') || !deHtml.includes('class="cv-photo"') || !pkHtml.includes('class="cv-photo"')) {
+if (!saHtml.includes('class="cv-photo') || !qaHtml.includes('class="cv-photo') || !deHtml.includes('class="cv-photo') || !pkHtml.includes('class="cv-photo')) {
   throw new Error("Photo-expecting country CVs are missing the photo placeholder");
 }
 if (!saHtml.includes("width:30mm")) throw new Error("SA photo placeholder has the wrong width");
-if (usHtml.includes('class="cv-photo"') || gbHtml.includes('class="cv-photo"')) {
+if (usHtml.includes('class="cv-photo') || gbHtml.includes('class="cv-photo')) {
   throw new Error("GB/US CVs should not render a photo placeholder");
 }
 
@@ -305,3 +307,70 @@ for (const code of REQUIRED_COUNTRY_CODES) {
   renderedCountries += 1;
 }
 console.log("country templates ok:", renderedCountries, "required codes; personal/photo/order checks passed");
+
+// --- Photo upload: embeds in exports; absent by default for photo-avoid markets ---
+const photoCanvas = createCanvas(120, 160);
+const photoCtx = photoCanvas.getContext("2d");
+photoCtx.fillStyle = "#0f766e";
+photoCtx.fillRect(0, 0, 120, 160);
+photoCtx.fillStyle = "#ffffff";
+photoCtx.beginPath();
+photoCtx.arc(60, 60, 26, 0, Math.PI * 2);
+photoCtx.fill();
+const photoDataUrl = `data:image/jpeg;base64,${Buffer.from(await photoCanvas.encode("jpeg", 90)).toString("base64")}`;
+const PHOTO = { dataUrl: photoDataUrl, width: 120, height: 160 };
+
+const pdfHasImage = (doc: Awaited<ReturnType<typeof PDFDocument.load>>) =>
+  doc.context.enumerateIndirectObjects().some(([, obj]) => {
+    const dict = (obj as { dict?: { get?: (name: unknown) => { toString(): string } } }).dict;
+    return dict?.get?.(PDFName.of("Subtype"))?.toString() === "/Image";
+  });
+
+const JSZipPhoto = (await import("jszip")).default;
+const docxMedia = async (bytes: Uint8Array) => {
+  const zip = await JSZipPhoto.loadAsync(bytes);
+  return Object.keys(zip.files).filter((name) => name.startsWith("word/media/") && !zip.files[name].dir);
+};
+
+// Photo-expecting markets embed the image in HTML, DOCX and PDF.
+for (const code of ["SA", "DE"]) {
+  const cv = { ...buildCountrySampleCv(code), photo: PHOTO };
+  const html = renderCvHtml(cv);
+  if (!html.includes('<img class="cv-photo') || !html.includes("data:image/jpeg")) {
+    throw new Error(`${code} CV with a photo should embed an <img> in the slot`);
+  }
+  if ((await docxMedia((await exportCv(cv, "docx")).data)).length === 0) {
+    throw new Error(`${code} CV DOCX with a photo should embed an image`);
+  }
+  if (!pdfHasImage(await PDFDocument.load((await exportCv(cv, "pdf")).data))) {
+    throw new Error(`${code} CV PDF with a photo should embed an image`);
+  }
+}
+
+// Without an uploaded photo, photo templates show a silhouette placeholder.
+const silhouetteHtml = renderCvHtml(buildCountrySampleCv("SA"));
+if (!silhouetteHtml.includes('class="cv-photo placeholder"') || !silhouetteHtml.includes("<svg")) {
+  throw new Error("Photo templates should render a silhouette placeholder when no photo is set");
+}
+
+// US/UK/CA: no slot by default, at every export layer.
+for (const code of ["US", "GB", "CA"]) {
+  const cv = buildCountrySampleCv(code);
+  if (renderCvHtml(cv).includes('class="cv-photo')) {
+    throw new Error(`${code} default CV should have no photo slot`);
+  }
+  if ((await docxMedia((await exportCv(cv, "docx")).data)).length > 0) {
+    throw new Error(`${code} default DOCX should not embed a photo`);
+  }
+  if (pdfHasImage(await PDFDocument.load((await exportCv(cv, "pdf")).data))) {
+    throw new Error(`${code} default PDF should not embed a photo`);
+  }
+}
+
+// But an explicit opt-in on a photo-avoid market does render it.
+const usOptIn = renderCvHtml({ ...buildCountrySampleCv("US"), photoEnabled: true, photo: PHOTO });
+if (!usOptIn.includes('<img class="cv-photo')) {
+  throw new Error("US CV should render a photo when explicitly enabled");
+}
+console.log("photo export ok: SA/DE embed images; US/GB/CA omit by default; opt-in works");
+

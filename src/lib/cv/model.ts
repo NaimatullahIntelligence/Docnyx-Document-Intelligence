@@ -19,6 +19,19 @@ export type PersonalFieldKey =
 
 export type CvPersonalDetails = Partial<Record<PersonalFieldKey, string>>;
 
+/** A cropped, print-quality photo stored with the CV as a data URL. */
+export type CvPhoto = {
+  /** `data:image/jpeg;base64,…` — always pre-cropped to the template's photo ratio. */
+  dataUrl: string;
+  /** Intrinsic pixel size of the cropped image (for print-quality guarantees). */
+  width: number;
+  height: number;
+};
+
+/** Photo slots use a 3:4 portrait ratio (width:height). */
+export const CV_PHOTO_ASPECT = 3 / 4;
+
+
 export const PERSONAL_FIELD_LABELS: Record<PersonalFieldKey, string> = {
   dateOfBirth: "Date of birth",
   nationality: "Nationality",
@@ -111,6 +124,10 @@ export type CvDocument = {
   contact: CvContact;
   /** Optional personal details, shown only when enabled in `personalFields`. */
   personalDetails?: CvPersonalDetails;
+  /** Optional cropped photo, rendered in the template's photo slot when present. */
+  photo?: CvPhoto;
+  /** For markets that normally omit a photo, set true to show a slot anyway. */
+  photoEnabled?: boolean;
   /** Which personal-detail rows to display; omitted means "use the country template default". */
   personalFields?: PersonalFieldKey[];
   /** Language for section headings (Arabic available for some templates). */

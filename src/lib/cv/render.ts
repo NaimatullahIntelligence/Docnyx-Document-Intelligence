@@ -155,6 +155,29 @@ function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;");
 }
 
+export type CvPhotoSlot = { placement: "left" | "right"; widthMm: number };
+
+/**
+ * Where a photo should appear for a document, or null for none.
+ * Photo-avoid markets (US/UK/CA packs) only show a slot when the candidate
+ * explicitly opts in via `cv.photoEnabled`.
+ */
+export function photoSlotFor(template: CvTemplate, cv: CvDocument): CvPhotoSlot | null {
+  if (template.photo === "left" || template.photo === "right") {
+    const widthMm = template.photoWidthMm && template.photoWidthMm > 0 ? template.photoWidthMm : 28;
+    return { placement: template.photo, widthMm };
+  }
+  if (cv.photoEnabled) {
+    return { placement: "right", widthMm: 28 };
+  }
+  return null;
+}
+
+function silhouetteSvg(): string {
+  return `<svg viewBox="0 0 120 160" role="img" aria-label="Photo placeholder" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="120" height="160" fill="#eef2f7"/><circle cx="60" cy="62" r="24" fill="#cbd5e1"/><path d="M18 152c0-28 19-46 42-46s42 18 42 46z" fill="#cbd5e1"/></svg>`;
+}
+
+
 /** Renders the CV as a standalone HTML page used for the live preview and for print-to-PDF. */
 export function renderCvHtml(cv: CvDocument, template: CvTemplate = resolveTemplate(cv.templateId)): string {
   const language: "en" | "ar" = cv.headingLanguage === "ar" && template.headingsAr ? "ar" : "en";
@@ -207,20 +230,22 @@ export function renderCvHtml(cv: CvDocument, template: CvTemplate = resolveTempl
       })
       .join("\n");
 
-  const photoBlock =
-    template.photo && template.photo !== "none"
-      ? `<div class="cv-photo" style="width:${template.photoWidthMm ?? 28}mm"><span>Photo</span></div>`
-      : "";
+  const slot = photoSlotFor(template, cv);
+  const photoBlock = slot
+    ? cv.photo?.dataUrl
+      ? `<img class="cv-photo" src="${cv.photo.dataUrl}" alt="Applicant photo" style="width:${slot.widthMm}mm" />`
+      : `<div class="cv-photo placeholder" style="width:${slot.widthMm}mm">${silhouetteSvg()}</div>`
+    : "";
 
   const header = `
   <div class="cv-top">
-    ${template.photo === "left" ? photoBlock : ""}
+    ${slot?.placement === "left" ? photoBlock : ""}
     <header class="cv-header">
       <h1>${escapeHtml(cv.contact.fullName || "Your name")}</h1>
       ${cv.contact.title ? `<p class="cv-title">${escapeHtml(cv.contact.title)}</p>` : ""}
       ${outline.contact.length ? `<p class="cv-contact">${outline.contact.map(escapeHtml).join("  ·  ")}</p>` : ""}
     </header>
-    ${template.photo === "right" ? photoBlock : ""}
+    ${slot?.placement === "right" ? photoBlock : ""}
   </div>`;
 
   const personal = outline.personal.length
@@ -273,14 +298,14 @@ export function renderCvHtml(cv: CvDocument, template: CvTemplate = resolveTempl
   .cv-photo {
     flex: 0 0 auto;
     aspect-ratio: 3 / 4;
-    border: 1px dashed #cbd5e1;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
     border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #94a3b8;
-    font-size: 8pt;
+    overflow: hidden;
+    background: #eef2f7;
   }
+  .cv-photo.placeholder { display: block; border-style: dashed; }
+  .cv-photo.placeholder svg { display: block; }
   .cv-personal { margin: 0 0 4px; }
   .personal-list { margin: 0; }
   .personal-row { display: flex; gap: 8px; font-size: 9pt; margin-bottom: 2px; }

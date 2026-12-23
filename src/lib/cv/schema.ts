@@ -29,6 +29,14 @@ export const cvDocumentSchema = z.object({
     )
     .max(12)
     .optional(),
+  photo: z
+    .object({
+      dataUrl: z.string().max(4_000_000),
+      width: z.number().int().positive().max(20000),
+      height: z.number().int().positive().max(20000),
+    })
+    .optional(),
+  photoEnabled: z.boolean().optional(),
   headingLanguage: z.enum(["en", "ar"]).optional(),
   contact: z.object({
     fullName: z.string().max(160),

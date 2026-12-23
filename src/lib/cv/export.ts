@@ -1,9 +1,22 @@
-import { buildOutline, type CvBlock } from "./render";
+import { buildOutline, photoSlotFor, type CvBlock } from "./render";
 import { resolveTemplate, ARABIC_PERSONAL_HEADING } from "./country-templates";
 import { paperPoints, paperSizeForCountry, paperTwips } from "./countries";
-import type { CvDocument } from "./model";
+import { CV_PHOTO_ASPECT, type CvDocument } from "./model";
 
 export type CvExportOutput = { name: string; mime: string; data: Uint8Array };
+
+const MM_TO_PT = 72 / 25.4;
+
+function decodeImageDataUrl(dataUrl: string): { type: "jpg" | "png"; data: Uint8Array } | undefined {
+  const match = /^data:image\/(jpe?g|png);base64,(.+)$/i.exec(dataUrl);
+  if (!match) return undefined;
+  const type = /png/i.test(match[1]) ? "png" : "jpg";
+  try {
+    return { type, data: new Uint8Array(Buffer.from(match[2], "base64")) };
+  } catch {
+    return undefined;
+  }
+}
 
 export function safeFileName(name: string): string {
   const base = (name || "cv")
@@ -22,6 +35,8 @@ export async function cvToDocx(cv: CvDocument): Promise<Uint8Array> {
     TextRun,
     TabStopType,
     TabStopPosition,
+    AlignmentType,
+    ImageRun,
   } = await import("docx");
 
   const template = resolveTemplate(cv.templateId);
@@ -45,13 +60,35 @@ export async function cvToDocx(cv: CvDocument): Promise<Uint8Array> {
     }),
   );
 
-  if (template.photo && template.photo !== "none") {
-    children.push(
-      new Paragraph({
-        children: [new TextRun({ text: "[Photo placeholder — add a photo in your word processor]", italics: true, size: 16, color: "94A3B8" })],
-        spacing: { after: 60 },
-      }),
-    );
+  const photoSlot = photoSlotFor(template, cv);
+  if (photoSlot) {
+    const alignment = photoSlot.placement === "left" ? AlignmentType.LEFT : AlignmentType.RIGHT;
+    const decoded = cv.photo?.dataUrl ? decodeImageDataUrl(cv.photo.dataUrl) : undefined;
+    if (decoded) {
+      const widthPx = Math.round((photoSlot.widthMm / 25.4) * 96);
+      const heightPx = Math.round(widthPx / CV_PHOTO_ASPECT);
+      children.push(
+        new Paragraph({
+          alignment,
+          spacing: { after: 80 },
+          children: [
+            new ImageRun({
+              type: decoded.type,
+              data: decoded.data,
+              transformation: { width: widthPx, height: heightPx },
+            }),
+          ],
+        }),
+      );
+    } else {
+      children.push(
+        new Paragraph({
+          alignment,
+          spacing: { after: 80 },
+          children: [new TextRun({ text: "[Photo placeholder]", italics: true, size: 16, color: "94A3B8" })],
+        }),
+      );
+    }
   }
 
   if (cv.contact.title) {
@@ -266,20 +303,44 @@ export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
     }
   };
 
-  if (template.photo && template.photo !== "none") {
-    const boxW = (template.photoWidthMm ?? 28) * 2.83465;
-    const boxH = boxW * 1.33;
-    const boxX = PAGE_W - MARGIN - boxW;
+  const photoSlot = photoSlotFor(template, cv);
+  if (photoSlot) {
+    const boxW = photoSlot.widthMm * MM_TO_PT;
+    const boxH = boxW / CV_PHOTO_ASPECT;
+    const boxX = photoSlot.placement === "left" ? MARGIN : PAGE_W - MARGIN - boxW;
     const boxY = PAGE_H - MARGIN - boxH;
-    page.drawRectangle({
-      x: boxX,
-      y: boxY,
-      width: boxW,
-      height: boxH,
-      borderColor: rgb(0.8, 0.83, 0.88),
-      borderWidth: 0.8,
-    });
-    page.drawText("Photo", { x: boxX + boxW / 2 - 10, y: boxY + boxH / 2, size: 8, font, color: rgb(0.6, 0.65, 0.72) });
+    let drewImage = false;
+    if (cv.photo?.dataUrl) {
+      const decoded = decodeImageDataUrl(cv.photo.dataUrl);
+      if (decoded) {
+        try {
+          const embedded = decoded.type === "png" ? await doc.embedPng(decoded.data) : await doc.embedJpg(decoded.data);
+          page.drawImage(embedded, { x: boxX, y: boxY, width: boxW, height: boxH });
+          drewImage = true;
+        } catch {
+          drewImage = false;
+        }
+      }
+    }
+    if (!drewImage) {
+      page.drawRectangle({
+        x: boxX,
+        y: boxY,
+        width: boxW,
+        height: boxH,
+        color: rgb(0.93, 0.95, 0.97),
+        borderColor: rgb(0.8, 0.83, 0.88),
+        borderWidth: 0.8,
+      });
+      page.drawCircle({ x: boxX + boxW / 2, y: boxY + boxH * 0.68, size: boxW * 0.16, color: rgb(0.8, 0.84, 0.88) });
+      page.drawEllipse({
+        x: boxX + boxW / 2,
+        y: boxY + boxH * 0.2,
+        xScale: boxW * 0.34,
+        yScale: boxH * 0.26,
+        color: rgb(0.8, 0.84, 0.88),
+      });
+    }
     y = boxY - 10;
   }
 
