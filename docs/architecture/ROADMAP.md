@@ -22,14 +22,19 @@ environment flags are configured — no live keys, no charges, no paid accounts.
    - 1A. Conversion fidelity vs Adobe/ABBYY: audit PDF→DOCX, PDF→Excel and the
      OCR exports against hard synthetic fixtures, fix the biggest losses
      (layout, tables, fonts, images, RTL) and add before/after smoke assertions.
+     **Complete** — see `docs/architecture/conversion-fidelity.md`.
    - 1B. CV content and ATS validation at scale vs Zety/Resume.io: role-based
      bullet/summary libraries and skills taxonomies (EN + AR), a stronger
      deterministic ATS checker (keyword coverage, format risks, section
-     completeness, quantified impact) and per-country ATS notes.
+     completeness, quantified impact) and per-country ATS notes. **Complete.**
    - 1C. Processing scale/limits on a small machine: profile OCR/batch/convert
      memory and CPU, add streaming/chunking, a bounded job queue, graceful
      degradation with clear limit messaging, safe caching, and a light
-     load-style smoke.
+     load-style smoke. **Complete** — see
+     `docs/architecture/processing-scale.md`.
+
+   Stage 1 re-audit and report: `docs/architecture/stage-1-report.md`.
+   Stage 2 is not started.
 2. **Stage 2 — Growth + flagship (after the Stage 1 re-audit).**
    - 2A. Internal-link and structured-data pass on country/tool pages.
    - 2B. Gulf/South Asia/Europe CV guides library feeding country templates.
