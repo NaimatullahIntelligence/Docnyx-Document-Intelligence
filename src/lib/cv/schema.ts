@@ -6,6 +6,30 @@ export const cvDocumentSchema = z.object({
   templateId: z.string().min(1).max(60),
   targetRole: z.string().max(160).optional(),
   country: z.string().max(8).optional(),
+  personalDetails: z
+    .object({
+      dateOfBirth: z.string().max(60).optional(),
+      nationality: z.string().max(80).optional(),
+      maritalStatus: z.string().max(60).optional(),
+      visaStatus: z.string().max(120).optional(),
+      drivingLicence: z.string().max(80).optional(),
+      iqamaStatus: z.string().max(120).optional(),
+    })
+    .optional(),
+  personalFields: z
+    .array(
+      z.enum([
+        "dateOfBirth",
+        "nationality",
+        "maritalStatus",
+        "visaStatus",
+        "drivingLicence",
+        "iqamaStatus",
+      ]),
+    )
+    .max(12)
+    .optional(),
+  headingLanguage: z.enum(["en", "ar"]).optional(),
   contact: z.object({
     fullName: z.string().max(160),
     title: z.string().max(160).optional(),

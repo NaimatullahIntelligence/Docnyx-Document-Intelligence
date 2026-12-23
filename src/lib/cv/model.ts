@@ -8,6 +8,35 @@ export type CvContact = {
   linkedin?: string;
 };
 
+/** Optional personal details some markets expect (never used to discriminate). */
+export type PersonalFieldKey =
+  | "dateOfBirth"
+  | "nationality"
+  | "maritalStatus"
+  | "visaStatus"
+  | "drivingLicence"
+  | "iqamaStatus";
+
+export type CvPersonalDetails = Partial<Record<PersonalFieldKey, string>>;
+
+export const PERSONAL_FIELD_LABELS: Record<PersonalFieldKey, string> = {
+  dateOfBirth: "Date of birth",
+  nationality: "Nationality",
+  maritalStatus: "Marital status",
+  visaStatus: "Visa status",
+  drivingLicence: "Driving licence",
+  iqamaStatus: "Iqama / transferable status",
+};
+
+export const PERSONAL_FIELD_ORDER: PersonalFieldKey[] = [
+  "dateOfBirth",
+  "nationality",
+  "maritalStatus",
+  "visaStatus",
+  "iqamaStatus",
+  "drivingLicence",
+];
+
 export type CvExperienceItem = {
   id: string;
   role: string;
@@ -80,6 +109,12 @@ export type CvDocument = {
   /** ISO country code (or "INT") selecting the regional convention pack. */
   country?: string;
   contact: CvContact;
+  /** Optional personal details, shown only when enabled in `personalFields`. */
+  personalDetails?: CvPersonalDetails;
+  /** Which personal-detail rows to display; omitted means "use the country template default". */
+  personalFields?: PersonalFieldKey[];
+  /** Language for section headings (Arabic available for some templates). */
+  headingLanguage?: "en" | "ar";
   summary: string;
   sections: CvSection[];
   experience: CvExperienceItem[];
@@ -111,6 +146,8 @@ export function createEmptyCv(name = "Untitled CV"): CvDocument {
     templateId: "modern-single",
     country: "INT",
     contact: { fullName: "" },
+    personalDetails: {},
+    headingLanguage: "en",
     summary: "",
     sections: [
       { id: crypto.randomUUID(), kind: "summary", title: "Professional summary", visible: true },

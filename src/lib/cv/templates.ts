@@ -1,5 +1,9 @@
 export type CvTemplateCategory = "ats" | "minimal" | "modern" | "technical" | "academic" | "executive" | "creative";
 
+import type { CvSectionKind, PersonalFieldKey } from "./model";
+
+export type PhotoPlacement = "none" | "left" | "right";
+
 export type CvTemplate = {
   id: string;
   name: string;
@@ -15,6 +19,17 @@ export type CvTemplate = {
   /** Skills rendered as one comma list rather than grouped rows */
   flatSkills: boolean;
   tags: string[];
+  /** Set when this entry is a country-specific template (`country-XX`). */
+  countryCode?: string;
+  photo?: PhotoPlacement;
+  photoWidthMm?: number;
+  personalFields?: PersonalFieldKey[];
+  sectionOrder?: CvSectionKind[];
+  headings?: Partial<Record<CvSectionKind, string>>;
+  headingsAr?: Partial<Record<CvSectionKind, string>>;
+  lengthGuidance?: string;
+  atsNote?: string;
+  baseTemplateId?: string;
 };
 
 export const CV_TEMPLATE_CATEGORIES: { id: CvTemplateCategory; label: string }[] = [
