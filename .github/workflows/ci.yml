@@ -45,6 +45,9 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
+      - name: Environment guard
+        run: bun run smoke:env
+
       # Server-free checks only: no database, no AI keys and no running server
       # are required. Live checks (smoke:api, smoke:ocr, smoke:auth) stay manual.
       - name: Document-engine smokes
