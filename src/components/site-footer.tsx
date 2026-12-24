@@ -11,6 +11,7 @@ const PRODUCT = [
 const CV_LINKS = [
   { href: "/cv/builder", label: "CV builder" },
   { href: "/cv/templates", label: "Templates" },
+  { href: "/guides", label: "CV guides" },
   { href: "/cv/import", label: "Import a CV" },
   { href: "/cv/job-match", label: "Job matcher" },
   { href: "/cv/cover-letter", label: "Cover letters" },

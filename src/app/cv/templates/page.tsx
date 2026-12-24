@@ -7,6 +7,7 @@ import { CV_TEMPLATES, CV_TEMPLATE_CATEGORIES } from "@/lib/cv/templates";
 import { COUNTRY_TEMPLATES } from "@/lib/cv/country-templates";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { CV_PAGES, buildMetadata } from "@/lib/seo";
+import { CV_GUIDES, cvGuidePath } from "@/lib/guides/cv-guides";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +74,26 @@ export default async function CvTemplatesPage({
           );
         })}
       </div>
+
+      <section className="mt-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-lg font-semibold tracking-tight">Writing for a specific market?</h2>
+          <Link href="/guides" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            All CV guides <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {CV_GUIDES.map((guide) => (
+            <Link
+              key={guide.slug}
+              href={cvGuidePath(guide.slug)}
+              className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+            >
+              {guide.name} guide
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-16 max-w-3xl rounded-xl border bg-muted/30 p-6">
         <h2 className="text-lg font-semibold tracking-tight">What to leave out</h2>

@@ -8,6 +8,7 @@ import {
   isGulfCountry,
 } from "@/lib/cv/country-templates";
 import { getCountryPack, paperLabel } from "@/lib/cv/countries";
+import { CV_GUIDES, cvGuidePath, type CvGuide } from "@/lib/guides/cv-guides";
 
 export const SITE = {
   name: "DOCNYX",
@@ -101,6 +102,15 @@ export const PAGE_SEO = {
       "How DOCNYX handles your documents: in-memory processing, no training on your files, and no cross-user access.",
     changeFrequency: "yearly",
     priority: 0.3,
+  },
+  guides: {
+    path: "/guides",
+    title: "CV Guides by Country — How to Write a CV for Any Market",
+    description:
+      "Practical, country-by-country CV guides: structure, photo and personal-detail conventions, paper size, length, ATS tips and common mistakes, with a free editable template for each market.",
+    keywords: ["cv guide", "resume guide by country", "how to write a cv", "cv format by country"],
+    changeFrequency: "monthly",
+    priority: 0.7,
   },
   chat: {
     path: "/chat",
@@ -314,12 +324,34 @@ export const COUNTRY_TEMPLATE_SEO: SeoEntry[] = COUNTRY_TEMPLATES.map((template)
   countryTemplateSeoEntry(template.code),
 );
 
+export function cvGuideSeoEntry(guide: CvGuide): SeoEntry {
+  return {
+    path: cvGuidePath(guide.slug),
+    title: guide.title,
+    description: guide.description,
+    keywords: [
+      `${guide.name} cv`,
+      `${guide.name} cv format`,
+      `how to write a cv for ${guide.name}`,
+      `${guide.region} cv guide`,
+    ],
+    eyebrow: `${guide.region} · CV guide`,
+    ogSubtitle: guide.intro,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  };
+}
+
+export const CV_GUIDE_SEO: SeoEntry[] = CV_GUIDES.map(cvGuideSeoEntry);
+
 export const PUBLIC_PAGES: SeoEntry[] = [
   PAGE_SEO.home,
   PAGE_SEO.tools,
   PAGE_SEO.cv,
+  PAGE_SEO.guides,
   ...Object.values(CV_PAGES),
   ...COUNTRY_TEMPLATE_SEO,
+  ...CV_GUIDE_SEO,
   ...TOOLS.map(toolSeoEntry),
   PAGE_SEO.chat,
   PAGE_SEO.pricing,

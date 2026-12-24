@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { JsonLd } from "@/components/json-ld";
 import { PAGE_SEO, buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema, webApplicationSchema } from "@/lib/structured-data";
+import { CV_GUIDES, cvGuidePath } from "@/lib/guides/cv-guides";
 
 export const metadata: Metadata = buildMetadata(PAGE_SEO.cv);
 
@@ -172,6 +173,32 @@ export default function CvHubPage() {
           );
         })}
       </div>
+
+      <section className="mt-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight">CV guides by country</h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+              Local conventions for photo, personal details, paper size, length and ATS screening — with a free template
+              for each market.
+            </p>
+          </div>
+          <Link href="/guides" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            All guides <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {CV_GUIDES.map((guide) => (
+            <Link
+              key={guide.slug}
+              href={cvGuidePath(guide.slug)}
+              className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
+            >
+              {guide.name}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-16 rounded-2xl border border-border bg-muted/30 p-6 sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight">

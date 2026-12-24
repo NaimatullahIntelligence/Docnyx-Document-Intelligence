@@ -19,6 +19,7 @@ import { useDirection } from "@/components/direction";
 const LINKS = [
   { href: "/tools", label: "All tools" },
   { href: "/cv", label: "CV & career" },
+  { href: "/guides", label: "CV guides" },
   { href: "/chat", label: "AI chat" },
   { href: "/library", label: "My documents" },
   { href: "/automations", label: "Automations" },

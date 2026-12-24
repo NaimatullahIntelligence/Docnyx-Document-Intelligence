@@ -8,7 +8,7 @@ import { RecentTools } from "@/components/recent-tools";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { TOOLS, CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/tools/catalog";
 import { PAGE_SEO, buildMetadata } from "@/lib/seo";
-import { breadcrumbSchema } from "@/lib/structured-data";
+import { breadcrumbSchema, itemListSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = buildMetadata(PAGE_SEO.tools);
 
@@ -16,10 +16,13 @@ export default function ToolsPage() {
   return (
     <PageShell width="wide">
       <JsonLd
-        data={breadcrumbSchema([
-          { label: "Home", href: "/" },
-          { label: "Tools", href: "/tools" },
-        ])}
+        data={[
+          breadcrumbSchema([
+            { label: "Home", href: "/" },
+            { label: "Tools", href: "/tools" },
+          ]),
+          itemListSchema(TOOLS.map((tool) => ({ name: tool.name, path: `/tools/${tool.slug}` }))),
+        ]}
       />
       <PageHeader
         title="All document tools"

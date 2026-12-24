@@ -74,6 +74,45 @@ export function faqPageSchema(faqs: { q: string; a: string }[]) {
   };
 }
 
+type ArticleInput = {
+  headline: string;
+  description: string;
+  path: string;
+  datePublished?: string;
+  dateModified?: string;
+  about?: string[];
+};
+
+export function articleSchema({ headline, description, path, datePublished, dateModified, about }: ArticleInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline,
+    description,
+    url: absoluteUrl(path),
+    mainEntityOfPage: absoluteUrl(path),
+    inLanguage: ["en", "ar"],
+    author: { "@type": "Organization", name: SITE.name, url: absoluteUrl("/") },
+    publisher: { "@type": "Organization", name: SITE.name, url: absoluteUrl("/") },
+    ...(datePublished ? { datePublished } : {}),
+    ...(dateModified ? { dateModified } : {}),
+    ...(about && about.length > 0 ? { about: about.map((name) => ({ "@type": "Thing", name })) } : {}),
+  };
+}
+
+export function itemListSchema(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: absoluteUrl(item.path),
+    })),
+  };
+}
+
 export function breadcrumbSchema(items: { label: string; href?: string }[]) {
   return {
     "@context": "https://schema.org",

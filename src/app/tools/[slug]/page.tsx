@@ -94,6 +94,25 @@ export default async function ToolPage({ params }: PageProps) {
           OCR workflow instead of returning an empty result.
         </p>
       </section>
+
+      <section className="mt-10 max-w-3xl rounded-xl border bg-muted/30 p-5">
+        <h2 className="text-base font-semibold tracking-tight text-foreground">Working on a CV?</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          If you are converting or scanning a CV, finish it in the builder instead of retyping it. Start from a free
+          country template, or read the guide for your target market first.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-4 text-sm">
+          <Link href="/cv/templates" className="font-medium text-primary hover:underline">
+            CV templates
+          </Link>
+          <Link href="/cv/builder" className="font-medium text-primary hover:underline">
+            CV builder
+          </Link>
+          <Link href="/guides" className="font-medium text-primary hover:underline">
+            CV guides by country
+          </Link>
+        </div>
+      </section>
     </PageShell>
   );
 }

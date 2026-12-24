@@ -19,6 +19,7 @@ import {
 } from "@/lib/cv/country-templates";
 import { CONVENTION_LABELS, getCountryPack, paperLabel } from "@/lib/cv/countries";
 import { PERSONAL_FIELD_LABELS, PERSONAL_FIELD_ORDER } from "@/lib/cv/model";
+import { cvGuidePath, guideForCountry } from "@/lib/guides/cv-guides";
 import { renderCvHtml } from "@/lib/cv/render";
 
 export const dynamicParams = false;
@@ -53,6 +54,11 @@ export default async function CountryTemplatePage({
   const path = countryTemplatePath(code);
   const arabic = isGulfCountry(code);
   const personalFields = PERSONAL_FIELD_ORDER.filter((field) => template.personalFields.includes(field));
+  const guide = guideForCountry(code);
+  const otherTemplates = [...COUNTRY_TEMPLATES]
+    .filter((candidate) => candidate.code !== template.code)
+    .sort((a, b) => Number(b.region === template.region) - Number(a.region === template.region))
+    .slice(0, 18);
 
   const faqs = [
     {
@@ -241,14 +247,21 @@ export default async function CountryTemplatePage({
           These are common local conventions, not legal or immigration advice. Choose what you are comfortable
           sharing.
         </p>
+        {guide ? (
+          <p className="mt-4 text-sm">
+            Want the full walkthrough?{" "}
+            <Link href={cvGuidePath(guide.slug)} className="font-medium text-primary hover:underline">
+              Read the {template.name} CV guide
+            </Link>
+            .
+          </p>
+        ) : null}
       </section>
 
       <section className="mt-12">
         <h2 className="text-lg font-semibold tracking-tight">Other country templates</h2>
         <div className="mt-4 flex flex-wrap gap-2">
-          {COUNTRY_TEMPLATES.filter((candidate) => candidate.code !== template.code)
-            .slice(0, 18)
-            .map((candidate) => (
+          {otherTemplates.map((candidate) => (
               <Link
                 key={candidate.code}
                 href={countryTemplatePath(candidate.code)}
