@@ -113,7 +113,6 @@ export function DocumentOs() {
   const [docs, setDocs] = useState<WorkspaceDoc[]>([]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [analysing, setAnalysing] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const selected = useMemo(() => docs.find((doc) => doc.key === selectedKey) ?? docs[0] ?? null, [docs, selectedKey]);
 
@@ -139,7 +138,6 @@ export function DocumentOs() {
 
   async function addFiles(files: File[]) {
     if (files.length === 0) return;
-    setNotice(null);
     setAnalysing(true);
     const prepared = await Promise.all(
       files.map(async (file) => ({ key: crypto.randomUUID(), file, data: await readBase64(file) })),
@@ -316,11 +314,6 @@ export function DocumentOs() {
             hint="PDF, DOCX, XLSX, CSV, TXT or an image — up to 8 files, 25 MB each"
           />
         </div>
-        {notice ? (
-          <p role="alert" className="mt-3 text-xs text-destructive">
-            {notice}
-          </p>
-        ) : null}
       </section>
 
       {docs.length === 0 ? (

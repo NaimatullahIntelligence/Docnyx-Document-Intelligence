@@ -34,13 +34,16 @@ environment flags are configured — no live keys, no charges, no paid accounts.
      `docs/architecture/processing-scale.md`.
 
    Stage 1 re-audit and report: `docs/architecture/stage-1-report.md`.
-   Stage 2 is not started.
-2. **Stage 2 — Growth + flagship (after the Stage 1 re-audit).**
+2. **Stage 2 — Growth + flagship. Complete** — see
+   `docs/architecture/stage-2-report.md`.
    - 2A. Internal-link and structured-data pass on country/tool pages.
+     **Complete.**
    - 2B. Gulf/South Asia/Europe CV guides library feeding country templates.
+     **Complete** — 16 markets, 6 with full Arabic sections.
    - 2C. Flagship Autonomous Document OS (intake → OCR → classify → extract →
-     automate with explicit user approval).
-   - 2D. Arabic-first bilingual wedge deepening.
+     automate with explicit user approval). **Complete.**
+   - 2D. Arabic-first bilingual wedge deepening. **Complete** — bilingual shell
+     and Arabic SEO; full i18n remains a follow-up.
 3. **Stage 3 — Payment system code (build now, activate at launch).**
    Entitlements model, plan-limit enforcement, provider-agnostic checkout
    adapter behind env flags (test mode only), billing webhook handling, and an
