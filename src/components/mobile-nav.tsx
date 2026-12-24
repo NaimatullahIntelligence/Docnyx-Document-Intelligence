@@ -17,6 +17,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useDirection } from "@/components/direction";
 
 const LINKS = [
+  { href: "/os", label: "Document workspace" },
   { href: "/tools", label: "All tools" },
   { href: "/cv", label: "CV & career" },
   { href: "/guides", label: "CV guides" },

@@ -1,0 +1,157 @@
+/**
+ * Document OS (2C) smoke test — deterministic classification, field extraction
+ * and action planning. No dev server or AI provider required.
+ */
+import {
+  DOC_TYPE_LABELS,
+  analyzeOsDocument,
+  classifyDocument,
+  detectLanguage,
+  extractFields,
+  type DocType,
+} from "../src/lib/os/classify";
+
+const fail: (message: string) => never = (message) => {
+  throw new Error(message);
+};
+
+const invoice = `INVOICE
+Invoice No: INV-2026-0042
+Bill To: Acme Trading LLC
+Date: 12 March 2026
+Due Date: 12 April 2026
+Subtotal 4,500.00 AED
+VAT 5% 225.00 AED
+Total Due 4,725.00 AED
+Payment terms: 30 days
+TRN: 100234567800003
+IBAN AE070331234567890123456
+Email: accounts@acme.example`;
+
+const cv = `Amina Haddad
+Senior Data Engineer
+Curriculum Vitae
+PROFESSIONAL SUMMARY
+Seven years building data pipelines.
+WORK EXPERIENCE
+Senior Data Engineer | Northwind | 2021 - 2024
+EDUCATION
+MSc Data Engineering, Imperial College London, 2019
+SKILLS
+Python, SQL, Kafka`;
+
+const contract = `SERVICE AGREEMENT
+This agreement is made between the parties. The party of the first part hereby agrees
+to the terms and conditions set out below. Governing law: England and Wales.
+Signature: ______________________`;
+
+const bank = `BANK STATEMENT
+Statement period: 1 January 2026 to 31 January 2026
+Account number: 12345678
+Opening balance 1,000.00 GBP
+Closing balance 3,250.00 GBP
+IBAN GB33BUKB20201555555555`;
+
+const receipt = `RECEIPT
+Thank you for your purchase
+Card payment
+TOTAL 24.50 USD
+Cashier: Sam
+Change 0.50 USD`;
+
+const letter = `Dear Hiring Manager,
+I am writing to apply for the role. Please find my CV attached.
+Kind regards,
+Amina`;
+
+const notes = `MEETING NOTES
+Attendees: A, B, C
+Agenda: roadmap
+Action items:
+- Ship the workspace
+Next steps: review`;
+
+const unknown = `Lorem ipsum dolor sit amet, consectetur adipiscing elit.`;
+
+const cases: { name: string; text: string; expected: DocType }[] = [
+  { name: "invoice-march.pdf", text: invoice, expected: "invoice" },
+  { name: "amina-cv.pdf", text: cv, expected: "cv" },
+  { name: "service-agreement.pdf", text: contract, expected: "contract" },
+  { name: "january-statement.pdf", text: bank, expected: "bank" },
+  { name: "store-receipt.jpg", text: receipt, expected: "receipt" },
+  { name: "cover-letter.docx", text: letter, expected: "letter" },
+  { name: "meeting-notes.md", text: notes, expected: "notes" },
+  { name: "random.bin", text: unknown, expected: "unknown" },
+];
+
+for (const item of cases) {
+  const result = classifyDocument({ name: item.name, mime: "application/pdf", text: item.text });
+  if (result.type !== item.expected) {
+    fail(`classified ${item.name} as ${result.type} (${result.confidence}%), expected ${item.expected}`);
+  }
+  if (result.confidence < 20 || result.confidence > 96) fail(`confidence out of range for ${item.name}: ${result.confidence}`);
+  if (!DOC_TYPE_LABELS[result.type]) fail(`missing label for ${result.type}`);
+}
+
+const sheet = classifyDocument({ name: "budget.xlsx", mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", text: "" });
+if (sheet.type !== "spreadsheet" || sheet.confidence !== 95) fail("xlsx should classify as a spreadsheet with high confidence");
+const csv = classifyDocument({ name: "export.csv", mime: "text/csv", text: "a,b\n1,2" });
+if (csv.type !== "spreadsheet") fail("csv should classify as a spreadsheet");
+
+// Fields: extraction is deterministic and deduplicated.
+const fields = extractFields(invoice);
+const byLabel = new Map(fields.map((field) => [field.label, field]));
+if (!byLabel.get("Email")?.value.includes("accounts@acme.example")) fail("email was not extracted");
+if (!byLabel.get("IBAN")?.value.startsWith("AE07")) fail("IBAN was not extracted");
+if (!byLabel.get("Amounts")?.value.includes("4,725.00")) fail("amounts were not extracted");
+if (!byLabel.get("Tax / VAT number")?.value.includes("100234567800003")) fail("VAT/TRN was not extracted");
+if (fields.some((field) => !field.label || !field.value)) fail("a field is missing a label or value");
+const deduped = extractFields("Email: a@b.co Email: a@b.co");
+if (deduped.find((field) => field.label === "Email")?.value !== "a@b.co") fail("emails were not deduplicated");
+
+// Language detection.
+if (detectLanguage("Hello world, this is English.").language !== "en") fail("English detection failed");
+if (detectLanguage("هذه سيرة ذاتية باللغة العربية فقط").language !== "ar") fail("Arabic detection failed");
+if (detectLanguage("CV سيرة ذاتية experience خبرة education تعليم skills مهارات").language !== "mixed") {
+  fail("mixed-language detection failed");
+}
+if (detectLanguage("").language !== "unknown") fail("empty text should have unknown language");
+
+// Suggestions by document type.
+const analysis = analyzeOsDocument({ name: "invoice-march.pdf", text: invoice, mime: "application/pdf", pages: 2 });
+if (analysis.type !== "invoice") fail("full analysis did not classify the invoice");
+if (analysis.stats.words === 0) fail("full analysis counted no words");
+const ids = new Set(analysis.suggestions.map((suggestion) => suggestion.id));
+for (const id of ["to-word", "summarize", "tables", "fields"]) {
+  if (!ids.has(id)) fail(`invoice suggestions are missing ${id}`);
+}
+
+const scanned = analyzeOsDocument({ name: "scan.pdf", text: "", mime: "application/pdf", pages: 1, needsOcr: true });
+if (scanned.suggestions[0]?.kind !== "ocr") fail("a scanned PDF should put OCR first");
+if (scanned.suggestions[0]?.op !== "ocrPdf") fail("a scanned PDF should use the ocrPdf operation");
+
+const image = analyzeOsDocument({ name: "photo.png", text: "", mime: "image/png", pages: 1, needsOcr: true });
+if (image.suggestions[0]?.op !== "ocrImage") fail("an image should use the ocrImage operation");
+if (!image.suggestions.some((suggestion) => suggestion.op === "imagesToPdf")) fail("an image should suggest making a PDF");
+
+const cvAnalysis = analyzeOsDocument({ name: "amina-cv.pdf", text: cv, mime: "application/pdf", pages: 1 });
+if (!cvAnalysis.suggestions.some((suggestion) => suggestion.kind === "cv")) fail("a CV should suggest a CV import action");
+
+// Every navigational suggestion points at a real internal path and every
+// client-executed suggestion has an endpoint + op.
+const analysed = [analysis, scanned, image, cvAnalysis];
+for (const item of analysed) {
+  for (const suggestion of item.suggestions) {
+    if (suggestion.href && !suggestion.href.startsWith("/")) fail(`suggestion href is not internal: ${suggestion.href}`);
+    if (!suggestion.href && (!suggestion.endpoint || !suggestion.op)) {
+      fail(`suggestion ${suggestion.id} has neither a link nor an endpoint/op`);
+    }
+    if (suggestion.endpoint && !["convert", "intelligence", "ocr", "cv"].includes(suggestion.endpoint)) {
+      fail(`suggestion ${suggestion.id} uses an unknown endpoint: ${suggestion.endpoint}`);
+    }
+  }
+}
+
+console.log(
+  `os ok: ${cases.length} documents classified, ${fields.length} invoice fields, ${analysed.reduce((acc, item) => acc + item.suggestions.length, 0)} suggestions across 4 samples`,
+);

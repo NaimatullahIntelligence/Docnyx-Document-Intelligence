@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const PRODUCT = [
+  { href: "/os", label: "Document workspace" },
   { href: "/tools", label: "All tools" },
   { href: "/cv", label: "CV & career" },
   { href: "/chat", label: "AI chat" },

@@ -112,6 +112,15 @@ export const PAGE_SEO = {
     changeFrequency: "monthly",
     priority: 0.7,
   },
+  os: {
+    path: "/os",
+    title: "Document Workspace — One Pipeline for Every Document",
+    description:
+      "Drop a document once: DOCNYX extracts text, classifies it, pulls out fields and suggests the next action — convert, OCR, summarize, extract tables or turn a CV into an editable draft. Every step is yours to approve.",
+    keywords: ["document workspace", "document pipeline", "document intelligence", "ocr workspace", "document automation"],
+    changeFrequency: "weekly",
+    priority: 0.8,
+  },
   chat: {
     path: "/chat",
     title: "AI Document Chat — Ask Questions About Your Files",
@@ -349,6 +358,7 @@ export const PUBLIC_PAGES: SeoEntry[] = [
   PAGE_SEO.tools,
   PAGE_SEO.cv,
   PAGE_SEO.guides,
+  PAGE_SEO.os,
   ...Object.values(CV_PAGES),
   ...COUNTRY_TEMPLATE_SEO,
   ...CV_GUIDE_SEO,

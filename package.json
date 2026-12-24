@@ -28,6 +28,7 @@
     "smoke:fidelity": "bun run scripts/fidelity-smoke.ts",
     "smoke:scale": "bun run scripts/scale-smoke.ts",
     "smoke:guides": "bun run scripts/guides-smoke.ts",
+    "smoke:os": "bun run scripts/os-smoke.ts",
     "smoke:marks": "bun run scripts/marks-smoke.ts"
   },
   "dependencies": {
