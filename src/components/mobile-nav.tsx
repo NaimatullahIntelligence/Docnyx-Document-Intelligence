@@ -15,16 +15,17 @@ import {
 import { DirectionToggle } from "@/components/direction-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useDirection } from "@/components/direction";
+import { T } from "@/components/i18n/text";
 
 const LINKS = [
-  { href: "/os", label: "Document workspace" },
-  { href: "/tools", label: "All tools" },
-  { href: "/cv", label: "CV & career" },
-  { href: "/guides", label: "CV guides" },
-  { href: "/chat", label: "AI chat" },
-  { href: "/library", label: "My documents" },
-  { href: "/automations", label: "Automations" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/os", key: "nav.os" as const },
+  { href: "/tools", key: "nav.tools" as const },
+  { href: "/cv", key: "nav.cv" as const },
+  { href: "/guides", key: "nav.guides" as const },
+  { href: "/chat", key: "nav.chat" as const },
+  { href: "/library", key: "nav.library" as const },
+  { href: "/automations", key: "nav.automations" as const },
+  { href: "/pricing", key: "nav.pricing" as const },
 ];
 
 export function MobileNav({ signedIn = false }: { signedIn?: boolean }) {
@@ -59,7 +60,7 @@ export function MobileNav({ signedIn = false }: { signedIn?: boolean }) {
               onClick={() => setOpen(false)}
               className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
             >
-              {link.label}
+              <T k={link.key} />
             </Link>
           ))}
         </nav>
@@ -74,19 +75,19 @@ export function MobileNav({ signedIn = false }: { signedIn?: boolean }) {
           {signedIn ? (
             <Button asChild variant="outline" className="w-full">
               <Link href="/library" onClick={() => setOpen(false)}>
-                Open my documents
+                <T k="nav.library" />
               </Link>
             </Button>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <Button asChild variant="outline">
                 <Link href="/auth/sign-in" onClick={() => setOpen(false)}>
-                  Sign in
+                  <T k="account.signIn" />
                 </Link>
               </Button>
               <Button asChild>
                 <Link href="/auth/sign-up" onClick={() => setOpen(false)}>
-                  Sign up
+                  <T k="account.signUp" />
                 </Link>
               </Button>
             </div>

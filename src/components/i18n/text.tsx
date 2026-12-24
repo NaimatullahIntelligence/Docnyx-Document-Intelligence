@@ -1,0 +1,21 @@
+"use client";
+
+import { useCallback } from "react";
+import { useDirection } from "@/components/direction";
+import { langFromDirection, t, type StringKey } from "@/lib/i18n/strings";
+
+export function useT() {
+  const { direction } = useDirection();
+  const lang = langFromDirection(direction);
+  return useCallback((key: StringKey) => t(lang, key), [lang]);
+}
+
+/**
+ * Renders a string from the bilingual dictionary. Place inside the
+ * DirectionProvider tree (the app root provides one). Defaults to English
+ * during SSR, then switches to Arabic when the stored preference is RTL.
+ */
+export function T({ k }: { k: StringKey }) {
+  const translate = useT();
+  return <>{translate(k)}</>;
+}

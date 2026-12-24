@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { JsonLd } from "@/components/json-ld";
+import { T } from "@/components/i18n/text";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { breadcrumbSchema, itemListSchema } from "@/lib/structured-data";
 import { PAGE_SEO, buildMetadata } from "@/lib/seo";
@@ -43,8 +44,8 @@ export default function GuidesPage() {
           { label: "CV guides" },
         ]}
         eyebrow="CV & career"
-        title="CV guides by country"
-        description="Practical guidance for writing a CV that fits a specific job market: structure, photo and personal-detail conventions, paper size, length, ATS tips and common mistakes. Every guide links to a free, editable template for that market."
+        title={<T k="guides.title" />}
+        description={<T k="guides.description" />}
         actions={
           <Link
             href="/cv/templates"

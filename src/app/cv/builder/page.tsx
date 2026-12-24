@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { and, eq } from "drizzle-orm";
 import { CvBuilder } from "@/components/cv/cv-builder";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { T } from "@/components/i18n/text";
 import { CV_TEMPLATES_BY_ID } from "@/lib/cv/templates";
 import { hasCountryTemplate, isCountryTemplateId, resolveTemplate } from "@/lib/cv/country-templates";
 import { cvDocumentSchema } from "@/lib/cv/schema";
@@ -56,8 +57,8 @@ export default async function CvBuilderPage({
           { label: "CV & career", href: "/cv" },
           { label: "Builder" },
         ]}
-        title="CV builder"
-        description="Write your CV once, keep every version, and export it as PDF or Word. Nothing is sent to an AI provider unless you explicitly ask for it."
+        title={<T k="builder.title" />}
+        description={<T k="builder.description" />}
         actions={
           <Link
             href="/cv/versions"

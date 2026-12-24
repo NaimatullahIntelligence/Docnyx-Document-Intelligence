@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { JsonLd } from "@/components/json-ld";
+import { T } from "@/components/i18n/text";
 import { FavoriteToggle } from "@/components/favorite-toggle";
 import { RecentTools } from "@/components/recent-tools";
 import { PageHeader, PageShell } from "@/components/page-header";
@@ -25,8 +26,8 @@ export default function ToolsPage() {
         ]}
       />
       <PageHeader
-        title="All document tools"
-        description={`${TOOLS.length} working tools for converting, digitising, analysing and comparing documents. Pick a tool, drop a file, download the result.`}
+        title={<T k="tools.title" />}
+        description={<T k="tools.description" />}
       />
 
       <RecentTools className="mt-8 empty:hidden" />
@@ -52,7 +53,7 @@ export default function ToolsPage() {
                       <p className="mt-1 text-sm text-muted-foreground">{tool.tagline}</p>
                       {tool.requiresAi ? (
                         <Badge variant="outline" className="mt-3 w-fit text-2xs">
-                          AI provider required
+                          <T k="tools.aiRequired" />
                         </Badge>
                       ) : null}
                     </Link>

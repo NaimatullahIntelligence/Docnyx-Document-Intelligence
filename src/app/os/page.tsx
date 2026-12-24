@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/json-ld";
+import { T } from "@/components/i18n/text";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { DocumentOs } from "@/components/document-os/document-os";
 import { breadcrumbSchema, faqPageSchema, webApplicationSchema } from "@/lib/structured-data";
@@ -57,8 +58,8 @@ export default function DocumentOsPage() {
           { label: "Document workspace" },
         ]}
         eyebrow="Document OS"
-        title="One workspace, every document"
-        description="Drop a file once. The workspace extracts the text, works out what the document is, pulls out fields and suggests what to do next. You approve each step, and results stay in one place — no re-uploading between tools."
+        title={<T k="os.title" />}
+        description={<T k="os.description" />}
         actions={
           <>
             <Button asChild size="lg">

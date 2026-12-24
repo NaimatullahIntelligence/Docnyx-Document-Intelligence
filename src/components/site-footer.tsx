@@ -1,36 +1,38 @@
 import Link from "next/link";
+import { T } from "@/components/i18n/text";
+import type { StringKey } from "@/lib/i18n/strings";
 
 const PRODUCT = [
-  { href: "/os", label: "Document workspace" },
-  { href: "/tools", label: "All tools" },
-  { href: "/cv", label: "CV & career" },
-  { href: "/chat", label: "AI chat" },
-  { href: "/automations", label: "Automations" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/os", key: "nav.os" as const },
+  { href: "/tools", key: "nav.tools" as const },
+  { href: "/cv", key: "nav.cv" as const },
+  { href: "/chat", key: "nav.chat" as const },
+  { href: "/automations", key: "nav.automations" as const },
+  { href: "/pricing", key: "nav.pricing" as const },
 ];
 
 const CV_LINKS = [
-  { href: "/cv/builder", label: "CV builder" },
-  { href: "/cv/templates", label: "Templates" },
-  { href: "/guides", label: "CV guides" },
-  { href: "/cv/import", label: "Import a CV" },
-  { href: "/cv/job-match", label: "Job matcher" },
-  { href: "/cv/cover-letter", label: "Cover letters" },
+  { href: "/cv/builder", key: "cv.builder" as const },
+  { href: "/cv/templates", key: "cv.templates" as const },
+  { href: "/guides", key: "nav.guides" as const },
+  { href: "/cv/import", key: "cv.importLink" as const },
+  { href: "/cv/job-match", key: "cv.jobMatch" as const },
+  { href: "/cv/cover-letter", key: "cv.coverLetter" as const },
 ];
 
 const ACCOUNT = [
-  { href: "/library", label: "My documents" },
-  { href: "/auth/sign-in", label: "Sign in" },
-  { href: "/auth/sign-up", label: "Create account" },
-  { href: "/privacy", label: "Privacy" },
+  { href: "/library", key: "nav.library" as const },
+  { href: "/auth/sign-in", key: "account.signIn" as const },
+  { href: "/auth/sign-up", key: "account.signUp" as const },
+  { href: "/privacy", key: "account.privacy" as const },
 ];
 
 function FooterColumn({
   title,
   links,
 }: {
-  title: string;
-  links: { href: string; label: string }[];
+  title: React.ReactNode;
+  links: { href: string; key: StringKey }[];
 }) {
   return (
     <div>
@@ -42,7 +44,7 @@ function FooterColumn({
               href={link.href}
               className="rounded-sm text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              {link.label}
+              <T k={link.key} />
             </Link>
           </li>
         ))}
@@ -72,22 +74,19 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Document intelligence for people who work with documents every day.
-              Convert, OCR, analyse and ask questions with evidence.
+              <T k="footer.tagline" />
             </p>
           </div>
 
-          <FooterColumn title="Product" links={PRODUCT} />
-          <FooterColumn title="CV & career" links={CV_LINKS} />
-          <FooterColumn title="Account" links={ACCOUNT} />
+          <FooterColumn title={<T k="footer.product" />} links={PRODUCT} />
+          <FooterColumn title={<T k="footer.cv" />} links={CV_LINKS} />
+          <FooterColumn title={<T k="footer.account" />} links={ACCOUNT} />
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} DOCNYX. All rights reserved.</p>
           <p className="max-w-xl text-start sm:text-end">
-            Files are processed for your request only and are not used to train
-            models. Electronic signatures and legally recognised digital
-            signatures are not interchangeable.
+            <T k="footer.note" />
           </p>
         </div>
       </div>

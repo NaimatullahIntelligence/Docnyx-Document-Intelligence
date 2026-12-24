@@ -3,7 +3,7 @@ export type ArabicSeo = {
   description: string;
 };
 
-export const ARABIC_FLAGSHIP: Record<"home" | "cv" | "ocr" | "pdf-to-word", ArabicSeo> = {
+export const ARABIC_FLAGSHIP: Record<"home" | "cv" | "guides" | "os" | "ocr" | "pdf-to-word", ArabicSeo> = {
   home: {
     title: "DOCNYX — منصة ذكية لمعالجة المستندات",
     description:
@@ -13,6 +13,16 @@ export const ARABIC_FLAGSHIP: Record<"home" | "cv" | "ocr" | "pdf-to-word", Arab
     title: "أدوات السيرة الذاتية والمسار المهني",
     description:
       "أنشئ سيرة ذاتية احترافية، وراجعها من حيث الوضوح والأدلة، وقارنها بوصف الوظيفة، واكتب خطاب تقديم — كل ذلك داخل DOCNYX.",
+  },
+  guides: {
+    title: "أدلة السيرة الذاتية حسب الدولة — كيف تكتب سيرة ذاتية لكل سوق",
+    description:
+      "إرشادات عملية للسيرة الذاتية حسب الدولة: البنية، والصورة والبيانات الشخصية، ومقاس الورق، والطول، ونصائح أنظمة التتبع، وأخطاء شائعة، مع قالب مجاني قابل للتعديل لكل سوق.",
+  },
+  os: {
+    title: "مساحة المستندات — مسار واحد لكل مستند | DOCNYX",
+    description:
+      "أسقط المستند مرة واحدة: استخرج النص، وحدّد نوع المستند، واستخرج الحقول، واقترح الخطوة التالية — تحويل أو OCR أو تلخيص أو استخراج جداول أو تحويل السيرة إلى مسودة قابلة للتعديل.",
   },
   ocr: {
     title: "التعرّف الضوئي على النصوص — عربي وإنجليزي",

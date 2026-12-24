@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { JsonLd } from "@/components/json-ld";
+import { T } from "@/components/i18n/text";
 import { PAGE_SEO, buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema, webApplicationSchema } from "@/lib/structured-data";
 import { CV_GUIDES, cvGuidePath } from "@/lib/guides/cv-guides";
@@ -124,23 +125,21 @@ export default function CvHubPage() {
             Honest by design
           </Badge>
           <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-display">
-            CV and career
+            <T k="cv.title" />
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            Everything needed to write an honest, well-structured CV and check it
-            against a real job description. Suggestions are always labelled as
-            suggestions, and nothing is ever invented on your behalf.
+            <T k="cv.description" />
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
           <Button asChild size="lg">
             <Link href="/cv/builder">
-              Start building
+              <T k="cv.start" />
               <ArrowRight className="size-4 rtl:rotate-180" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/cv/import">Import a CV</Link>
+            <Link href="/cv/import"><T k="cv.import" /></Link>
           </Button>
         </div>
       </div>
@@ -177,14 +176,13 @@ export default function CvHubPage() {
       <section className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">CV guides by country</h2>
+            <h2 className="text-2xl font-semibold tracking-tight"><T k="cv.guidesHeading" /></h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Local conventions for photo, personal details, paper size, length and ATS screening — with a free template
-              for each market.
+              <T k="cv.guidesDesc" />
             </p>
           </div>
           <Link href="/guides" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-            All guides <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+            <T k="cv.allGuides" /> <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
           </Link>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">

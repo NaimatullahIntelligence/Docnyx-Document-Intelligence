@@ -6,14 +6,16 @@ import { DirectionToggle } from "@/components/direction-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MobileNav } from "@/components/mobile-nav";
 import { CommandPaletteTrigger } from "@/components/command-palette";
+import { T } from "@/components/i18n/text";
 import { auth } from "@/lib/auth";
 
 const NAV = [
-  { href: "/tools", label: "All tools" },
-  { href: "/cv", label: "CV & career" },
-  { href: "/chat", label: "AI chat" },
-  { href: "/automations", label: "Automations" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/tools", key: "nav.tools" as const },
+  { href: "/cv", key: "nav.cv" as const },
+  { href: "/guides", key: "nav.guides" as const },
+  { href: "/chat", key: "nav.chat" as const },
+  { href: "/automations", key: "nav.automations" as const },
+  { href: "/pricing", key: "nav.pricing" as const },
 ];
 
 export async function SiteHeader() {
@@ -45,7 +47,7 @@ export async function SiteHeader() {
               href={item.href}
               className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
             >
-              {item.label}
+              <T k={item.key} />
             </Link>
           ))}
         </nav>
@@ -62,7 +64,9 @@ export async function SiteHeader() {
             <AccountMenu signedIn={signedIn} />
           </div>
           <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href="/tools">Open a document</Link>
+            <Link href="/tools">
+              <T k="nav.open" />
+            </Link>
           </Button>
           <MobileNav signedIn={signedIn} />
         </div>

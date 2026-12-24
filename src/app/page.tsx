@@ -21,6 +21,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { JsonLd } from "@/components/json-ld";
+import { T } from "@/components/i18n/text";
 import { HeroUpload } from "@/components/hero-upload";
 import { RecentTools } from "@/components/recent-tools";
 import { TOOLS, TOOLS_BY_SLUG, CATEGORY_LABELS } from "@/lib/tools/catalog";
@@ -120,48 +121,46 @@ export default function Home() {
           <div className="min-w-0">
             <Badge variant="outline" className="gap-1.5 border-border bg-background px-3 py-1">
               <BadgeCheck className="size-3.5 text-primary" />
-              Document intelligence, not just conversion
+              <T k="home.badge" />
             </Badge>
             <h1 className="mt-6 text-display font-semibold tracking-tight">
-              Read, understand and transform{" "}
-              <span className="text-primary">any document</span>
+              <T k="home.titleLead" />{" "}
+              <span className="text-primary"><T k="home.titleAccent" /></span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              DOCNYX converts PDFs, OCRs scanned pages, extracts structured data and
-              answers questions with page-level citations — with first-class Arabic
-              and English support.
+              <T k="home.description" />
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <Link href="/tools">
-                  Explore all tools
+                  <T k="home.ctaTools" />
                   <ArrowRight className="size-4 rtl:rotate-180" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/chat">Ask your document</Link>
+                <Link href="/chat"><T k="home.ctaChat" /></Link>
               </Button>
             </div>
             <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
                 <ShieldCheck className="size-4 text-success" aria-hidden="true" />
-                No sign-up required
+                <T k="home.noSignup" />
               </li>
               <li className="flex items-center gap-2">
                 <Lock className="size-4 text-success" aria-hidden="true" />
-                Files never used for training
+                <T k="home.noTraining" />
               </li>
               <li className="flex items-center gap-2">
                 <Zap className="size-4 text-success" aria-hidden="true" />
-                Instant processing
+                <T k="home.instant" />
               </li>
             </ul>
           </div>
 
           <div className="min-w-0">
             <div className="mb-3 flex items-center justify-between text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              <span>Try it now</span>
-              <span>No sign-up</span>
+              <span><T k="home.tryNow" /></span>
+              <span><T k="home.noSignup" /></span>
             </div>
             <HeroUpload />
           </div>
@@ -176,15 +175,15 @@ export default function Home() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              Popular document tools
+              <T k="home.popular" />
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Every tool is a working app, not an article about one.
+              <T k="home.popularDesc" />
             </p>
           </div>
           <Button asChild variant="ghost">
             <Link href="/tools">
-              All {TOOLS.length} tools
+              <T k="home.allTools" />
               <ArrowRight className="size-4 rtl:rotate-180" />
             </Link>
           </Button>
@@ -221,11 +220,10 @@ export default function Home() {
         <div className="container-page section-space">
           <div className="max-w-2xl">
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              Built for the whole document lifecycle
+              <T k="home.lifecycle" />
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Conversion is the entry point. The intelligence layer is where DOCNYX
-              earns its keep.
+              <T k="home.lifecycleDesc" />
             </p>
           </div>
 
