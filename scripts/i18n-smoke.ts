@@ -33,6 +33,7 @@ const SAME_IN_BOTH = new Set([
   "pricing.comparisonFeature3",
   "pricing.faqChangePlanAnswer",
   "account.deleteBody",
+  "relativeTime.onDate",
   "checkout.paymentBody",
   "account.deleteConfirmBody",
   "account.languageEnglish",
