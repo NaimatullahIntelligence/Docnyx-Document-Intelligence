@@ -5,6 +5,7 @@ import { mergePdfs, splitPdf, compressPdf, addWatermark, addPageNumbers, extract
 import { renderPdfPages } from "../src/lib/pdf/render";
 import { pdfToDocx } from "../src/lib/pdf/docx";
 import { pdfToWorkbook } from "../src/lib/pdf/xlsx";
+import { parseSheetFile } from "../src/lib/sheets/analyze";
 
 async function makeSample(): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -145,6 +146,19 @@ async function main() {
     throw new Error("offset JPEG must embed into a 1-page PDF");
   }
   console.log("pooled-offset JPEG embeds ok, source byteOffset:", jpg.byteOffset);
+
+  // --- Stage 7G byteOffset sweep regression ---
+  const makeOffsetView = (data: Uint8Array): Uint8Array => {
+    const pool = new Uint8Array(data.length + 16);
+    pool.set(data, 8);
+    return pool.subarray(8, 8 + data.length);
+  };
+  const offsetLoaded = await PDFDocument.load(makeOffsetView(sample));
+  if (offsetLoaded.getPageCount() !== 2) throw new Error("offset PDF must load");
+  const offsetSheets = parseSheetFile(makeOffsetView(xlsx), "offset.xlsx");
+  if (offsetSheets.length === 0) throw new Error("offset XLSX must parse");
+  console.log("byteOffset sweep: offset PDF load + XLSX parse ok");
+
 
 
 }

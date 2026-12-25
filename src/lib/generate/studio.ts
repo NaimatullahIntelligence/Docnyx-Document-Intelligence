@@ -640,7 +640,7 @@ async function buildPdf(spec: GenerationSpec): Promise<Uint8Array> {
 
   for (const chart of spec.charts ?? []) {
     if (!chart.values.length) continue;
-    const png = await doc.embedPng(await renderChartPng(chart, theme));
+    const png = await doc.embedPng(Uint8Array.from(await renderChartPng(chart, theme)));
     const imageWidth = width - margin * 2;
     const imageHeight = (imageWidth * CHART_HEIGHT) / CHART_WIDTH;
     if (y < margin + imageHeight + 24) newPage();
