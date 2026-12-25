@@ -438,19 +438,24 @@ function fitPage(flow: FlowItem[], usableHeightPt: number): { afterScale: number
     );
   if (process.env.DEBUG_FIT) {
     console.error(
-      `[fit] estimated ${total(1, 1).toFixed(1)}pt vs usable ${usableHeightPt.toFixed(1)}pt`,
+      `[fit] estimated ${total(1, 1).toFixed(1)}pt vs usable ${usableHeightPt.toFixed(1)}pt, floor ${total(0.4, 0).toFixed(1)}pt`,
     );
   }
-  if (total(1, 1) <= usableHeightPt + 0.5) return { afterScale: 1, lineScale: 1 };
+  // Safety margin: renderers substitute fonts with slightly taller metrics
+  // than the estimate (LibreOffice vs Word), which used to spill the footer
+  // onto page 2 even when the estimate fit exactly. Fit to 94% of the usable
+  // height so a one-page letter stays one page in both renderers.
+  const targetHeightPt = usableHeightPt * 0.94;
+  if (total(1, 1) <= targetHeightPt + 0.5) return { afterScale: 1, lineScale: 1 };
 
   let afterScale = 1;
   for (let candidate = 1; candidate >= 0.4; candidate -= 0.05) {
     afterScale = candidate;
-    if (total(candidate, 1) <= usableHeightPt + 0.5) return { afterScale, lineScale: 1 };
+    if (total(candidate, 1) <= targetHeightPt + 0.5) return { afterScale, lineScale: 1 };
   }
   afterScale = 0.4;
   for (let candidate = 1; candidate >= 0; candidate -= 0.05) {
-    if (total(afterScale, candidate) <= usableHeightPt + 0.5) {
+    if (total(afterScale, candidate) <= targetHeightPt + 0.5) {
       return { afterScale, lineScale: candidate };
     }
   }

@@ -38,7 +38,17 @@ async function renderedPages(docx: Uint8Array): Promise<number | null> {
   try {
     execFileSync(
       "soffice",
-      ["--headless", "--convert-to", "pdf", "--outdir", dir, docxPath],
+      [
+        "--headless",
+        // Isolated profile: the default one may be unwritable in sandboxes,
+        // which silently turned this render check into a no-op.
+        `-env:UserInstallation=file://${path.join(dir, "lo-profile")}`,
+        "--convert-to",
+        "pdf",
+        "--outdir",
+        dir,
+        docxPath,
+      ],
       { stdio: "ignore", timeout: 180000 },
     );
     const doc = (await openPdf(new Uint8Array(readFileSync(path.join(dir, "out.pdf"))))) as unknown as {

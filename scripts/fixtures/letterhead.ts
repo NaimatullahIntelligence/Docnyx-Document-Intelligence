@@ -13,13 +13,16 @@ async function makeJpeg(
   width: number,
   height: number,
   draw: (ctx: ReturnType<ReturnType<typeof createCanvas>["getContext"]>) => void,
-): Promise<Buffer> {
+): Promise<Uint8Array> {
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, width, height);
   draw(ctx);
-  return Buffer.from(await canvas.encode("jpeg", 92));
+  // Copy into a fresh Uint8Array: a pooled Buffer slice carries a byteOffset
+  // that pdf-lib's JPEG embedder ignores, so it would read pool garbage and
+  // fail with "SOI not found in JPEG" depending on the runtime.
+  return Uint8Array.from(await canvas.encode("jpeg", 92));
 }
 
 /**
