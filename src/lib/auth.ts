@@ -73,6 +73,11 @@ export const auth = betterAuth({
       });
     },
   },
+  session: {
+    // Explicit rather than implicit: 7-day sessions, refreshed daily.
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
+  },
   baseURL: {
     allowedHosts,
     fallback: process.env.BETTER_AUTH_URL,
