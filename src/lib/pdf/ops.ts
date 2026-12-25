@@ -272,3 +272,62 @@ export async function removeMetadata(bytes: Uint8Array): Promise<Uint8Array> {
   return doc.save({ useObjectStreams: true });
 }
 
+
+/** Crop every page by margins in points (72pt = 1 inch). */
+export async function cropPdf(
+  bytes: Uint8Array,
+  margins: { top: number; right: number; bottom: number; left: number },
+): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  for (const page of doc.getPages()) {
+    const { width, height } = page.getSize();
+    const x = Math.max(0, margins.left);
+    const y = Math.max(0, margins.bottom);
+    const w = width - x - Math.max(0, margins.right);
+    const h = height - y - Math.max(0, margins.top);
+    if (w < 36 || h < 36) {
+      throw new PdfError("Crop margins are too large for this page size. Reduce the margins and retry.", "bad_crop");
+    }
+    page.setCropBox(x, y, w, h);
+    page.setMediaBox(x, y, w, h);
+  }
+  return doc.save({ useObjectStreams: true });
+}
+
+/** Reorder pages into the given 1-based order; every page exactly once. */
+export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  const total = doc.getPageCount();
+  const seen = new Set(order);
+  if (order.length !== total || seen.size !== total || order.some((n) => n < 1 || n > total)) {
+    throw new PdfError(`Page order must list every page exactly once. This PDF has ${total} page(s); example for 3 pages: 3,1,2.`, "bad_range");
+  }
+  const out = await PDFDocument.create();
+  const copied = await out.copyPages(doc, order.map((n) => n - 1));
+  for (const page of copied) out.addPage(page);
+  return out.save({ useObjectStreams: true });
+}
+
+export type PdfMetadata = { title: string; author: string; subject: string; keywords: string };
+
+/** Read document metadata; empty string when a field is not set. */
+export async function readPdfMetadata(bytes: Uint8Array): Promise<PdfMetadata> {
+  const doc = await load(bytes);
+  return {
+    title: doc.getTitle() ?? "",
+    author: doc.getAuthor() ?? "",
+    subject: doc.getSubject() ?? "",
+    keywords: doc.getKeywords() ?? "",
+  };
+}
+
+/** Set document metadata fields that are provided (non-empty). */
+export async function writePdfMetadata(bytes: Uint8Array, meta: Partial<PdfMetadata>): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  if (meta.title) doc.setTitle(meta.title.slice(0, 300));
+  if (meta.author) doc.setAuthor(meta.author.slice(0, 300));
+  if (meta.subject) doc.setSubject(meta.subject.slice(0, 500));
+  if (meta.keywords) doc.setKeywords(meta.keywords.split(",").map((k) => k.trim()).filter(Boolean).slice(0, 20));
+  doc.setModificationDate(new Date());
+  return doc.save({ useObjectStreams: true });
+}

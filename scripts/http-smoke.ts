@@ -119,6 +119,14 @@ if (process.env.DOCNYX_RATE_LIMIT_TEST === "1") {
   check("convert removePages all pages rejected 422", removeAll.status === 422, String(removeAll.status));
   const removeBad = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "removePages", files: [{ name: "merged.pdf", data: mergedData }], options: { pages: "99" } }) });
   check("convert removePages invalid page rejected 422", removeBad.status === 422, String(removeBad.status));
+  const cropped = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "cropPdf", files: [{ name: "merged.pdf", data: mergedData }], options: { top: 36, right: 36, bottom: 36, left: 36 } }) });
+  check("convert cropPdf 200 %PDF output", cropped.status === 200 && magic((cropped.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(cropped.status));
+  const reordered = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "reorderPages", files: [{ name: "merged.pdf", data: mergedData }], options: { order: "2,1" } }) });
+  check("convert reorderPages 200 %PDF output", reordered.status === 200 && magic((reordered.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(reordered.status));
+  const reorderBad = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "reorderPages", files: [{ name: "merged.pdf", data: mergedData }], options: { order: "1,1" } }) });
+  check("convert reorderPages duplicate rejected 422", reorderBad.status === 422, String(reorderBad.status));
+  const metadata = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "pdfMetadata", files: [{ name: "merged.pdf", data: mergedData }], options: { title: "Smoke Title", author: "DOCNYX" } }) });
+  check("convert pdfMetadata 200 %PDF output", metadata.status === 200 && magic((metadata.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(metadata.status));
   const sheet = await req("/api/spreadsheets", {
     method: "POST",
     headers: { "content-type": "application/json" },

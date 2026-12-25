@@ -9,13 +9,17 @@ import {
   addPageNumbers,
   addWatermark,
   compressPdf,
+  cropPdf,
   extractPages,
   imagesToPdf,
   mergePdfs,
   parsePageRange,
+  readPdfMetadata,
   removePages,
+  reorderPages,
   rotatePdf,
   splitPdf,
+  writePdfMetadata,
   PdfError,
 } from "@/lib/pdf/ops";
 import { base64, clientInputError, type DecodedFile } from "@/lib/server/files";
@@ -300,6 +304,39 @@ async function executeOperation(
         fontSize: optNum(options, "fontSize", 42),
       });
       outputs.push({ name: "docnyx-watermarked.pdf", mime: "application/pdf", data: base64(pdf) });
+      break;
+    }
+    case "cropPdf": {
+      const margin = (key: string) => {
+        const value = optNum(options, key, 36);
+        if (!Number.isFinite(value) || value < 0 || value > 2000) throw new PdfError("Crop margins must be between 0 and 2000 points.", "bad_crop");
+        return value;
+      };
+      const pdf = await cropPdf(files[0].data, { top: margin("top"), right: margin("right"), bottom: margin("bottom"), left: margin("left") });
+      outputs.push({ name: "docnyx-cropped.pdf", mime: "application/pdf", data: base64(pdf) });
+      break;
+    }
+    case "reorderPages": {
+      const raw = optStr(options, "order", "").trim();
+      const order = raw.split(",").map((part) => Number(part.trim()));
+      if (!raw || order.some((n) => !Number.isInteger(n))) {
+        throw new PdfError("Enter the new page order as numbers, for example 3,1,2.", "bad_range");
+      }
+      const pdf = await reorderPages(files[0].data, order);
+      outputs.push({ name: "docnyx-reordered.pdf", mime: "application/pdf", data: base64(pdf) });
+      meta = { pages: order.length };
+      break;
+    }
+    case "pdfMetadata": {
+      const before = await readPdfMetadata(files[0].data);
+      const pdf = await writePdfMetadata(files[0].data, {
+        title: optStr(options, "title").trim() || undefined,
+        author: optStr(options, "author").trim() || undefined,
+        subject: optStr(options, "subject").trim() || undefined,
+        keywords: optStr(options, "keywords").trim() || undefined,
+      });
+      outputs.push({ name: "docnyx-metadata.pdf", mime: "application/pdf", data: base64(pdf) });
+      meta = { before };
       break;
     }
     default:
