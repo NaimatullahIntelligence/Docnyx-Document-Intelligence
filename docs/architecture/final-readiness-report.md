@@ -464,3 +464,37 @@ Verified: typecheck clean, full smokes
 (billing/guides/os/i18n/cv/marks/contract), `next build`
 succeeded. Not run and remaining pending decisions (itemised
 in the 6J brief) are unchanged.
+
+## Update 2026-12-25 (Stage 6Y): report refresh (6T–6X)
+
+| Chunk | Local commit | Patch |
+| --- | --- | --- |
+| 6T top-6 locks in README | `665a4da` | `docnyx-stage-6t.patch` |
+| 6U report with top-6 locks | `0d74f37` | `docnyx-stage-6u.patch` |
+| 6V README/docs refresh | `213bf2f` | `docnyx-stage-6v.patch` |
+| 6W report refresh 6T–6V | `941be15` | `docnyx-stage-6w.patch` |
+| 6X hardcoded confirmation | `5d7c048` | `docnyx-stage-6x.patch` |
+| 6Y this refresh | — | `docnyx-stage-6y.patch` |
+
+Push status reported by Alexandra: 6T `e597c86`, 6U `cdb15ae`,
+6V `b04e698`. 6W, 6X and this refresh are in her push queue,
+in order, single-commit incremental patches.
+
+Locks unchanged: **DOCNYX — Documents Intelligence
+(Documents OS)** with no full stop, Arabic
+**ذكاء المستندات (نظام تشغيل المستندات)**, approved top-6
+set 1B/2B/3A/4C/5B/6C, Oracle excluded, billing test-mode
+inert, no live charges, no production migration, deployment
+or publish, film paused by order.
+
+Ashu's master index latest announced **2269 keys** (2224
+superseded). Reconciliation waits for the actual EN+AR files
+and will use the latest complete pair only, then wire the 30
+aria-labels and `product_definition` keys; the dictionary
+still stands at **1121 keys in English and Arabic** covering
+the 1273 index by content.
+
+Verified: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract), `next build`
+succeeded. Not run and remaining pending decisions (itemised
+in the 6J brief) are unchanged.
