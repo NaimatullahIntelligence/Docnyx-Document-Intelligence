@@ -103,6 +103,25 @@ export default async function ToolPage({ params }: PageProps) {
         </p>
       </section>
 
+      <section className="mt-16 max-w-3xl">
+        <h2 className="text-lg font-semibold tracking-tight">Frequently asked questions</h2>
+        <dl className="mt-4 space-y-4">
+          {(
+            [
+              ["faq.whatIsQ", "faq.whatIsA"],
+              ["faq.ocrQ", "faq.ocrA"],
+              ["faq.convertHowQ", "faq.convertHowA"],
+              ["faq.helpQ", "faq.helpA"],
+            ] as const
+          ).map(([q, a]) => (
+            <div key={q}>
+              <dt className="text-sm font-medium text-foreground"><T k={q} /></dt>
+              <dd className="mt-1 text-sm text-muted-foreground"><T k={a} /></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <section className="mt-10 max-w-3xl rounded-xl border bg-muted/30 p-5">
         <h2 className="text-base font-semibold tracking-tight text-foreground">Working on a CV?</h2>
         <p className="mt-1 text-sm text-muted-foreground">

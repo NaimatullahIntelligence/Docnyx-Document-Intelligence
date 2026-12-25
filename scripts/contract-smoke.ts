@@ -201,3 +201,13 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   if (!os.includes('{ label: "Home", href: "/" }')) fail("os schema label stays plain");
   console.log("crumbs 9C: labelKey dictionary wiring, schema labels plain");
 }
+
+// --- Stage 9E: tool FAQ wiring ---
+{
+  const tool = readFileSync("src/app/tools/[slug]/page.tsx", "utf8");
+  for (const k of ["faq.whatIsQ", "faq.ocrQ", "faq.convertHowQ", "faq.helpQ"]) {
+    if (!tool.includes(k)) fail(`tool faq ${k}`);
+  }
+  if (tool.includes("faq.formatsA") || tool.includes("faq.limitA")) fail("placeholder faq wired early");
+  console.log("tool faq 9E: dictionary pairs wired, placeholder pairs held");
+}
