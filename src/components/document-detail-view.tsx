@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, Copy, Loader2, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { useT } from "@/components/i18n/text";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +39,8 @@ export function DocumentDetailView({ id }: { id: string }) {
   const [renaming, setRenaming] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [copy, setCopy] = useState<{ id: string; name: string } | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [saved, setSaved] = useState(false);
 
   const load = useCallback(async () => {
@@ -82,6 +84,30 @@ export function DocumentDetailView({ id }: { id: string }) {
       setSaved(true);
     } catch {
       setError(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function duplicateDocument() {
+    if (!doc) return;
+    setBusy(true);
+    setCopyFailed(false);
+    try {
+      const res = await fetch(`/api/documents/${encodeURIComponent(id)}/duplicate`, {
+        method: "POST",
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        document?: { id: string; name: string };
+      };
+      if (!data.ok || !data.document) {
+        setCopyFailed(true);
+        return;
+      }
+      setCopy(data.document);
+    } catch {
+      setCopyFailed(true);
     } finally {
       setBusy(false);
     }
@@ -192,6 +218,15 @@ export function DocumentDetailView({ id }: { id: string }) {
               </Link>
             </Button>
             <PrintButton documentName={doc.name} />
+            <Button
+              variant="outline"
+              onClick={() => void duplicateDocument()}
+              disabled={busy}
+              aria-label={t("duplicate.ariaDocument").replace("{document_name}", doc.name)}
+            >
+              <Copy className="me-1 h-4 w-4" />
+              {busy ? t("duplicate.making") : t("duplicate.documentButton")}
+            </Button>
             <Button variant="outline" onClick={() => void deleteDocument()} disabled={busy}>
               <Trash2 className="me-1 h-4 w-4" />
               {t("term.delete")}
@@ -199,6 +234,20 @@ export function DocumentDetailView({ id }: { id: string }) {
           </div>
         )}
       </section>
+
+      {copy ? (
+        <p role="status" className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          {t("duplicate.success").replace("{name}", copy.name)}
+          <Link href={`/library/${copy.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+            {t("duplicate.openCopyButton")}
+          </Link>
+        </p>
+      ) : null}
+      {copyFailed ? (
+        <p role="alert" className="mt-4 text-sm text-destructive">
+          {t("duplicate.failed")}
+        </p>
+      ) : null}
 
       <section className="mt-6 rounded-xl border bg-card p-5">
         <h2 className="text-lg font-semibold">{t("documentDetail.previewHeading")}</h2>
