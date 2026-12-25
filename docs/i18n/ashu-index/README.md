@@ -36,6 +36,8 @@ Master index reconciliation: 879 merge set + 18 pricing hold + 267 placeholder +
 | `COPY-STYLE-GUIDE.md` | One page of decided copy rules: name lock, terminology, tone EN/AR, punctuation, aria, length/wrap, bidi, format, status discipline, each with its audit/Lead source | For Chaandni at integration and every future pack; no new copy or claim |
 | `RUNTIME-PLACEHOLDER-WIRING-SPEC.md` | Wiring rules for the 156 runtime placeholder keys: formatters, bidi isolation, Arabic plural handling, rendered EN/AR examples marked example only | For Chaandni; no value decided, no new copy or claim |
 | `KEY-NAMING-CONVENTION-GUIDE.md` | Key naming rules from the 2504-key pattern: namespace, role suffixes, aria_, plural sets, common vs context duplicate rule | For Chaandni and future packs; linked to canonical Group A/B-E decision, no key renamed |
+| `USER-JOURNEY-COPY-MAP.md` | Seven journey steps, landing to support, with namespaces, final/placeholder/draft status, and gap flags per step | For Chaandni so no step is missed at integration; map only, no feature confirmed |
+| `duplicate-mapping/CANONICAL-MAPPING-FINAL.md` + `.json` | Final canonical mapping: Group A 130 alias to canonical, zero wording change; Groups B-E 50 context keys stay separate | For Chaandni at reconcile; aliasing happens in the repo, v8 stays 879 here |
 | `FORMAT-GUIDE.md` | Date, number, currency, plural and bidi-isolation rules for EN/AR | Apply in formatters when wiring runtime values |
 | `CHANGELOG-V3.md` | The 11 keys changed from v2 to v3 (approved terminology unifications), old/new EN and AR | Audit trail |
 | `CHANGELOG-V4.md` | The 7 keys changed from v3 to v4 (approved aria-label fixes), old/new EN and AR | Audit trail |
