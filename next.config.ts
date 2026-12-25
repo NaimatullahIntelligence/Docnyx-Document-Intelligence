@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   cacheComponents:false,
   // Emit a self-contained server for the Docker image (see Dockerfile).
   output: "standalone",
