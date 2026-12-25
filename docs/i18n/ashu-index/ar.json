@@ -174,7 +174,7 @@
   "validation.password_min_length": "يجب أن تكون كلمة المرور {min_length} أحرف على الأقل.",
   "validation.passwords_mismatch": "كلمتا المرور غير متطابقتين. يرجى المحاولة مرة أخرى.",
   "validation.correct_fields": "يرجى تصحيح الحقول المميزة.",
-  "validation.invalid_characters": "يحتوي هذا الحقل على أحرف غير صالحة.",
+  "validation.invalid_characters": "يحتوي هذا الحقل على أحرف غير مسموح بها.",
   "status.file_selected": "تم اختيار الملف: {filename}",
   "status.upload_complete": "اكتمل الرفع.",
   "status.conversion_complete": "اكتمل التحويل. ملف DOCX جاهز للتنزيل.",

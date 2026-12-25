@@ -174,7 +174,7 @@
   "validation.password_min_length": "Password must be at least {min_length} characters.",
   "validation.passwords_mismatch": "Passwords don't match. Please try again.",
   "validation.correct_fields": "Please correct the highlighted fields.",
-  "validation.invalid_characters": "This field contains invalid characters.",
+  "validation.invalid_characters": "This field contains characters that aren't allowed.",
   "status.file_selected": "File selected: {filename}",
   "status.upload_complete": "Upload complete.",
   "status.conversion_complete": "Conversion complete. Your DOCX file is ready to download.",
