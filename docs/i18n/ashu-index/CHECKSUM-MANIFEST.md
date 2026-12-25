@@ -24,8 +24,8 @@ Compare the full 64-character hash and the byte size. A match on size alone is n
 | `INDEX.md` | 349942 | `51de5939d4de3bb4cb38fb1213294f799b9d543cfc915c1023283806a7cf5477` |
 | `en.json` | 138718 | `6065e5bf17cf8ad020f43c365ddded9471860f82a84f4e1c0ef1f9c3aadc7531` |
 | `ar.json` | 172323 | `47b8e406ccf56e3aa404b03d58e4bcb171b8d2b0d9a75796c3c480618d85d1bb` |
-| `integration-bundle/README.md` | 15830 | `47671ab8146ea0415f5c6f5a073696401b38c08909364b07487f6d1963ef2a2d` |
-| `integration-bundle/FINAL-SUMMARY.md` | 10164 | `e4eea4ec53bc41ae8109edfe026a4c2e46d14b15877384cf3cfa5d60011b3a92` |
+| `integration-bundle/README.md` | 15973 | `806f53f92ae93e450130ab009e69ffc73c52e7b5766b685326aefa917b466ab0` |
+| `integration-bundle/FINAL-SUMMARY.md` | 10289 | `77dcd16f594ee185bb7d1ffe764cfd0dfe0b7b993893a7d2a0a7d916c275d758` |
 | `integration-bundle/QA-CHECKLIST.md` | 7139 | `dee1cac6392d72dedaeff8f6597aee62d1ad443462eb88abd38b6963339975fe` |
 | `duplicate-mapping/CANONICAL-MAPPING-FINAL.md` | 16531 | `547899b097ad147d06f79f3c459f360f32af42a8ef1e1c53f1884545cecb7458` |
 | `duplicate-mapping/CANONICAL-MAPPING-FINAL.json` | 9105 | `12b0c7c3d2d5bb021b5e86689763894fb38db36ad9e7a6409b549b218b5d5543` |

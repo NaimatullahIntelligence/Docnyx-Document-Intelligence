@@ -88,3 +88,4 @@ Run these against the merged repo dictionary:
 10. Full post-merge pass: run `QA-CHECKLIST.md` sections A–J; every check has an expected result, and any failure is flagged with key and expected vs actual.
 11. Placeholder release: follow `PLACEHOLDER-RELEASE-SEQUENCING.md` waves as decisions land; privacy (Wave 4) and pricing/provider (Wave 5) gates last.
 | `CONFLICT-FLAG-TEMPLATE.md` | Repo-diff conflict shape: one flag per key (surface, repo/v8 EN/AR, difference, empty Lead decision), batch header, no silent overwrite |
+| `CHECKSUM-MANIFEST.md` | SHA-256 + byte size for 25 current bundle files; mismatch = flag, never fix; superseded files deliberately absent |

@@ -78,3 +78,5 @@ Handoff pack note: `INTEGRATION-HANDOFF-PACK.md` is the complete current file li
 Runbook note: `CHAANDNI-INTEGRATION-RUNBOOK.md` walks Chaandni through day one in steps 0–8, each with its expected result and what to flag on failure, ending in sign-off with counts, aliasing result, QA per section, and open flags. One rule throughout: never silently overwrite. Counts unchanged: merge v8 879, pricing hold 18, placeholder 267, draft 1340.
 
 Conflict template note: every repo-diff conflict in one flag shape with batch header and flag rules; counts unchanged.
+
+Checksum manifest note: 25 current files hashed; verify before integration, mismatch flagged never fixed; counts unchanged.
