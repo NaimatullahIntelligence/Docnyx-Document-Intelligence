@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
   try {
     const files = decodeFiles(body.files);
-    enforcePlanLimit("conversions", 1);
+    await enforcePlanLimit("conversions", 1);
     const { outputs, warnings, meta, cached } = await withProcessingSlot(
       operationWeight(body.op),
       body.op,

@@ -237,6 +237,45 @@ if (renderInvoiceHtml(INVOICE_FIXTURE) !== invoiceHtml) {
   fail("invoice render must be deterministic");
 }
 
+// --- Stage 4A billing store ---
+const { InMemoryBillingStore, subscriptionRowToState } = await import(
+  "../src/lib/billing/store"
+);
+const billingStore = new InMemoryBillingStore();
+if ((await billingStore.getSubscription("user_9")) !== null) {
+  fail("unknown user must have no subscription");
+}
+await billingStore.upsertSubscription("user_9", {
+  planId: "pro",
+  status: "active",
+  currentPeriodEnd: future,
+});
+const lookedUp = await billingStore.getSubscription("user_9");
+if (lookedUp?.planId !== "pro") fail("per-user subscription lookup failed");
+const perUserEnt = resolveEntitlements(lookedUp, { billingMode: "test", now });
+if (!perUserEnt.isPaid) fail("looked-up pro subscription must entitle");
+if ((await billingStore.incrementUsage("user_9", "conversions", "2026-12", 3)) !== 3) {
+  fail("usage increment mismatch");
+}
+if ((await billingStore.getUsage("user_9", "conversions", "2026-12")) !== 3) {
+  fail("usage read mismatch");
+}
+const storeEvent = {
+  id: "evt_store_1",
+  type: "checkout.session.completed",
+  data: { userId: "user_9", planId: "pro" },
+};
+if (!(await billingStore.recordEvent(storeEvent))) fail("first event must record");
+if (await billingStore.recordEvent(storeEvent)) {
+  fail("duplicate event must not record twice");
+}
+const mapped = subscriptionRowToState({
+  planId: "career",
+  status: "banana",
+  currentPeriodEnd: null,
+});
+if (mapped.status !== "incomplete") fail("unknown row status must map to incomplete");
+
 console.log(
-  `billing ok: ${PLAN_IDS.length} plans, free default inert, enforcement, test checkout guard, webhook signature + idempotency, invoice render fixture ok`,
+  `billing ok: ${PLAN_IDS.length} plans, free default inert, enforcement, test checkout guard, webhook signature + idempotency, invoice render fixture, durable-store interface ok`,
 );

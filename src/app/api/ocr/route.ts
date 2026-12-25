@@ -202,7 +202,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    enforcePlanLimit("ocrPages", 1);
+    await enforcePlanLimit("ocrPages", 1);
     return await withProcessingSlot(2, body.op, async () => {
     const files = decodeFiles(body.files);
     const requestedLanguage = body.options?.lang ?? "auto";

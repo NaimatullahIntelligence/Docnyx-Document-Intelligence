@@ -4,7 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { PLANS, PLAN_IDS } from "@/lib/billing/plans";
 import { resolveEntitlements } from "@/lib/billing/entitlements";
 import { INVOICE_FIXTURE, formatMoney, invoiceTotalCents } from "@/lib/billing/invoices";
-import { currentUsage } from "@/lib/server/plan-limits";
+import { getBillingStore } from "@/lib/server/billing-store";
+import { periodKeyFor } from "@/lib/billing/enforcement";
 import { BillingActions } from "./billing-actions";
 
 export const metadata: Metadata = {
@@ -20,22 +21,24 @@ export const dynamic = "force-dynamic";
  * while unconfigured, upgrade/downgrade/cancel run through the test
  * checkout adapter, and no real charge is ever made.
  */
-export default function BillingPage() {
+export default async function BillingPage() {
   const entitlements = resolveEntitlements(null);
+  const store = getBillingStore();
+  const periodKey = periodKeyFor(new Date());
   const usageRows = [
     {
       label: "Conversions",
-      used: currentUsage("anonymous", "conversions"),
+      used: await store.getUsage("anonymous", "conversions", periodKey),
       limit: entitlements.limits.conversionsPerMonth,
     },
     {
       label: "OCR pages",
-      used: currentUsage("anonymous", "ocrPages"),
+      used: await store.getUsage("anonymous", "ocrPages", periodKey),
       limit: entitlements.limits.ocrPagesPerMonth,
     },
     {
       label: "Document OS actions",
-      used: currentUsage("anonymous", "osActions"),
+      used: await store.getUsage("anonymous", "osActions", periodKey),
       limit: entitlements.limits.osActionsPerMonth,
     },
   ];

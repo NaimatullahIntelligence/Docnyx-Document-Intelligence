@@ -5,6 +5,7 @@ import {
   verifyBillingSignature,
   type BillingEvent,
 } from "@/lib/billing/webhooks";
+import { getBillingStore } from "@/lib/server/billing-store";
 
 export const runtime = "nodejs";
 
@@ -41,7 +42,16 @@ export async function POST(request: Request) {
   if (!event.id || !event.type || !event.data) {
     return jsonResponse({ ok: false, error: "Malformed billing event." }, 400);
   }
+  // Durable idempotency first: a replayed event ID never re-applies.
+  const billingStore = getBillingStore();
+  const isNew = await billingStore.recordEvent(event);
+  if (!isNew) {
+    return jsonResponse({ ok: true, applied: false, duplicate: true });
+  }
   const result = store.apply(event);
+  if (result.applied && result.subscription && event.data.userId) {
+    await billingStore.upsertSubscription(event.data.userId, result.subscription);
+  }
   return jsonResponse({
     ok: true,
     applied: result.applied,

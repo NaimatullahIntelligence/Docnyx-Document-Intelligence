@@ -121,7 +121,7 @@ export async function POST(request: Request) {
 
   try {
     const files = decodeFiles(body.files);
-    enforcePlanLimit("osActions", files.length);
+    await enforcePlanLimit("osActions", files.length);
     assertFileCount(files.length, Math.min(WORKSPACE_MAX_FILES, processingLimits().ocrMaxFiles), "Document workspace");
 
     const documents = await withProcessingSlot(Math.min(files.length, 2), "os-analyze", async () => {
