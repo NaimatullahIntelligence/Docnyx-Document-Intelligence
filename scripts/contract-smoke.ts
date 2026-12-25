@@ -211,3 +211,12 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   if (tool.includes("faq.formatsA") || tool.includes("faq.limitA")) fail("placeholder faq wired early");
   console.log("tool faq 9E: dictionary pairs wired, placeholder pairs held");
 }
+
+// --- Stage 9F: palette labels wiring ---
+{
+  const palette = readFileSync("src/components/command-palette.tsx", "utf8");
+  for (const k of ['t("recent.heading")', 't("nav.cv")', '"cv.builder"', '"cv.import"']) {
+    if (!palette.includes(k)) fail(`palette label ${k}`);
+  }
+  console.log("palette 9F: recent/cv headings + cv link labels on dictionary keys");
+}

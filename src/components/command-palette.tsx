@@ -24,11 +24,11 @@ import { GUIDE_INDEX } from "@/lib/guides/guide-index";
 import { authClient } from "@/lib/auth-client";
 import { useLibrary } from "@/lib/store";
 
-const CV_LINKS: { href: string; label: string; keywords: string }[] = [
+const CV_LINKS: { href: string; label: string; labelKey?: "cv.builder" | "cv.import"; keywords: string }[] = [
   { href: "/cv", label: "CV & career overview", keywords: "resume career" },
-  { href: "/cv/builder", label: "CV builder", keywords: "resume create build" },
+  { href: "/cv/builder", label: "CV builder", labelKey: "cv.builder", keywords: "resume create build" },
   { href: "/cv/templates", label: "CV templates", keywords: "resume template ats layout" },
-  { href: "/cv/import", label: "Import a CV", keywords: "upload parse pdf word resume" },
+  { href: "/cv/import", label: "Import a CV", labelKey: "cv.import", keywords: "upload parse pdf word resume" },
   { href: "/cv/intelligence", label: "CV review", keywords: "resume checker feedback clarity evidence" },
   { href: "/cv/job-match", label: "Match a job description", keywords: "ats job description resume match" },
   { href: "/cv/cover-letter", label: "Cover letter", keywords: "letter application" },
@@ -150,7 +150,7 @@ export function CommandPalette() {
 
         {recentTools.length > 0 && (
           <>
-            <CommandGroup heading="Recent">
+            <CommandGroup heading={t("recent.heading")}>
               {recentTools.map((tool) => (
                 <CommandItem
                   key={`recent-${tool.slug}`}
@@ -186,7 +186,7 @@ export function CommandPalette() {
 
         <CommandSeparator />
 
-        <CommandGroup heading="CV & career">
+        <CommandGroup heading={t("nav.cv")}>
           {CV_LINKS.map((link) => (
             <CommandItem
               key={link.href}
@@ -194,7 +194,7 @@ export function CommandPalette() {
               onSelect={() => go(link.href)}
             >
               <FileText />
-              <span className="truncate">{link.label}</span>
+              <span className="truncate">{link.labelKey ? t(link.labelKey) : link.label}</span>
             </CommandItem>
           ))}
         </CommandGroup>

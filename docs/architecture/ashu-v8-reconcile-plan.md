@@ -112,3 +112,14 @@ context ("Contrast" in the photo editor is not the accessibility
 contrast setting; "Primary"/"Mobile" nav landmarks are not the
 "Main navigation" wording) — documented, not force-fit, no Arabic
 invented. They wire when Ashu copy for them is released.
+
+## Chunk 4 (Lead approved 2026-12-25): 6 English conflicts adopted
+
+Per Lead approval, the 6 flagged conflict groups now use
+v8 wording (EN + AR), each noted, none silent:
+validation.invalidCharacters, feedback.ariaYes/ariaNo,
+checklist.intro (adds "in your workspace"),
+landing.footerLine (full name-lock line),
+account.languageArabic (العربية in both),
+pagination.ariaPreviousPage/ariaNextPage.
+v8 coverage is now 879/879 by content.
