@@ -1,4 +1,5 @@
 import { extractPdf } from "@/lib/pdf/extract";
+import { editPdfText } from "@/lib/pdf/edit";
 import { renderPdfPages } from "@/lib/pdf/render";
 import { pdfToDocx, pdfToHtml } from "@/lib/pdf/docx";
 import { pdfToWorkbook, textToCsv } from "@/lib/pdf/xlsx";
@@ -11,11 +12,14 @@ import {
   compressPdf,
   cropPdf,
   extractPages,
+  fillPdfForm,
+  flattenPdf,
   imagesToPdf,
   mergePdfs,
   parsePageRange,
   readPdfMetadata,
   removePages,
+  repairPdf,
   reorderPages,
   resizePages,
   rotatePdf,
@@ -354,6 +358,38 @@ async function executeOperation(
     case "resizePages": {
       const pdf = await resizePages(files[0].data, optStr(options, "size", "a4"));
       outputs.push({ name: "docnyx-resized.pdf", mime: "application/pdf", data: base64(pdf) });
+      break;
+    }
+    case "editPdfText": {
+      const find = optStr(options, "find");
+      const replace = optStr(options, "replace");
+      const edited = await editPdfText(files[0].data, find, replace);
+      outputs.push({ name: "docnyx-edited.pdf", mime: "application/pdf", data: base64(edited.data) });
+      meta = { replacements: edited.replacements };
+      warnings.push("Cover-and-replace edit: original text is covered visually, not securely removed. Do not use for sensitive redaction.");
+      break;
+    }
+    case "fillPdfForm": {
+      const values: Record<string, string> = {};
+      for (const line of optStr(options, "values").split("\n")) {
+        const eq = line.indexOf("=");
+        if (eq > 0) values[line.slice(0, eq).trim()] = line.slice(eq + 1).trim();
+      }
+      if (Object.keys(values).length === 0) throw new PdfError("Enter one field per line as Field Name = value.", "no_fields");
+      const result = await fillPdfForm(files[0].data, values, Boolean(options.flatten));
+      outputs.push({ name: "docnyx-filled.pdf", mime: "application/pdf", data: base64(result.data) });
+      meta = { filled: result.filled, unknown: result.unknown };
+      if (result.unknown.length) warnings.push(`Unknown fields ignored: ${result.unknown.join(", ")}`);
+      break;
+    }
+    case "flattenPdf": {
+      const pdf = await flattenPdf(files[0].data);
+      outputs.push({ name: "docnyx-flattened.pdf", mime: "application/pdf", data: base64(pdf) });
+      break;
+    }
+    case "repairPdf": {
+      const pdf = await repairPdf(files[0].data);
+      outputs.push({ name: "docnyx-repaired.pdf", mime: "application/pdf", data: base64(pdf) });
       break;
     }
     default:

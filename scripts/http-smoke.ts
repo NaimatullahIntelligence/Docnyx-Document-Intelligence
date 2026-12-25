@@ -131,6 +131,14 @@ if (process.env.DOCNYX_RATE_LIMIT_TEST === "1") {
   check("convert signPdf 200 %PDF output", signed.status === 200 && magic((signed.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(signed.status));
   const resized = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "resizePages", files: [{ name: "merged.pdf", data: mergedData }], options: { size: "letter" } }) });
   check("convert resizePages 200 %PDF output", resized.status === 200 && magic((resized.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(resized.status));
+  const edited = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "editPdfText", files: [{ name: "letter.pdf", data: letter.data }], options: { find: "alex@example.com", replace: "sara@example.com" } }) });
+  check("convert editPdfText 200 %PDF output", edited.status === 200 && magic((edited.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(edited.status));
+  const editMissing = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "editPdfText", files: [{ name: "letter.pdf", data: letter.data }], options: { find: "zzz-not-present", replace: "x" } }) });
+  check("convert editPdfText not-found rejected 422", editMissing.status === 422, String(editMissing.status));
+  const repaired = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "repairPdf", files: [{ name: "merged.pdf", data: mergedData }], options: {} }) });
+  check("convert repairPdf 200 %PDF output", repaired.status === 200 && magic((repaired.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(repaired.status));
+  const flattenNoFields = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "flattenPdf", files: [{ name: "merged.pdf", data: mergedData }], options: {} }) });
+  check("convert flattenPdf no-fields rejected 422", flattenNoFields.status === 422, String(flattenNoFields.status));
   const sheet = await req("/api/spreadsheets", {
     method: "POST",
     headers: { "content-type": "application/json" },

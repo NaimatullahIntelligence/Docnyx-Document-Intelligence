@@ -382,3 +382,71 @@ export async function resizePages(bytes: Uint8Array, sizeKey: string): Promise<U
   }
   return doc.save({ useObjectStreams: true });
 }
+
+/** List fillable form field names in a PDF. */
+export async function listFormFields(bytes: Uint8Array): Promise<string[]> {
+  const doc = await load(bytes);
+  return doc.getForm().getFields().map((field) => field.getName());
+}
+
+/**
+ * Fill AcroForm text fields from "Field Name = value" lines.
+ * Unknown field names are reported, never silently ignored.
+ */
+export async function fillPdfForm(
+  bytes: Uint8Array,
+  values: Record<string, string>,
+  flatten = false,
+): Promise<{ data: Uint8Array; filled: string[]; unknown: string[] }> {
+  const doc = await load(bytes);
+  const form = doc.getForm();
+  const filled: string[] = [];
+  const unknown: string[] = [];
+  for (const [name, value] of Object.entries(values)) {
+    try {
+      form.getTextField(name).setText(value.slice(0, 500));
+      filled.push(name);
+    } catch {
+      unknown.push(name);
+    }
+  }
+  if (filled.length === 0) {
+    const available = form.getFields().map((field) => field.getName());
+    throw new PdfError(
+      available.length
+        ? `No matching form fields. This PDF has: ${available.slice(0, 12).join(", ")}.`
+        : "This PDF has no fillable form fields.",
+      "no_fields",
+    );
+  }
+  if (flatten) form.flatten();
+  return { data: await doc.save({ useObjectStreams: true }), filled, unknown };
+}
+
+/** Flatten form fields into the page content. */
+export async function flattenPdf(bytes: Uint8Array): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  const form = doc.getForm();
+  if (form.getFields().length === 0) {
+    throw new PdfError("This PDF has no form fields to flatten.", "no_fields");
+  }
+  form.flatten();
+  return doc.save({ useObjectStreams: true });
+}
+
+/**
+ * Repair a damaged-but-loadable PDF by re-saving it with a clean
+ * structure. Truly corrupt files still fail with a clean error.
+ */
+export async function repairPdf(bytes: Uint8Array): Promise<Uint8Array> {
+  let doc: PDFDocument;
+  try {
+    doc = await PDFDocument.load(Buffer.from(bytes), { ignoreEncryption: false, updateMetadata: false, throwOnInvalidObject: false });
+  } catch {
+    throw new PdfError("This PDF is too damaged to repair. It could not be opened at all.", "corrupt");
+  }
+  const out = await PDFDocument.create();
+  const pages = await out.copyPages(doc, doc.getPageIndices());
+  for (const page of pages) out.addPage(page);
+  return out.save({ useObjectStreams: true });
+}
