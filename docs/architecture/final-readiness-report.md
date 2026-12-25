@@ -745,3 +745,19 @@ production. Decisions unchanged. Locks unchanged:
 Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6,
 Oracle excluded, billing test inert, film paused.
 Master index 2504, merge v8 879, dictionary 1155.
+
+## Update 2026-12-25 (Stage 9D): 9A–9C
+
+9A report/README `9bf1c43`, 9B OS explainer wiring
+`7857f9a`, 9C breadcrumb label-key `680c55e` (26 crumbs),
+this refresh. Push queue 8M + v8 chunks 1–3 + 9A–9D in
+order after `856c3a2`.
+Verified typecheck/full smokes (i18n 1155)/build.
+Not run docker/browser/authenticated/live HTTP/Phase 0/
+production. Decisions unchanged. Locks unchanged:
+**DOCNYX — Documents Intelligence (Documents OS)**,
+Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6,
+Oracle excluded, billing test inert, film paused.
+Master index 2504, merge v8 879, dictionary 1155,
+6 English conflicts flagged, 25 aria-labels awaiting keys,
+held pricing 18 / placeholder 267 / draft 1340.
