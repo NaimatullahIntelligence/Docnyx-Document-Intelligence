@@ -17,6 +17,7 @@ import {
   type PaperSize,
 } from "./countries";
 import {
+  ARABIC_HEADINGS,
   getCvTemplate,
   type CvTemplate,
   type CvTemplateCategory,
@@ -70,16 +71,7 @@ export const BASE_HEADINGS: Record<CvSectionKind, string> = {
   awards: "Awards",
 };
 
-export const ARABIC_HEADINGS: Record<CvSectionKind, string> = {
-  summary: "الملخص المهني",
-  experience: "الخبرة العملية",
-  education: "التعليم",
-  skills: "المهارات",
-  projects: "المشاريع",
-  certifications: "الشهادات",
-  languages: "اللغات",
-  awards: "الجوائز",
-};
+export { ARABIC_HEADINGS };
 
 export const ARABIC_PERSONAL_HEADING = "البيانات الشخصية";
 
@@ -628,7 +620,7 @@ function countryTemplateToCvTemplate(template: CountryTemplate): CvTemplate {
     personalFields: template.personalFields,
     sectionOrder: template.sectionOrder,
     headings: template.headings,
-    headingsAr: template.headingsAr,
+    headingsAr: template.headingsAr ?? base.headingsAr,
     lengthGuidance: template.lengthGuidance,
     atsNote: template.atsNote,
     baseTemplateId: template.baseTemplateId,

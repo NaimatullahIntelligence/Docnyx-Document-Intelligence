@@ -42,7 +42,24 @@ export const CV_TEMPLATE_CATEGORIES: { id: CvTemplateCategory; label: string }[]
   { id: "creative", label: "Creative" },
 ];
 
-export const CV_TEMPLATES: CvTemplate[] = [
+/**
+ * Arabic section headings (Stage 8M). Same data previously
+ * only wired to Gulf country templates; now every generic
+ * template carries them so the Arabic-headings toggle works
+ * on any layout. No new Arabic copy invented.
+ */
+export const ARABIC_HEADINGS: Record<CvSectionKind, string> = {
+  summary: "الملخص المهني",
+  experience: "الخبرة العملية",
+  education: "التعليم",
+  skills: "المهارات",
+  projects: "المشاريع",
+  certifications: "الشهادات",
+  languages: "اللغات",
+  awards: "الجوائز",
+};
+
+const RAW_CV_TEMPLATES: CvTemplate[] = [
   {
     id: "modern-single",
     name: "Modern Single Column",
@@ -179,6 +196,11 @@ export const CV_TEMPLATES: CvTemplate[] = [
     tags: ["portfolio", "creative", "asymmetric"],
   },
 ];
+
+export const CV_TEMPLATES: CvTemplate[] = RAW_CV_TEMPLATES.map((template) => ({
+  ...template,
+  headingsAr: template.headingsAr ?? ARABIC_HEADINGS,
+}));
 
 export const CV_TEMPLATES_BY_ID = new Map(CV_TEMPLATES.map((template) => [template.id, template]));
 

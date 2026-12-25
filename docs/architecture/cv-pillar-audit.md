@@ -31,3 +31,14 @@ Gaps closed in 7I (smoke):
 Print output uses the shared print stylesheet (5Z) plus
 the CV print button; browser/visual verdict remains
 Naimat's. No new template claimed beyond the catalog.
+
+## Update (Stage 8M): generic templates Arabic headings
+
+`ARABIC_HEADINGS` moved to `templates.ts` (same data,
+re-exported from country-templates) and attached to every
+generic template; country templates fall back to the base
+template's Arabic headings. Arabic-headings toggle now
+works on any layout (Word/HTML; PDF engine still forces
+English headings, Latin-font limit documented in render).
+No Arabic invented. CV smoke verifies all generic
+templates + rtl render.

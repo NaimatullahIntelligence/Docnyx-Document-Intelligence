@@ -466,3 +466,22 @@ if (!sparseHtml.includes("Sparse Name") || sparseHtml.includes("undefined")) {
   throw new Error("sparse CV must render name without undefined leaks");
 }
 console.log("cv 7I: Arabic rtl headings, empty/sparse exports valid, no undefined leaks");
+
+// --- Stage 8M: generic templates Arabic headings ---
+{
+  const { CV_TEMPLATES } = await import("../src/lib/cv/templates");
+  for (const template of CV_TEMPLATES) {
+    if (!template.headingsAr?.summary || !/[\u0600-\u06FF]/.test(template.headingsAr.summary)) {
+      throw new Error(`generic template ${template.id} missing Arabic headings`);
+    }
+  }
+  const genericArabic = { ...createEmptyCv(), templateId: CV_TEMPLATES[0].id, headingLanguage: "ar" as const, summary: "Experienced engineer.", contact: { fullName: "Generic Arabic" } };
+  const genericHtml = renderCvHtml(genericArabic);
+  if (!genericHtml.includes('lang="ar"') || !genericHtml.includes('dir="rtl"')) {
+    throw new Error("generic template Arabic headings must render lang=ar dir=rtl");
+  }
+  if (!genericHtml.includes(CV_TEMPLATES[0].headingsAr!.summary!)) {
+    throw new Error("generic template Arabic summary heading missing");
+  }
+  console.log(`cv 8M: all ${CV_TEMPLATES.length} generic templates carry Arabic headings, rtl render ok`);
+}
