@@ -276,6 +276,105 @@ const mapped = subscriptionRowToState({
 });
 if (mapped.status !== "incomplete") fail("unknown row status must map to incomplete");
 
+
+// --- Stage 7B end-to-end test-mode flow audit ---
+// Live-key guard also covers restricted keys; free plan cannot check out
+guardThrew = false;
+try {
+  assertCheckoutAllowed("test", "rk_live_example");
+} catch (error) {
+  guardThrew = error instanceof BillingGuardError;
+}
+if (!guardThrew) fail("restricted live key must be refused in test mode");
+let freeCheckoutThrew = false;
+try {
+  await adapter.createSession({
+    userId: "user_1",
+    planId: "free",
+    successUrl: "/ok",
+    cancelUrl: "/cancel",
+  });
+} catch (error) {
+  freeCheckoutThrew = error instanceof BillingGuardError;
+}
+if (!freeCheckoutThrew) fail("free plan checkout must be refused");
+
+// Full flow: checkout pro -> downgrade career -> cancel inside period
+const flow = new BillingEventStore();
+flow.apply({
+  id: "evt_flow_1",
+  type: "checkout.session.completed",
+  data: { userId: "user_flow", planId: "pro" },
+});
+if (
+  resolveEntitlements(flow.getSubscription("user_flow"), {
+    billingMode: "test",
+    now,
+  }).planId !== "pro"
+) {
+  fail("flow: checkout must entitle pro");
+}
+flow.apply({
+  id: "evt_flow_2",
+  type: "checkout.session.completed",
+  data: { userId: "user_flow", planId: "career" },
+});
+if (
+  resolveEntitlements(flow.getSubscription("user_flow"), {
+    billingMode: "test",
+    now,
+  }).planId !== "career"
+) {
+  fail("flow: downgrade must entitle career, not pro");
+}
+flow.apply({
+  id: "evt_flow_3",
+  type: "customer.subscription.deleted",
+  data: {
+    userId: "user_flow",
+    planId: "career",
+    currentPeriodEnd: "2027-01-25T00:00:00Z",
+  },
+});
+if (
+  resolveEntitlements(flow.getSubscription("user_flow"), {
+    billingMode: "test",
+    now,
+  }).planId !== "career"
+) {
+  fail("flow: cancel inside paid period must keep career until period end");
+}
+
+// Past-due outside the paid period drops to free
+if (
+  resolveEntitlements(
+    { planId: "pro", status: "past_due", currentPeriodEnd: past },
+    { billingMode: "test", now },
+  ).planId !== "free"
+) {
+  fail("past-due after paid period must drop to free");
+}
+
+// Enforcement covers every metered metric, not only conversions
+for (const metric of ["ocrPages", "osActions"] as const) {
+  const limit =
+    metric === "ocrPages"
+      ? PLANS.free.limits.ocrPagesPerMonth
+      : PLANS.free.limits.osActionsPerMonth;
+  if (checkPlanLimit(freeEnt, metric, limit, 1).allowed) {
+    fail(`free ${metric} past limit must block`);
+  }
+  if (!checkPlanLimit(proEnt, metric, limit, 1).allowed) {
+    fail(`pro ${metric} must pass where free blocks`);
+  }
+}
+
+// Open (unpaid) invoice renders its status and test-mode badge
+const unpaidHtml = renderInvoiceHtml({ ...INVOICE_FIXTURE, status: "open" });
+if (!unpaidHtml.includes("open") || !unpaidHtml.includes("TEST MODE")) {
+  fail("open invoice must render status + TEST MODE");
+}
+
 console.log(
-  `billing ok: ${PLAN_IDS.length} plans, free default inert, enforcement, test checkout guard, webhook signature + idempotency, invoice render fixture, durable-store interface ok`,
+  `billing ok: ${PLAN_IDS.length} plans, free default inert, enforcement, test checkout guard, webhook signature + idempotency, invoice render fixture, durable-store interface, e2e flow (downgrade/cancel/past-due/metrics) ok`,
 );
