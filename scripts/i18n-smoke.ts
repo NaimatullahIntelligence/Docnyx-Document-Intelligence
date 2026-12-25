@@ -62,6 +62,16 @@ const SAME_IN_BOTH = new Set([
   "invoiceDetail.billedToValue",
   "invoiceDetail.descriptionValue",
   "shortcuts.shortcutValue",
+  "export.formatWithSize",
+  "filetype.extensionValue",
+  "versions.versionNote",
+  "appearance.themeNote",
+  "dataExport.intro",
+  "dataExport.downloadNote",
+  "import.intro",
+  "import.selectedFile",
+  "tags.intro",
+  "tags.tagName",
 ]);
 for (const key of enKeys) {
   const en = STRINGS.en[key as keyof typeof STRINGS.en];
