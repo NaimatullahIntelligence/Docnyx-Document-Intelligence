@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Copy, Loader2, Pencil, RefreshCw, Trash2 } from "lucide-react";
@@ -43,26 +43,28 @@ export function DocumentDetailView({ id }: { id: string }) {
   const [copyFailed, setCopyFailed] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const load = useCallback(async () => {
-    setState("loading");
-    try {
-      const res = await fetch(`/api/documents/${encodeURIComponent(id)}`);
-      const data = (await res.json()) as { ok: boolean; error?: string; document?: DocumentRecord };
-      if (res.status === 404 || !data.ok) {
-        setState(res.status === 404 ? "not-found" : "error");
-        setError(data.error ?? null);
-        return;
-      }
-      setDoc(data.document ?? null);
-      setState("ready");
-    } catch {
-      setState("error");
-    }
-  }, [id]);
-
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(`/api/documents/${encodeURIComponent(id)}`);
+        const data = (await res.json()) as { ok: boolean; error?: string; document?: DocumentRecord };
+        if (cancelled) return;
+        if (res.status === 404 || !data.ok) {
+          setState(res.status === 404 ? "not-found" : "error");
+          setError(data.error ?? null);
+          return;
+        }
+        setDoc(data.document ?? null);
+        setState("ready");
+      } catch {
+        if (!cancelled) setState("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   async function saveRename() {
     if (!doc || !draftName.trim()) return;

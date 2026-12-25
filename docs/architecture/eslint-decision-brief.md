@@ -92,3 +92,16 @@ now use the existing `useIsHydrated` hook (moved to
 `useSyncExternalStore` with the same server snapshots as the
 old initial state. Lint now: 20 errors / 0 warnings, all
 `set-state-in-effect`; remaining groups flagged, not forced.
+
+Backlog chunk 4 (2026-12-26): async-fetch group (library,
+document detail, automations x3) fixed. Initial loading state
+is now `true`; mount effects run an inline async fetch with a
+cancellation guard and apply state after the await; refresh /
+post-mutation reloads keep the `load()` wrapper with spinner
+and error clearing (api-keys/webhooks reloads now also clear
+the previous error, as workflows already did). Library remote
+rows and the loading skeleton are derived from the signed-in
+user, matching the old session-gated behavior; document detail
+remounts per id (`key={id}`) so its loading state resets as
+before. Lint now: 15 errors / 0 warnings, all
+`set-state-in-effect`.

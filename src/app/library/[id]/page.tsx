@@ -27,7 +27,7 @@ export default async function DocumentDetailPage({
 
   return (
     <PageShell width="wide">
-      <DocumentDetailView id={id} />
+      <DocumentDetailView key={id} id={id} />
     </PageShell>
   );
 }

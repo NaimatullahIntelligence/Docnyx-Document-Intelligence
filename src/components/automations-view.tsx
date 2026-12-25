@@ -104,9 +104,29 @@ export function AutomationsView() {
   );
 }
 
+async function fetchWorkflowsData() {
+  const res = await fetch("/api/workflows");
+  return (await res.json()) as { ok: boolean; error?: string; workflows?: Workflow[] };
+}
+
+async function fetchKeysData() {
+  const res = await fetch("/api/api-keys");
+  return (await res.json()) as { ok: boolean; error?: string; keys?: ApiKey[] };
+}
+
+async function fetchWebhooksData() {
+  const [endpointsRes, deliveriesRes] = await Promise.all([
+    fetch("/api/webhooks"),
+    fetch("/api/webhooks/deliveries"),
+  ]);
+  const endpointsData = (await endpointsRes.json()) as { ok: boolean; endpoints?: WebhookEndpoint[] };
+  const deliveriesData = (await deliveriesRes.json()) as { ok: boolean; deliveries?: Delivery[] };
+  return { endpointsData, deliveriesData };
+}
+
 function WorkflowsPanel() {
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [steps, setSteps] = useState<string[]>(["pdfToText"]);
@@ -118,8 +138,7 @@ function WorkflowsPanel() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/workflows");
-      const data = (await res.json()) as { ok: boolean; error?: string; workflows?: Workflow[] };
+      const data = await fetchWorkflowsData();
       if (!data.ok) {
         setError(data.error ?? "Could not load your workflows.");
         return;
@@ -133,8 +152,26 @@ function WorkflowsPanel() {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await fetchWorkflowsData();
+        if (cancelled) return;
+        if (!data.ok) {
+          setError(data.error ?? "Could not load your workflows.");
+          return;
+        }
+        setWorkflows(data.workflows ?? []);
+      } catch {
+        if (!cancelled) setError("Could not reach the server. Check your connection and try again.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function createWorkflow() {
     if (!name.trim() || steps.length === 0) return;
@@ -345,15 +382,15 @@ function ApiKeysPanel() {
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [secret, setSecret] = useState<string | null>(null);
   const [name, setName] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetch("/api/api-keys");
-      const data = (await res.json()) as { ok: boolean; error?: string; keys?: ApiKey[] };
+      const data = await fetchKeysData();
       if (!data.ok) {
         setError(data.error ?? "Could not load your API keys.");
         return;
@@ -367,8 +404,26 @@ function ApiKeysPanel() {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await fetchKeysData();
+        if (cancelled) return;
+        if (!data.ok) {
+          setError(data.error ?? "Could not load your API keys.");
+          return;
+        }
+        setKeys(data.keys ?? []);
+      } catch {
+        if (!cancelled) setError("Could not reach the server. Check your connection and try again.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function createKey() {
     setError(null);
@@ -486,18 +541,14 @@ function WebhooksPanel() {
   const [url, setUrl] = useState("");
   const [event, setEvent] = useState("workflow.completed");
   const [secret, setSecret] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const [endpointsRes, deliveriesRes] = await Promise.all([
-        fetch("/api/webhooks"),
-        fetch("/api/webhooks/deliveries"),
-      ]);
-      const endpointsData = (await endpointsRes.json()) as { ok: boolean; endpoints?: WebhookEndpoint[] };
-      const deliveriesData = (await deliveriesRes.json()) as { ok: boolean; deliveries?: Delivery[] };
+      const { endpointsData, deliveriesData } = await fetchWebhooksData();
       if (endpointsData.ok) setEndpoints(endpointsData.endpoints ?? []);
       if (deliveriesData.ok) setDeliveries(deliveriesData.deliveries ?? []);
     } catch {
@@ -508,8 +559,23 @@ function WebhooksPanel() {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const { endpointsData, deliveriesData } = await fetchWebhooksData();
+        if (cancelled) return;
+        if (endpointsData.ok) setEndpoints(endpointsData.endpoints ?? []);
+        if (deliveriesData.ok) setDeliveries(deliveriesData.deliveries ?? []);
+      } catch {
+        if (!cancelled) setError("Could not reach the server. Check your connection and try again.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function addEndpoint() {
     setError(null);

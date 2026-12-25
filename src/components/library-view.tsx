@@ -47,27 +47,28 @@ type Row = {
   createdAt: number;
 };
 
+async function fetchDocuments() {
+  const res = await fetch("/api/documents");
+  return (await res.json()) as { ok: boolean; error?: string; documents?: RemoteDocument[] };
+}
+
 export function LibraryView() {
   const { data: session } = useSession(authClient);
   const localEntries = useLibrary((state) => state.entries);
   const removeEntry = useLibrary((state) => state.removeEntry);
   const [remote, setRemote] = useState<RemoteDocument[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
   const [pendingDelete, setPendingDelete] = useState<Row | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!session?.user) {
-      setRemote([]);
-      return;
-    }
+    if (!session?.user) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/documents");
-      const data = (await res.json()) as { ok: boolean; error?: string; documents?: RemoteDocument[] };
+      const data = await fetchDocuments();
       if (!data.ok) {
         setError(data.error ?? "Could not load your documents.");
         return;
@@ -81,11 +82,32 @@ export function LibraryView() {
   }, [session?.user]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!session?.user) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await fetchDocuments();
+        if (cancelled) return;
+        if (!data.ok) {
+          setError(data.error ?? "Could not load your documents.");
+          return;
+        }
+        setRemote(data.documents ?? []);
+      } catch {
+        if (!cancelled) {
+          setError("Could not reach the server. Check your connection and try again.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user]);
 
   const rows = useMemo<Row[]>(() => {
-    const base: Row[] = remote.map((doc) => ({
+    const base: Row[] = (session?.user ? remote : []).map((doc) => ({
       id: doc.id,
       remote: true,
       name: doc.name,
@@ -110,7 +132,7 @@ export function LibraryView() {
     }));
 
     return [...base, ...local].sort((a, b) => b.createdAt - a.createdAt);
-  }, [remote, localEntries]);
+  }, [remote, localEntries, session?.user]);
 
   const visible = rows.filter((row) =>
     filter ? `${row.name} ${row.toolLabel}`.toLowerCase().includes(filter.toLowerCase()) : true,
@@ -160,7 +182,7 @@ export function LibraryView() {
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}
 
-      {loading && rows.length === 0 ? (
+      {loading && session?.user && rows.length === 0 ? (
         <div className="rounded-xl border border-border" aria-busy="true" aria-live="polite">
           <span className="sr-only">Loading your documents…</span>
           <div className="divide-y divide-border">
