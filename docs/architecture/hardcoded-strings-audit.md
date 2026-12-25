@@ -71,3 +71,12 @@ explainer/pipeline copy, tool FAQ text and better-auth-ui
 internals are unchanged and still await Ashu keys from the
 latest index (2224 announced); wiring follows the reconcile.
 No Arabic invented, no string force-fit.
+
+## Confirmation re-audit (Stage 8E)
+
+After settings hub (7Z) and claims fix (8A): pricing
+price/period strings are now neutral placeholders, no
+new visible hardcoded English added. Hardcoded
+aria-label count 31 total in src (29 catalogued 6M
+outside auth + auth internals), awaiting Ashu keys in
+2269 index; no Arabic invented, no force-fit.
