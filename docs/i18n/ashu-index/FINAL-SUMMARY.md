@@ -62,3 +62,5 @@ Wiring and naming note: `RUNTIME-PLACEHOLDER-WIRING-SPEC.md` gives Chaandni the 
 Journey and canonical note: `USER-JOURNEY-COPY-MAP.md` maps the seven journey steps with status and gap flags for Chaandni, and `CANONICAL-MAPPING-FINAL.md`/`.json` is the approved mapping for reconcile, Group A 130 aliases to canonical with zero wording change and Groups B-E 50 context keys kept separate. No feature confirmed, no new claim. Counts unchanged: merge v8 879, pricing hold 18, placeholder 267, draft 1340.
 
 Decision tracker note: `DECISION-IMPACT-TRACKER.md` states, for each Wave 1-5, OCR, and draft-group decision, which keys open, which files update, how counts move, and the release check, so Chaandni can act the moment an answer arrives. No option chosen, no new claim. Counts unchanged: merge v8 879, pricing hold 18, placeholder 267, draft 1340.
+
+Glossary note: `GLOSSARY-FINAL.md` collects the 22 term.* keys and settled variants EN/AR in one place for Chaandni, each with its source decision; role-based differences are marked as not to fix. No term changed, no new claim. Counts unchanged: merge v8 879, pricing hold 18, placeholder 267, draft 1340.
