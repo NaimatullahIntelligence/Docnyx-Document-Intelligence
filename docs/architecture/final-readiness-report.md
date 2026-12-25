@@ -677,3 +677,15 @@ Intelligence (Documents OS)**, Arabic **ذكاء المستندات
 (نظام تشغيل المستندات)**, top-6 1B/2B/3A/4C/5B/6C,
 Oracle excluded, billing test-mode inert, no live
 charges, film paused. Index 2269, dictionary 1121.
+
+## Update 2026-12-25 (Stage 8F): 8D–8E
+
+8D report `ec9b69d`, 8E re-audit `6e3b944`, this refresh.
+Push queue 6V `b04e698` confirmed; 6W–8F in order.
+Verified typecheck/full smokes (i18n 1121)/build.
+Not run docker/browser/authenticated/live HTTP/Phase 0/
+production. Decisions unchanged. Locks unchanged:
+**DOCNYX — Documents Intelligence (Documents OS)**,
+Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6,
+Oracle excluded, billing test inert, film paused.
+Index 2269, dictionary 1121.
