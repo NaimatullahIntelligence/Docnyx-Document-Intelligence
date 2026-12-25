@@ -79,3 +79,16 @@ privacy apostrophe escaped, open-email QR computed without
 manual memoization, sidebar skeleton width fixed via lazy
 state initializer. Lint now: 25 errors / 0 warnings, all
 `react-hooks/set-state-in-effect` (own careful chunk).
+
+Backlog chunk 3 (2026-12-25): `set-state-in-effect` 25
+classified — hydration/mounted flag 3, browser external value
+6 (matchMedia, userAgent, localStorage direction, URL result,
+sessionStorage email x2), async fetch on mount 5 (library,
+document detail, automations x3), derived/prop sync 8 (CV draft
+x4, pending files, chat bridge, CV preview, CV snapshot),
+library patterns 3 (carousel, photo editor x2). Safest group fixed: mounted flags
+now use the existing `useIsHydrated` hook (moved to
+`src/hooks/`), `useIsMobile` and palette `isMac` now
+`useSyncExternalStore` with the same server snapshots as the
+old initial state. Lint now: 20 errors / 0 warnings, all
+`set-state-in-effect`; remaining groups flagged, not forced.

@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { Star } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { usePersonalization } from "@/lib/personalization";
 
 export function FavoriteToggle({ slug, name }: { slug: string; name: string }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsHydrated();
   const favorites = usePersonalization((state) => state.favorites);
   const toggleFavorite = usePersonalization((state) => state.toggleFavorite);
 
-  useEffect(() => setMounted(true), []);
 
   const active = mounted && favorites.includes(slug);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import Link from "next/link";
 import { ArrowRight, Clock, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,12 +29,11 @@ function ToolChip({ slug, icon }: { slug: string; icon: "star" | "clock" }) {
 }
 
 export function RecentTools({ className }: { className?: string }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsHydrated();
   const recents = usePersonalization((state) => state.recents);
   const favorites = usePersonalization((state) => state.favorites);
   const reset = usePersonalization((state) => state.reset);
 
-  useEffect(() => setMounted(true), []);
 
   if (!mounted) return null;
   const favoriteSlugs = favorites.filter((slug) => TOOLS_BY_SLUG.has(slug));

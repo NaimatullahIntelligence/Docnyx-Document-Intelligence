@@ -12,7 +12,7 @@ import { FieldDescription } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "cn"
 import { OpenEmailButton } from "./open-email-button"
-import { useIsHydrated } from "./use-is-hydrated"
+import { useIsHydrated } from "@/hooks/use-is-hydrated"
 
 export type VerifyEmailProps = {
   className?: string

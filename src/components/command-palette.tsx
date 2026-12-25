@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { BookOpen, Clock3, FileText, Search, Sparkles, Wrench } from "lucide-react";
@@ -263,11 +263,11 @@ export function CommandPalette() {
 
 export function CommandPaletteTrigger() {
   const setOpen = useCommandPalette((state) => state.setOpen);
-  const [isMac, setIsMac] = useState(true);
-
-  useEffect(() => {
-    setIsMac(/mac|iphone|ipad|ipod/i.test(navigator.userAgent));
-  }, []);
+  const isMac = useSyncExternalStore(
+    () => () => {},
+    () => /mac|iphone|ipad|ipod/i.test(navigator.userAgent),
+    () => true,
+  );
 
   return (
     <>
