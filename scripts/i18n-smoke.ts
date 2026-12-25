@@ -27,6 +27,12 @@ const SAME_IN_BOTH = new Set([
   "settings.yourDataDesc",
   "billing.upgradeBenefits",
   "cv.placeholderPhone",
+  "pricing.planName",
+  "pricing.comparisonFeature1",
+  "pricing.comparisonFeature2",
+  "pricing.comparisonFeature3",
+  "pricing.faqChangePlanAnswer",
+  "pricing.faqCancelAnswer",
 ]);
 for (const key of enKeys) {
   const en = STRINGS.en[key as keyof typeof STRINGS.en];
