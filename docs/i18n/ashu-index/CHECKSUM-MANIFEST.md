@@ -24,15 +24,15 @@ Compare the full 64-character hash and the byte size. A match on size alone is n
 | `INDEX.md` | 349942 | `51de5939d4de3bb4cb38fb1213294f799b9d543cfc915c1023283806a7cf5477` |
 | `en.json` | 138718 | `6065e5bf17cf8ad020f43c365ddded9471860f82a84f4e1c0ef1f9c3aadc7531` |
 | `ar.json` | 172323 | `47b8e406ccf56e3aa404b03d58e4bcb171b8d2b0d9a75796c3c480618d85d1bb` |
-| `integration-bundle/README.md` | 16713 | `0afa9c55ac7dcc21531c67fecadd288f7deaa96624700f242bcf82c3efc678af` |
-| `integration-bundle/FINAL-SUMMARY.md` | 10897 | `68dc9ce4861801ad93ff6884517fddeaa72371483410164bba15885f90f75168` |
+| `integration-bundle/README.md` | 16946 | `8ce6c0a25c524c608e0589dc278d97166e3c543fe629d5208d78f7fa9a031cf3` |
+| `integration-bundle/FINAL-SUMMARY.md` | 11128 | `e36836bd921c4178f674cc578d293d9bd99647e090f0ce51921f9c8a00522f42` |
 | `integration-bundle/QA-CHECKLIST.md` | 7139 | `dee1cac6392d72dedaeff8f6597aee62d1ad443462eb88abd38b6963339975fe` |
 | `duplicate-mapping/CANONICAL-MAPPING-FINAL.md` | 16531 | `547899b097ad147d06f79f3c459f360f32af42a8ef1e1c53f1884545cecb7458` |
 | `duplicate-mapping/CANONICAL-MAPPING-FINAL.json` | 9105 | `12b0c7c3d2d5bb021b5e86689763894fb38db36ad9e7a6409b549b218b5d5543` |
 | `CHAANDNI-INTEGRATION-RUNBOOK.md` | 6205 | `e5ddd83c4deeff8e7c09470921a56ec54ff809235ef87f34cb1320dd4586f929` |
 | `INTEGRATION-HANDOFF-PACK.md` | 6786 | `e4d3757c09dea2d2fd724e29a961e3a1d75bd2fc5a54aad2963c904336ea8fbb` |
 | `CONFLICT-FLAG-TEMPLATE.md` | 3342 | `d82c97395facde86e5695189253feef910c2e7d3bb6e0dd5c9b82c4830304ba9` |
-| `INTEGRATION-SIGNOFF-TEMPLATE.md` | 3734 | `f189faf967f3df268cac99f4496fff68080dd7a9e440f9311446b31cf01e5937` |
+| `INTEGRATION-SIGNOFF-TEMPLATE.md` | 3734 | `1c39baacbeab7d9cbfb203966df120b080a3c9bee9d5f465ea992f3e4f4f199f` |
 | `COPY-STYLE-GUIDE.md` | 6139 | `25fcfff27c4a509533d58d7926cb2a5fa9de339d5f342bcdebc4c8eb45d57649` |
 | `GLOSSARY-FINAL.md` | 5580 | `d35623adb2e48096c9d4cd0341010b5df4d417ab129523d668300ca758027d43` |
 | `FORMAT-GUIDE.md` | 5699 | `81ce600f59f01c84844044243080e828372c5c3f4798a5ac4cfded030138cce1` |
@@ -67,7 +67,7 @@ Compare the full 64-character hash and the byte size. A match on size alone is n
 | `integration-v6/CHANGELOG-V6.md` | 3676 | `442c395c3ef599269571bc0378b5002903e529a5d44d43db78a651eb9f41c71b` |
 | `integration-v7/CHANGELOG-V7.md` | 659 | `185c08d2cfdedef465b1a3cd4373cbd47cc624ecb9e8baffd64cf2f290a99092` |
 | `lead-flags/LEAD-FLAGS-PROPOSALS.md` | 5920 | `29425b96a005d18a6d30bc8c23d6c50d2762a6d73491f462793337305ec53ebf` |
-| `reconcile-handoff/HANDOFF.md` | 1951 | `04dc456e589a9d7263d203e3747d8dee3b82add1a39c3440a4bd1d481fa343d2` |
+| `reconcile-handoff/HANDOFF.md` | 2073 | `5aab52170c068796cbfb5f1c7bc2076d3d819d8b1544d04eaa0cf6aa9977fda2` |
 | `reconcile-handoff/EXCLUSIONS.md` | 50037 | `4ef6391f67dd781ede5c190a2eea3f806743b3396fc859009a28a3c208837f8c` |
 | `reconcile-handoff/CONFLICTS.md` | 21391 | `18014b63059a9b1932616cd13e3c618c4c27903ca322864a7e010b5a3b315335` |
 | `duplicate-mapping/DUPLICATE-MAPPING.md` | 25002 | `f0b02e27a6cb9edd1460280363eb4cffd4af9ccbd78313ad2c059ad31dcc7c7c` |
@@ -84,3 +84,5 @@ Compare the full 64-character hash and the byte size. A match on size alone is n
 | `aria-audit/STAGE5R-DRAFT-ARIA-READINESS.md` | 4920 | `03160bf13928d65a84ab6bb06c5c29c9656aefdddac015fd11b6a02b670e4c53` |
 | `BUNDLE-COMPLETENESS-CROSSCHECK.md` | 3936 | `9d63f55674101c916d541a337571dc2b741612e1bdd28e67237281b5d3067f8d` |
 | `STALE-REFERENCE-SWEEP.md` | 3067 | `3fc962d84e89b939b9c6919efc594f6c3b45b4b7c678a305046cacb9f13872b3` |
+| `flags-resolution/FLAGS-RESOLUTION.md` | 4837 | `bfea4a51ccc9517d3445fd0687b2756dd9fc1c9b93e27fed5b691d42642eeb92` |
+| `INTERNAL-REFERENCE-INTEGRITY-CHECK.md` | 2274 | `6cf5b176b7756d80e6c8f84c5f385749fba2e64cbc2012f790556ba6ea44c6bf` |

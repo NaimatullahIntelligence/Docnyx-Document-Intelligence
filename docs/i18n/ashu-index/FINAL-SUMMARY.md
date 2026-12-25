@@ -79,7 +79,7 @@ Runbook note: `CHAANDNI-INTEGRATION-RUNBOOK.md` walks Chaandni through day one i
 
 Conflict template note: every repo-diff conflict in one flag shape with batch header and flag rules; counts unchanged.
 
-Checksum manifest note: 59 current files hashed; verify before integration, mismatch flagged never fixed; counts unchanged.
+Checksum manifest note: 61 current files hashed; verify before integration, mismatch flagged never fixed; counts unchanged.
 
 Sign-off template note: 9 sections, blank means not checked, Lead sign-off left empty; counts unchanged.
 
@@ -87,4 +87,6 @@ Completeness note: manifest expanded to cover all README deliverables and README
 
 Stale-sweep note: three 25-file references corrected to current count (59 after sweep file joined) (README, summary, sign-off template); historical records untouched; counts unchanged.
 
-Sweep bundle note: STALE-REFERENCE-SWEEP.md added with README row and manifest hash; manifest 59 rows; 58 references updated to 59 in same step, no loop.
+Sweep bundle note: STALE-REFERENCE-SWEEP.md added with README row and manifest hash; manifest 61 rows; 58 references updated to 59 in same step, no loop.
+
+Integrity note: HANDOFF.md superseded banner added pointing to v8 (879); FLAGS-RESOLUTION.md and INTERNAL-REFERENCE-INTEGRITY-CHECK.md added with README rows and hashes; manifest 61 rows; 59 references updated to 61 in same step.
