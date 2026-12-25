@@ -15,6 +15,7 @@ import { analyzeSheet, analyzeWorkbook, parseSheetFile } from "../src/lib/sheets
 import { decodeFiles, sanitizeName } from "../src/lib/server/files";
 import { safeFileName } from "../src/lib/cv/export";
 import { normalizeOcrLanguage, resolvePageLanguage } from "../src/lib/ocr";
+import { generateDocument } from "../src/lib/generate/studio";
 
 const fail: (message: string) => never = (message) => {
   throw new Error(message);
@@ -303,3 +304,23 @@ if (!autoArabic.includes("ara")) fail(`auto Arabic script must pick ara, got ${a
 const lowConf = resolvePageLanguage("auto", undefined, { script: "Arabic", scriptConfidence: 0.5 } as never);
 if (lowConf !== "eng") fail("low script confidence falls back eng");
 console.log("ocr 7O: language resolve/sanitize, auto Arabic, low-confidence fallback");
+
+// --- Stage 7Q: document generate/studio ---
+const arabicDoc = await generateDocument({
+  title: "تقرير المبيعات",
+  sections: [{ heading: "ملخص", body: "محتوى عربي للاختبار." }],
+  format: "docx",
+});
+if (!arabicDoc.name.includes("تقرير")) fail(`Arabic title filename lost: ${arabicDoc.name}`);
+if (arabicDoc.data.length < 500) fail("Arabic docx too small");
+const emptyGenDoc = await generateDocument({ title: "", sections: [], format: "pdf" });
+if (emptyGenDoc.name !== "document.pdf") fail(`empty title fallback: ${emptyGenDoc.name}`);
+if (emptyGenDoc.data.length < 200) fail("empty pdf too small");
+const chartDoc = await generateDocument({
+  title: "Sales",
+  sections: [{ heading: "Q1", body: "Numbers." }],
+  charts: [{ type: "bar", title: "Sales", labels: ["Jan", "Feb"], values: [10, 20] }],
+  format: "pdf",
+});
+if (chartDoc.data.length < 1000) fail("chart pdf too small");
+console.log("generate 7Q: Arabic title kept, empty fallback, chart pdf ok");
