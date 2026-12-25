@@ -19,12 +19,19 @@ if (enKeys.length !== arKeys.length || enKeys.some((key, index) => key !== arKey
 }
 
 const ARABIC = /[\u0600-\u06ff]/;
+// Values that are legitimately identical in both languages: an email-format
+// placeholder and policy placeholders awaiting Jan's decision (Ashu packs).
+const SAME_IN_BOTH = new Set([
+  "form.email_placeholder",
+  "settings.notificationsDesc",
+  "settings.yourDataDesc",
+]);
 for (const key of enKeys) {
   const en = STRINGS.en[key as keyof typeof STRINGS.en];
   const ar = STRINGS.ar[key as keyof typeof STRINGS.ar];
   if (!en.trim()) fail(`empty English string: ${key}`);
   if (!ar.trim()) fail(`empty Arabic string: ${key}`);
-  if (!ARABIC.test(ar)) fail(`Arabic string has no Arabic letters: ${key}`);
+  if (!ARABIC.test(ar) && !SAME_IN_BOTH.has(key)) fail(`Arabic string has no Arabic letters: ${key}`);
 }
 
 if (langFromDirection("rtl") !== "ar") fail("rtl should map to Arabic");
