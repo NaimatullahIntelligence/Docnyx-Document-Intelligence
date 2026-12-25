@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import { UploadQueue } from "@/components/upload-queue";
+import { ExportMenu } from "@/components/export-menu";
 import { authClient } from "@/lib/auth-client";
 import { useLibrary } from "@/lib/store";
 import { datedDownloadName, extensionOf } from "@/lib/download";
@@ -693,16 +694,7 @@ function ActionOutput({
         </ul>
       ) : null}
 
-      {files.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {files.map((file) => (
-            <Button key={file.name} type="button" variant="outline" size="sm" onClick={() => onDownload(file)}>
-              <Download className="size-4" aria-hidden="true" />
-              {file.name}
-            </Button>
-          ))}
-        </div>
-      ) : null}
+      {files.length > 0 ? <ExportMenu files={files} onDownload={onDownload} /> : null}
     </div>
   );
 }
