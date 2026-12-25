@@ -8,6 +8,7 @@
  * No real secrets; DB-backed checks report not-run when the DB is down.
  */
 const base = process.env.DOCNYX_BASE_URL ?? "http://localhost:3103";
+import { createHmac } from "node:crypto";
 let failures = 0;
 function check(name: string, ok: boolean, detail = "") {
   console.log(`${ok ? "ok" : "FAIL"} - ${name}${detail ? ` (${detail})` : ""}`);
@@ -91,6 +92,35 @@ if (process.env.DOCNYX_RATE_LIMIT_TEST === "1") {
   check("rate limit recovers after window", recovered.status === 400, String(recovered.status));
 } else {
   console.log("note - rate-limit section skipped (set DOCNYX_RATE_LIMIT_TEST=1 with RATE_LIMIT_MAX=10 server)");
+}
+
+// Billing webhook: default server has billing off (403). The signature
+// suite runs only against a test-mode server started for it:
+//   BILLING_MODE=test BILLING_WEBHOOK_SECRET=dummy-local-webhook-secret next start ...
+//   DOCNYX_BILLING_TEST=1 DOCNYX_BILLING_SECRET=dummy-local-webhook-secret bun run smoke:http
+if (process.env.DOCNYX_BILLING_TEST === "1") {
+  const secret = process.env.DOCNYX_BILLING_SECRET ?? "dummy-local-webhook-secret";
+  const sign = (body: string) => `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
+  const post = (body: string, sig?: string) => req("/api/billing/webhook", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(sig ? { "x-docnyx-signature": sig } : {}) },
+    body,
+  });
+  const event = JSON.stringify({ id: `evt_http_smoke_${Date.now()}`, type: "checkout.session.completed", data: { userId: "user_http_smoke", planId: "career" } });
+  const missing = await post(event);
+  check("webhook missing signature 400", missing.status === 400 && missing.json?.code === "invalid_signature", String(missing.status));
+  const wrong = await post(event, `sha256=${"0".repeat(64)}`);
+  check("webhook wrong signature 400", wrong.status === 400 && wrong.json?.code === "invalid_signature", String(wrong.status));
+  const valid = await post(event, sign(event));
+  check("webhook valid HMAC test event applied", valid.status === 200 && valid.json?.applied === true, String(valid.status));
+  const replay = await post(event, sign(event));
+  check("webhook replay is duplicate, not re-applied", replay.status === 200 && replay.json?.duplicate === true && replay.json?.applied === false, String(replay.status));
+  const badJson = "{not json";
+  const malformed = await post(badJson, sign(badJson));
+  check("webhook signed malformed JSON 400", malformed.status === 400 && malformed.json?.code === "invalid_payload", String(malformed.status));
+} else {
+  const disabled = await req("/api/billing/webhook", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+  check("webhook billing disabled 403", disabled.status === 403 && disabled.json?.code === "billing_disabled", String(disabled.status));
 }
 
 if (failures) { console.error(`http smoke: ${failures} failure(s)`); process.exit(1); }
