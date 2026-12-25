@@ -55,6 +55,13 @@ const SAME_IN_BOTH = new Set([
   "archive.emptyTrashBody",
   "archive.retentionNote",
   "undo.expiredLine",
+  "invoiceDetail.numberValue",
+  "invoiceDetail.billingPeriodValue",
+  "invoiceDetail.amountValue",
+  "invoiceDetail.totalValue",
+  "invoiceDetail.billedToValue",
+  "invoiceDetail.descriptionValue",
+  "shortcuts.shortcutValue",
 ]);
 for (const key of enKeys) {
   const en = STRINGS.en[key as keyof typeof STRINGS.en];
