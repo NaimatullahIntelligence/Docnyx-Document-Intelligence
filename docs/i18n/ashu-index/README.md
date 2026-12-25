@@ -1,0 +1,48 @@
+# Integration bundle — DOCNYX — Documents Intelligence (Documents OS)
+
+For Chaandni. One map of every Arabic/English copy deliverable, the merge order, and the checks to run after merging. No new decision in this file; it only describes the existing packs. Nothing published. Film paused.
+
+Exact name lock: **DOCNYX — Documents Intelligence (Documents OS)**, without a full stop as part of the name. Approved copy locks preserved throughout: approved definition and Arabic name, full name on first/hero mention then DOCNYX (short exception in small spaces), no pricing section or claim yet, no privacy claim without storage/retention/sharing confirmation, link later, access after approval with no timeline promise.
+
+Master index reconciliation: 879 merge set + 18 pricing hold + 267 placeholder + 1340 draft = 2504 keys.
+
+## Deliverables and what each file is for
+
+| File | What it is | Use in integration |
+| --- | --- | --- |
+| `en.v6.json` / `ar.v6.json` | Integration-ready final v6: 879 English and 879 Arabic strings, identical key sets, no placeholders; v5 plus the approved Arabic tone unification | The merge set. This is what goes into the repo dictionary |
+| `CHANGELOG-V6.md` | The 11 keys changed from v5 to v6, old/new EN and AR | Audit trail for v6 |
+| `CHANGELOG-V2.md` | Every key that changed from the revised set to v2, old/new EN and AR: 4 tagline keys, 8 SEO/system correction keys; dashboard unify confirmed | Audit trail for the merge; check these 12 keys land exactly as listed |
+| `HANDOFF.md` | Final-only reconcile handoff note (897 final keys before pricing hold was removed) | Background only; superseded by v2 for the actual merge |
+| `EXCLUSIONS.md` | Full list of the 267 placeholder and 1340 draft keys excluded from the repo, with section counts | Confirm none of these keys enter the repo |
+| `CONFLICTS.md` | Duplicate/conflict flags found in the index, nothing silently overwritten | Background for the mapping pack; superseded in detail by DUPLICATE-MAPPING |
+| `PRICING-HOLD.md` | The 18 pricing keys held from merge (16 `pricing.*`, `nav.pricing`, `landing.footer_pricing`) with EN/AR | Hold list; merge only when pricing is decided |
+| `DUPLICATE-MAPPING.md` | Draft canonical proposals: 109 exact-duplicate groups, 12 same-EN/different-AR groups, 11 same-AR/different-EN groups, with reasons and recommendations | Decision input for Chaandni/Lead; nothing deleted or merged yet |
+| `canonical-mapping.json` | Machine-readable draft alias → canonical map (180 alias keys, 109 canonicals) | Apply only for alias keys Chaandni/Lead approve; aria-label aliases may need to stay separate for screen-reader context |
+| `DECISION-CHECKLIST.md` | 267 placeholder keys in 9 decision groups and 1340 draft keys in 6 groups; OCR noted separately | Shows what each held key waits on; decisions are Jan's |
+| `FORMAT-GUIDE.md` | Date, number, currency, plural and bidi-isolation rules for EN/AR | Apply in formatters when wiring runtime values |
+
+Superseded files, do not merge from these: `en.v5.json` / `ar.v5.json` (879, before the Arabic tone unification), `en.v4.json` / `ar.v4.json` (879, before the capitalisation fix), `en.v3.json` / `ar.v3.json` (879, before the approved aria-label fixes), `en.v2.json` / `ar.v2.json` (879, before the approved terminology unifications), `en.final.json` / `ar.final.json` (897, before pricing hold; 8 SEO/system values corrupted by table parsing) and `en.revised.json` / `ar.revised.json` (879, same 8 corrupted values, before taglines). v2 was generated directly from the source dictionary and corrects all of that.
+
+## Integration order
+
+1. Merge `en.v6.json` and `ar.v6.json` (879 keys each) into the repo dictionary. Compare against the repo's existing dictionary first; where a key already exists with different wording, flag it rather than silently overwriting.
+2. Confirm the 11 changed keys from `CHANGELOG-V6.md` landed exactly, and the 12 earlier changed keys from `CHANGELOG-V2.md`: 4 taglines (`seo.home_title`, `social.title`, `landing.footer_line`, `nav.footer_line`) and the 8 corrected SEO/system titles (for example `seo.guides_title`: "Guides | DOCNYX" / "الأدلة | DOCNYX").
+3. Hold everything else out: 18 pricing keys (`PRICING-HOLD.md`), 267 placeholder keys and 1340 draft keys (`EXCLUSIONS.md`). None of these enter the repo in this merge.
+4. Canonical mapping: review `DUPLICATE-MAPPING.md` with Lead. For each approved alias, point the alias key at its canonical key from `canonical-mapping.json` (or replace usages, per repo convention). Keep aria-label aliases separate where screen-reader context differs. Apply the recommended unifications only if approved (for example Contact support → تواصل مع الدعم). Nothing is deleted by the mapping itself.
+5. Wire runtime values using `FORMAT-GUIDE.md` when placeholder keys are released later: 156 of the 267 placeholder keys need no decision, only app-filled values (names, counts, dates, filenames). The rest wait on the decisions in `DECISION-CHECKLIST.md`.
+6. Release held keys only as their decisions land: pricing after pricing is decided, privacy/retention copy after storage/retention/sharing confirmation, OCR FAQ after OCR live status is confirmed, and so on per the checklist groups.
+
+## Verification steps after merge
+
+Run these against the merged repo dictionary:
+
+1. Key counts: EN and AR each contain the 879 v6 keys; key sets identical between languages; no key from `EXCLUSIONS.md` or `PRICING-HOLD.md` present from this bundle.
+2. Placeholder check: no merged v6 string contains a `{placeholder}` token.
+3. Name lock check: the full name appears exactly as "DOCNYX — Documents Intelligence (Documents OS)" with no full stop as part of the name; Arabic name "ذكاء المستندات (نظام تشغيل المستندات)" where the full Arabic name is used.
+4. Dashboard term check: Arabic dashboard wording is "لوحة التحكم" everywhere; "لوحة المعلومات" appears nowhere.
+5. Tagline check: `seo.home_title` and `social.title` equal the full locked name (EN) and Arabic name (AR); footer lines match `CHANGELOG-V2.md`.
+6. SEO/system title check: the 8 corrected titles match v6 exactly in both languages, including the `|` separator (for example "Guides | DOCNYX" / "الأدلة | DOCNYX"); no bilingual mirror applied.
+7. Pricing check: no pricing key, price, plan name or pricing claim from this bundle in the merged dictionary; billing copy that is merged keeps its test-mode, no-real-charge wording.
+8. Privacy check: no privacy, retention or sharing claim from this bundle beyond the approved locks.
+9. Alias check (only if canonical mapping was applied): every applied alias resolves to its canonical key, no self-maps, no alias points to a key outside the merged set.

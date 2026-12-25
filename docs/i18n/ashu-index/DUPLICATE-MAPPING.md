@@ -1,0 +1,374 @@
+# Duplicate/conflict mapping pack — DOCNYX — Documents Intelligence (Documents OS)
+
+DRAFT proposals for Chaandni integration. Nothing deleted, nothing merged in the v2 set; final decision is Chaandni/Lead. Nothing published. Film paused.
+
+## Counts (recomputed on the v2 879-key set, from source JSON)
+
+- Exact duplicate EN+AR groups: **109** (289 keys involved). Earlier count was 113 on the 897 set; the difference is the 18 pricing-hold keys leaving the set, partly offset by the approved tagline changes creating the `seo.home_title`/`social.title` pair.
+- Same-EN/different-AR groups: **12** (was 13; dashboard unify resolved "Go to dashboard").
+- Same-AR/different-EN groups: **11**.
+
+## 1. Exact duplicate groups — canonical key proposal (draft)
+
+Rule used: `common.*` first, then `term.*`, then the most general surface key; all other keys are alias/context keys. Aliases stay in v2 — Chaandni can point them at the canonical repo string or keep them for future surface-specific divergence, especially aria-label keys, which may need to diverge for screen-reader context.
+
+- "Get started" / "ابدأ الآن"
+  - Canonical (draft): `common.get_started`
+  - Alias/context (draft): `landing.hero_cta_primary`, `landing.final_cta_button`, `about.cta_heading`, `checklist.heading`
+- "Cancel" / "إلغاء"
+  - Canonical (draft): `common.cancel`
+  - Alias/context (draft): `workspace.delete_dialog_cancel`, `document_detail.delete_cancel`, `bulk.cancel_button`, `print.cancel_button`, `duplicate.cancel_button`, `export.cancel_button`
+- "Save" / "حفظ"
+  - Canonical (draft): `common.save`
+  - Alias/context (draft): `workspace.rename_dialog_save`, `shortcuts.save_label`, `document_detail.rename_save`, `cv_preview.rename_save`
+- "Delete" / "حذف"
+  - Canonical (draft): `common.delete`
+  - Alias/context (draft): `workspace.action_delete`, `workspace.delete_dialog_confirm`, `document_detail.action_delete`, `document_detail.delete_confirm`
+- "Next" / "التالي"
+  - Canonical (draft): `common.next`
+  - Alias/context (draft): `pagination.next_button`
+- "Back" / "رجوع"
+  - Canonical (draft): `common.back`
+  - Alias/context (draft): `print.back_button`
+- "Skip for now" / "تخطَّ الآن"
+  - Canonical (draft): `common.skip_for_now`
+  - Alias/context (draft): `checklist.skip_button`
+- "Close" / "إغلاق"
+  - Canonical (draft): `common.close`
+  - Alias/context (draft): `shortcuts.close_button`
+- "Dismiss" / "إغلاق"
+  - Canonical (draft): `common.dismiss`
+  - Alias/context (draft): `checklist.dismiss_button`, `undo.dismiss_button`
+- "Settings" / "الإعدادات"
+  - Canonical (draft): `common.settings`
+  - Alias/context (draft): `settings.title`
+- "Language" / "اللغة"
+  - Canonical (draft): `common.language`
+  - Alias/context (draft): `nav.language_label`, `settings.language_heading`, `cv.field_language`, `appearance.language_label`, `language_region.language_label`
+- "Account" / "الحساب"
+  - Canonical (draft): `common.account`
+  - Alias/context (draft): `nav.account`, `settings.account_heading`, `support.topic_account`
+- "Search" / "بحث"
+  - Canonical (draft): `common.search`
+  - Alias/context (draft): `search.button`
+- "Document" / "مستند"
+  - Canonical (draft): `term.document`
+  - Alias/context (draft): `filetype.document`
+- "Download" / "تنزيل"
+  - Canonical (draft): `term.download`
+  - Alias/context (draft): `workspace.action_download`, `document_detail.action_download`, `upload_queue.download_button`, `export.heading`
+- "Invoice" / "فاتورة"
+  - Canonical (draft): `term.invoice`
+  - Alias/context (draft): `invoice.title`, `filetype.invoice`
+- "Workspace" / "مساحة العمل"
+  - Canonical (draft): `term.workspace`
+  - Alias/context (draft): `nav.workspace`, `guides.category_workspace`, `about.tool_workspace_heading`, `support.topic_workspace`
+- "CV" / "السيرة الذاتية"
+  - Canonical (draft): `term.cv`
+  - Alias/context (draft): `filetype.cv`
+- "Billing" / "الفوترة"
+  - Canonical (draft): `term.billing`
+  - Alias/context (draft): `guides.category_billing`, `support.topic_billing`
+- "Payment" / "الدفع"
+  - Canonical (draft): `term.payment`
+  - Alias/context (draft): `checkout.payment_heading`
+- "Test mode" / "وضع الاختبار"
+  - Canonical (draft): `term.test_mode`
+  - Alias/context (draft): `checkout.test_mode_heading`
+- "Manage plan" / "إدارة الخطة"
+  - Canonical (draft): `billing.manage_plan`
+  - Alias/context (draft): `billing_history.manage_plan_link`
+- "You've reached your document limit." / "لقد وصلت إلى حد المستندات."
+  - Canonical (draft): `toast.limit_reached`
+  - Alias/context (draft): `billing.limit_reached_title`
+- "Invoice number" / "رقم الفاتورة"
+  - Canonical (draft): `invoice.number`
+  - Alias/context (draft): `billing_history.column_invoice_number`, `invoice_detail.number_label`
+- "Billed to" / "تُفوتر إلى"
+  - Canonical (draft): `invoice.billed_to`
+  - Alias/context (draft): `invoice_detail.billed_to_label`
+- "Description" / "الوصف"
+  - Canonical (draft): `invoice.description`
+  - Alias/context (draft): `invoice_detail.description_label`
+- "Amount" / "المبلغ"
+  - Canonical (draft): `invoice.amount`
+  - Alias/context (draft): `billing_history.column_amount`, `invoice_detail.amount_label`
+- "Total" / "الإجمالي"
+  - Canonical (draft): `invoice.total`
+  - Alias/context (draft): `invoice_detail.total_label`
+- "Status" / "الحالة"
+  - Canonical (draft): `invoice.status`
+  - Alias/context (draft): `billing_history.column_status`, `invoice_detail.status_label`
+- "Almost done…" / "أوشك على الانتهاء…"
+  - Canonical (draft): `converter.state_almost_done`
+  - Alias/context (draft): `message.loading_almost_done`
+- "Find your documents together in your workspace." / "اعثر على مستنداتك معًا في مساحة عملك."
+  - Canonical (draft): `landing.feature_workspace_body`
+  - Alias/context (draft): `onboarding.workspace_body`
+- "Build your CV" / "أنشئ سيرتك الذاتية"
+  - Canonical (draft): `onboarding.cv_heading`
+  - Alias/context (draft): `checklist.step_cv`
+- "Main navigation" / "التنقل الرئيسي"
+  - Canonical (draft): `aria.main_navigation`
+  - Alias/context (draft): `nav.aria_main_navigation`, `aria_labels.nav_main`
+- "Open menu" / "فتح القائمة"
+  - Canonical (draft): `aria.open_menu`
+  - Alias/context (draft): `nav.aria_open_menu`, `aria_labels.nav_open_menu`
+- "Close menu" / "إغلاق القائمة"
+  - Canonical (draft): `aria.close_menu`
+  - Alias/context (draft): `nav.aria_close_menu`, `aria_labels.nav_close_menu`
+- "Upload a document" / "رفع مستند"
+  - Canonical (draft): `aria.upload_document`
+  - Alias/context (draft): `workspace.dropzone_heading`, `workspace.empty_button`, `shortcuts.upload_label`
+- "Search documents" / "البحث في المستندات"
+  - Canonical (draft): `aria.search_documents`
+  - Alias/context (draft): `search.workspace_label`
+- "Clear search" / "مسح البحث"
+  - Canonical (draft): `aria.clear_search`
+  - Alias/context (draft): `guides.empty_search_clear`, `search.aria_clear`, `search.clear_button`
+- "Email address" / "البريد الإلكتروني"
+  - Canonical (draft): `form.email`
+  - Alias/context (draft): `account.label_email`, `support.label_email`, `cv.field_email`
+- "you@example.com" / "you@example.com"
+  - Canonical (draft): `form.email_placeholder`
+  - Alias/context (draft): `cv.placeholder_email`
+- "Password" / "كلمة المرور"
+  - Canonical (draft): `form.password`
+  - Alias/context (draft): `account.password_heading`
+- "Search documents…" / "ابحث في المستندات…"
+  - Canonical (draft): `form.search_placeholder`
+  - Alias/context (draft): `search.workspace_placeholder`
+- "Sign in" / "تسجيل الدخول"
+  - Canonical (draft): `form.sign_in`
+  - Alias/context (draft): `nav.sign_in`, `landing.footer_sign_in`, `system.sign_in`, `auth.sign_in_button`, `auth.create_sign_in_link`
+- "Create account" / "إنشاء حساب"
+  - Canonical (draft): `form.sign_up`
+  - Alias/context (draft): `nav.create_account`, `system.create_account`, `auth.sign_in_create_link`, `auth.create_button`
+- "Forgot your password?" / "نسيت كلمة المرور؟"
+  - Canonical (draft): `form.forgot_password`
+  - Alias/context (draft): `auth.forgot_heading`
+- "Save changes" / "حفظ التغييرات"
+  - Canonical (draft): `form.save_changes`
+  - Alias/context (draft): `account.save_button`, `unsaved.save_button`, `appearance.save_button`
+- "Upload complete." / "اكتمل الرفع."
+  - Canonical (draft): `toast.upload_complete`
+  - Alias/context (draft): `status.upload_complete`
+- "Conversion complete. Your DOCX file is ready to download." / "اكتمل التحويل. ملف DOCX جاهز للتنزيل."
+  - Canonical (draft): `converter.aria_state_complete`
+  - Alias/context (draft): `status.conversion_complete`
+- "Document deleted." / "تم حذف المستند."
+  - Canonical (draft): `status.document_deleted`
+  - Alias/context (draft): `document_detail.delete_success`
+- "DOCNYX — Documents Intelligence (Documents OS)" / "DOCNYX — ذكاء المستندات (نظام تشغيل المستندات)"
+  - Canonical (draft): `seo.home_title`
+  - Alias/context (draft): `social.title`
+- "Changes saved." / "تم حفظ التغييرات."
+  - Canonical (draft): `toast.changes_saved`
+  - Alias/context (draft): `unsaved.saved`
+- "Change password" / "تغيير كلمة المرور"
+  - Canonical (draft): `account.password_change_link`
+  - Alias/context (draft): `settings.change_password`
+- "Try again" / "حاول مرة أخرى"
+  - Canonical (draft): `converter.error_try_again_button`
+  - Alias/context (draft): `system.try_again`, `checkout.failure_retry_button`, `upload_queue.retry_button`, `export.retry_button`
+- "Remove" / "إزالة"
+  - Canonical (draft): `cv.action_remove_entry`
+  - Alias/context (draft): `upload_queue.remove_button`
+- "What you can do with DOCNYX" / "ما يمكنك فعله مع DOCNYX"
+  - Canonical (draft): `landing.features_heading`
+  - Alias/context (draft): `about.what_heading`
+- "CV Builder" / "منشئ السيرة الذاتية"
+  - Canonical (draft): `nav.cv_builder`
+  - Alias/context (draft): `guides.category_cv_builder`, `landing.feature_cv_heading`, `about.tool_cv_heading`, `support.topic_cv_builder`
+- "Arabic and English" / "العربية والإنجليزية"
+  - Canonical (draft): `landing.feature_languages_heading`
+  - Alias/context (draft): `about.languages_heading`
+- "Browse guides" / "تصفح الأدلة"
+  - Canonical (draft): `dashboard.action_browse_guides`
+  - Alias/context (draft): `landing.guides_cta`, `about.cta_guides_button`, `support.guides_link`, `checklist.step_guide_button`
+- "DOCNYX — Documents Intelligence (Documents OS), in Arabic and English." / "DOCNYX — ذكاء المستندات (نظام تشغيل المستندات)، بالعربية والإنجليزية."
+  - Canonical (draft): `nav.footer_line`
+  - Alias/context (draft): `landing.footer_line`
+- "Guides" / "الأدلة"
+  - Canonical (draft): `nav.guides`
+  - Alias/context (draft): `guides.index_heading`, `landing.footer_guides`, `about.tool_guides_heading`, `guide_article.breadcrumb_guides`
+- "Short, step-by-step guides for every DOCNYX tool." / "أدلة قصيرة خطوة بخطوة لكل أداة في DOCNYX."
+  - Canonical (draft): `guides.index_intro`
+  - Alias/context (draft): `about.tool_guides_body`
+- "Search guides" / "البحث في الأدلة"
+  - Canonical (draft): `guides.search_label`
+  - Alias/context (draft): `search.guides_label`, `guide_article.search_guides_button`
+- "Search guides…" / "ابحث في الأدلة…"
+  - Canonical (draft): `guides.search_placeholder`
+  - Alias/context (draft): `search.guides_placeholder`
+- "Converter" / "المحوّل"
+  - Canonical (draft): `nav.converter`
+  - Alias/context (draft): `guides.category_converter`, `support.topic_converter`
+- "On this page" / "في هذه الصفحة"
+  - Canonical (draft): `guides.page_contents_heading`
+  - Alias/context (draft): `guide_article.on_this_page`
+- "Previous guide" / "الدليل السابق"
+  - Canonical (draft): `guides.page_previous`
+  - Alias/context (draft): `guide_article.previous_button`
+- "Next guide" / "الدليل التالي"
+  - Canonical (draft): `guides.page_next`
+  - Alias/context (draft): `guide_article.next_button`
+- "Related guides" / "أدلة ذات صلة"
+  - Canonical (draft): `guides.page_related_heading`
+  - Alias/context (draft): `guide_article.related_heading`
+- "Rename" / "إعادة تسمية"
+  - Canonical (draft): `workspace.action_rename`
+  - Alias/context (draft): `document_detail.action_rename`
+- "Delete this document?" / "حذف هذا المستند؟"
+  - Canonical (draft): `workspace.delete_dialog_heading`
+  - Alias/context (draft): `document_detail.delete_heading`
+- "Rename document" / "إعادة تسمية المستند"
+  - Canonical (draft): `workspace.rename_dialog_heading`
+  - Alias/context (draft): `document_detail.rename_heading`
+- "PDF to DOCX Converter" / "محوّل PDF إلى DOCX"
+  - Canonical (draft): `converter.heading`
+  - Alias/context (draft): `about.tool_converter_heading`
+- "Upload a PDF and download it as an editable DOCX file." / "ارفع ملف PDF ونزّله كملف DOCX قابل للتحرير."
+  - Canonical (draft): `converter.intro`
+  - Alias/context (draft): `about.tool_converter_body`
+- "Please check the converted file, especially tables and formatting, and make any corrections you need." / "تحقق من الملف المحوّل، خاصة الجداول والتنسيق، وأجرِ أي تصحيحات تحتاجها."
+  - Canonical (draft): `converter.guidance_body`
+  - Alias/context (draft): `document_detail.guidance_body`
+- "Convert a PDF" / "تحويل PDF"
+  - Canonical (draft): `dashboard.action_convert_pdf`
+  - Alias/context (draft): `dashboard.recent_empty_button`, `about.cta_convert_button`
+- "Turn a PDF into an editable DOCX file." / "حوّل ملف PDF إلى ملف DOCX قابل للتحرير."
+  - Canonical (draft): `dashboard.action_convert_pdf_body`
+  - Alias/context (draft): `checklist.step_convert_hint`
+- "Open workspace" / "فتح مساحة العمل"
+  - Canonical (draft): `dashboard.action_open_workspace`
+  - Alias/context (draft): `checklist.step_workspace_button`
+- "Find your documents together in one place." / "اعثر على مستنداتك معًا في مكان واحد."
+  - Canonical (draft): `dashboard.action_open_workspace_body`
+  - Alias/context (draft): `about.tool_workspace_body`
+- "Short, step-by-step help for every tool." / "مساعدة قصيرة خطوة بخطوة لكل أداة."
+  - Canonical (draft): `dashboard.action_browse_guides_body`
+  - Alias/context (draft): `checklist.step_guide_hint`
+- "Invoices" / "الفواتير"
+  - Canonical (draft): `nav.invoices`
+  - Alias/context (draft): `billing_history.heading`
+- "Date" / "التاريخ"
+  - Canonical (draft): `billing_history.column_date`
+  - Alias/context (draft): `invoice_detail.date_label`
+- "Plan" / "الخطة"
+  - Canonical (draft): `billing_history.column_plan`
+  - Alias/context (draft): `invoice_detail.plan_label`
+- "Download invoice" / "تنزيل الفاتورة"
+  - Canonical (draft): `billing_history.download_button`
+  - Alias/context (draft): `invoice_detail.download_button`
+- "Support" / "الدعم"
+  - Canonical (draft): `nav.support`
+  - Alias/context (draft): `nav.footer_support_heading`, `support.heading`
+- "Contact us" / "اتصل بنا"
+  - Canonical (draft): `nav.footer_contact`
+  - Alias/context (draft): `support.form_heading`
+- "Your name" / "اسمك"
+  - Canonical (draft): `support.label_name`
+  - Alias/context (draft): `support.placeholder_name`
+- "Sending…" / "جارٍ الإرسال…"
+  - Canonical (draft): `support.sending`
+  - Alias/context (draft): `feedback.sending`
+- "English" / "English"
+  - Canonical (draft): `account.language_english`
+  - Alias/context (draft): `appearance.language_english`, `language_region.language_english`
+- "We couldn't save your changes. Please try again." / "تعذّر حفظ تغييراتك. حاول مرة أخرى."
+  - Canonical (draft): `account.save_error`
+  - Alias/context (draft): `unsaved.save_failed`
+- "Sign out" / "تسجيل الخروج"
+  - Canonical (draft): `nav.sign_out`
+  - Alias/context (draft): `account.sign_out_button`
+- "Go to dashboard" / "الذهاب إلى لوحة التحكم"
+  - Canonical (draft): `checkout.success_button`
+  - Alias/context (draft): `checklist.all_done_button`, `shortcuts.dashboard_label`
+- "Home" / "الرئيسية"
+  - Canonical (draft): `nav.home`
+  - Alias/context (draft): `aria_labels.breadcrumb_home`
+- "Account menu" / "قائمة الحساب"
+  - Canonical (draft): `nav.account_menu_label`
+  - Alias/context (draft): `aria_labels.nav_account_menu`
+- "Search" / "البحث"
+  - Canonical (draft): `search.label`
+  - Alias/context (draft): `search.aria_label`, `shortcuts.search_label`
+- "Loading preview…" / "جارٍ تحميل المعاينة…"
+  - Canonical (draft): `document_detail.preview_loading`
+  - Alias/context (draft): `cv_preview.preview_loading`
+- "Print" / "طباعة"
+  - Canonical (draft): `cv_preview.print_button`
+  - Alias/context (draft): `print.heading`, `print.print_button`
+- "Preparing your download…" / "جارٍ تجهيز التنزيل…"
+  - Canonical (draft): `cv_preview.exporting`
+  - Alias/context (draft): `bulk.downloading`
+- "First page" / "الصفحة الأولى"
+  - Canonical (draft): `aria_labels.pagination_first`
+  - Alias/context (draft): `pagination.first_button`
+- "Last page" / "الصفحة الأخيرة"
+  - Canonical (draft): `aria_labels.pagination_last`
+  - Alias/context (draft): `pagination.last_button`
+- "Pagination" / "التنقل بين الصفحات"
+  - Canonical (draft): `aria_labels.pagination_nav`
+  - Alias/context (draft): `pagination.aria_pagination`
+- "Saving…" / "جارٍ الحفظ…"
+  - Canonical (draft): `unsaved.saving`
+  - Alias/context (draft): `language_region.saving`, `accessibility.saving`
+- "Keyboard shortcuts" / "اختصارات لوحة المفاتيح"
+  - Canonical (draft): `shortcuts.heading`
+  - Alias/context (draft): `shortcuts.open_button`
+- "Convert a PDF" / "تحويل ملف PDF"
+  - Canonical (draft): `checklist.step_convert_button`
+  - Alias/context (draft): `shortcuts.convert_label`
+- "Table of contents" / "جدول المحتويات"
+  - Canonical (draft): `guide_article.toc_heading`
+  - Alias/context (draft): `guide_article.toc_aria`
+- "العربية" / "العربية"
+  - Canonical (draft): `appearance.language_arabic`
+  - Alias/context (draft): `language_region.language_arabic`
+- "Text size" / "حجم النص"
+  - Canonical (draft): `appearance.text_size_label`
+  - Alias/context (draft): `accessibility.text_size_label`
+- "Save settings" / "حفظ الإعدادات"
+  - Canonical (draft): `language_region.save_button`
+  - Alias/context (draft): `accessibility.save_button`
+- "Settings saved." / "تم حفظ الإعدادات."
+  - Canonical (draft): `language_region.saved_message`
+  - Alias/context (draft): `accessibility.saved_message`
+- "We couldn't save your settings. Please try again." / "تعذّر حفظ إعداداتك. حاول مرة أخرى."
+  - Canonical (draft): `language_region.failed`
+  - Alias/context (draft): `accessibility.failed`
+
+## 2. Same English, different Arabic — reason and recommendation (draft)
+
+- **Done** — `common.done` تم vs `upload_queue.state_done` اكتمل. Reason: general completion vs a file state. Recommend keep both; if one must win, تم for buttons, اكتمل for states.
+- **Upgrade** — `common.upgrade` الترقية (definite noun, button/label) vs `term.upgrade` ترقية (glossary term). Recommend keep both; الترقية in UI actions.
+- **Search** — بحث (verb/button: `common.search`, `search.button`) vs البحث (definite noun label/aria: `search.label`, `search.aria_label`, `shortcuts.search_label`). Reason: action vs label. Recommend keep both by role.
+- **Upload** — `term.upload` رفع (noun/term) vs `landing.how_step1_heading` ارفع (imperative step heading). Recommend keep both; imperative only in step headings.
+- **Download** — تنزيل everywhere except `landing.how_step3_heading` نزّل (imperative step heading). Recommend keep both by role, same pattern as Upload.
+- **Plan** — `term.plan` خطة (term) vs الخطة (definite column/label: `billing_history.column_plan`, `invoice_detail.plan_label`). Recommend keep both.
+- **Your usage** — `billing.your_usage` استخدامك الحالي (current usage, billing context) vs `dashboard.usage_heading` استخدامك (short heading). Recommend keep both; billing line is more precise.
+- **Uploading your file…** — `message.loading_upload` جارٍ رفع الملف… (the file) vs `converter.state_uploading` جارٍ رفع ملفك… (your file). Recommend unify to جارٍ رفع ملفك… if Chaandni wants one string; warmer and matches EN "your".
+- **Build your CV** — أنشئ سيرتك الذاتية (imperative: onboarding/checklist) vs `dashboard.action_build_cv` إنشاء سيرتك الذاتية (noun action card). Recommend keep both by role.
+- **Contact support** — تواصل مع الدعم (`system.contact_support`), الاتصال بالدعم (`about.cta_support_link`), التواصل مع الدعم (`feedback.support_button`). No role reason for three variants. Recommend unify to تواصل مع الدعم everywhere.
+- **Back to guides** — `guides.page_back_link` العودة إلى الأدلة vs `guide_article.back_link` الرجوع إلى الأدلة. Synonyms, no role difference. Recommend unify to العودة إلى الأدلة.
+- **Convert a PDF** — تحويل PDF (dashboard/about actions) vs تحويل ملف PDF (shortcuts/checklist, adds ملف = file). Recommend unify to تحويل ملف PDF; clearer for first-time users, still short.
+
+## 3. Same Arabic, different English — reason and recommendation (draft)
+
+- **إغلاق** — Close (`common.close`, `shortcuts.close_button`) vs Dismiss (`common.dismiss`, `undo.dismiss_button`, `checklist.dismiss_button`). Reason: closing a surface vs dismissing a notice; Arabic uses one word. Recommend keep both EN keys; AR identical is correct.
+- **لم يكتمل الرفع. يرجى المحاولة مرة أخرى.** — "The upload didn't finish" (message) vs "Upload didn't finish" (toast). Reason: toast is shorter. Recommend keep both; or unify EN to the toast form if one string is wanted.
+- **اختيار ملف** — "Choose a file" (`aria.choose_file`) vs "Choose file" (`workspace.dropzone_choose_button`). Recommend unify EN to "Choose a file"; aria and button then match.
+- **الذهاب إلى الصفحة الرئيسية** — "Go to home" (`system.go_home`) vs "Go to home page" (`session.home_link`). Recommend unify EN to "Go to home page"; clearer, matches AR.
+- **محوّل PDF إلى DOCX** — "PDF to DOCX converter" (landing, lowercase c) vs "PDF to DOCX Converter" (converter/about headings). Reason: sentence case vs title case. Recommend keep by surface style, or unify to title case for headings.
+- **إعادة تعيين كلمة المرور** — "Reset your password" (heading) vs "Reset password" (button). Reason: heading vs short button. Recommend keep both.
+- **تحقق من بريدك الإلكتروني** — "Check your email" (`auth.verify_sent_heading`) vs "Verify your email" (`account.verify_email_link`). Reason: post-signup instruction vs account action; AR covers both. Recommend keep both EN; flag that AR does not distinguish check vs verify if Chaandni wants that nuance.
+- **الموضوع** — "Subject" (`support.label_subject`) vs "Topic" (`support.topic_label`). Reason: message subject vs category topic, one AR word. Recommend keep both EN keys.
+- **العربية** — "Arabic" (`account.language_arabic`) vs "العربية" (`appearance.language_arabic`, `language_region.language_arabic`). Reason: language named in English vs in its own name. Recommend unify to العربية in language pickers (own-name convention, matches "English"), keep account key only if that surface is English-labelled by design.
+- **معاينة سيرتك الذاتية** — "Preview your CV" (heading) vs "Preview of your CV" (aria). Reason: visible heading vs screen-reader description. Recommend keep both.
+- **اكتمل** — "Done" (`upload_queue.state_done`) vs "Completed" (`checklist.completed_label`). Reason: file state vs checklist state. Recommend keep both.
+
+## Files
+
+- `canonical-mapping.json` — draft alias → canonical map for the 109 exact-duplicate groups (180 alias keys), machine-readable for Chaandni.
