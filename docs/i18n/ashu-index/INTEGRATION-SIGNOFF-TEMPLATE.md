@@ -13,7 +13,7 @@ Fill this in at the end of the runbook (step 8). One sign-off per integration. E
 - Merge set: en.v8.json / ar.v8.json (879 keys each)
 
 ### 1. Manifest verification
-- Files checked against CHECKSUM-MANIFEST.md: <n> of 58
+- Files checked against CHECKSUM-MANIFEST.md: <n> of 59
 - Result: <all match / mismatches flagged below>
 - Mismatches (filename, expected vs actual hash/size): <list, or "none">
 
