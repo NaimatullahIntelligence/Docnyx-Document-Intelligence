@@ -14,6 +14,8 @@ export const cvDocumentSchema = z.object({
       visaStatus: z.string().max(120).optional(),
       drivingLicence: z.string().max(80).optional(),
       iqamaStatus: z.string().max(120).optional(),
+      iqamaNumber: z.string().max(60).optional(),
+      location: z.string().max(120).optional(),
     })
     .optional(),
   personalFields: z
@@ -25,6 +27,8 @@ export const cvDocumentSchema = z.object({
         "visaStatus",
         "drivingLicence",
         "iqamaStatus",
+        "iqamaNumber",
+        "location",
       ]),
     )
     .max(12)
@@ -56,6 +60,8 @@ export const cvDocumentSchema = z.object({
           "summary",
           "experience",
           "responsibilities",
+          "objective",
+          "declaration",
           "computerSkills",
           "technicalSkills",
           "skillsCompetencies",
@@ -118,6 +124,8 @@ export const cvDocumentSchema = z.object({
       }),
     )
     .max(12),
+  objective: z.string().max(2000).optional(),
+  declaration: z.string().max(2000).optional(),
   computerSkills: z.string().max(2000).optional(),
   technicalSkills: z.string().max(2000).optional(),
   skillsCompetencies: z.string().max(2000).optional(),

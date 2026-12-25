@@ -58,6 +58,7 @@ type ApiResponse = {
 };
 
 const SECTION_LABELS: Record<string, string> = {
+  objective: "Career Objective",
   summary: "Summary",
   experience: "Experience",
   responsibilities: "Roles & Responsibilities",
@@ -70,6 +71,7 @@ const SECTION_LABELS: Record<string, string> = {
   certifications: "Certifications",
   languages: "Languages",
   awards: "Awards",
+  declaration: "Declaration",
 };
 
 export function CvBuilder({
@@ -624,6 +626,8 @@ export function CvBuilder({
             />
 
             {([
+              ["objective", "Career Objective", "One or two lines on the role you want — leave empty to hide"],
+              ["declaration", "Declaration", "e.g. I hereby declare that the above information is true — leave empty to hide"],
               ["computerSkills", "Computer Skills", "e.g. MS Office, Windows, AutoCAD, SAP — one full line, leave empty to hide"],
               ["technicalSkills", "Technical Skills", "e.g. Document control, OCR pipelines, QA/QC — one full line, leave empty to hide"],
               ["skillsCompetencies", "Skills & Competencies", "e.g. Team leadership, reporting, client coordination — one full line, leave empty to hide"],

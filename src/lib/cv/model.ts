@@ -15,7 +15,9 @@ export type PersonalFieldKey =
   | "maritalStatus"
   | "visaStatus"
   | "drivingLicence"
-  | "iqamaStatus";
+  | "iqamaStatus"
+  | "iqamaNumber"
+  | "location";
 
 export type CvPersonalDetails = Partial<Record<PersonalFieldKey, string>>;
 
@@ -39,6 +41,8 @@ export const PERSONAL_FIELD_LABELS: Record<PersonalFieldKey, string> = {
   visaStatus: "Visa status",
   drivingLicence: "Driving licence",
   iqamaStatus: "Iqama / transferable status",
+  iqamaNumber: "Iqama No",
+  location: "Location",
 };
 
 export const PERSONAL_FIELD_ORDER: PersonalFieldKey[] = [
@@ -47,6 +51,8 @@ export const PERSONAL_FIELD_ORDER: PersonalFieldKey[] = [
   "maritalStatus",
   "visaStatus",
   "iqamaStatus",
+  "iqamaNumber",
+  "location",
   "drivingLicence",
 ];
 
@@ -115,6 +121,7 @@ export type CvCertificationItem = {
 };
 
 export type CvSectionKind =
+  | "objective"
   | "summary"
   | "experience"
   | "responsibilities"
@@ -126,7 +133,8 @@ export type CvSectionKind =
   | "projects"
   | "languages"
   | "certifications"
-  | "awards";
+  | "awards"
+  | "declaration";
 
 export type CvSection = {
   id: string;
@@ -154,6 +162,10 @@ export type CvDocument = {
   /** Language for section headings (Arabic available for some templates). */
   headingLanguage?: "en" | "ar";
   summary: string;
+  /** Optional Career Objective (Saudi/Gulf structure); empty = hidden. */
+  objective?: string;
+  /** Optional Declaration closing section; empty = hidden. */
+  declaration?: string;
   sections: CvSection[];
   experience: CvExperienceItem[];
   responsibilities: CvResponsibilityItem[];
@@ -172,6 +184,7 @@ export type CvDocument = {
 };
 
 export const SECTION_KINDS: { kind: CvSectionKind; label: string }[] = [
+  { kind: "objective", label: "Career Objective" },
   { kind: "summary", label: "Professional summary" },
   { kind: "experience", label: "Work experience" },
   { kind: "responsibilities", label: "Roles & Responsibilities" },
@@ -184,6 +197,7 @@ export const SECTION_KINDS: { kind: CvSectionKind; label: string }[] = [
   { kind: "certifications", label: "Certifications" },
   { kind: "languages", label: "Languages" },
   { kind: "awards", label: "Awards" },
+  { kind: "declaration", label: "Declaration" },
 ];
 
 export function createEmptyCv(name = "Untitled CV"): CvDocument {
@@ -197,6 +211,7 @@ export function createEmptyCv(name = "Untitled CV"): CvDocument {
     headingLanguage: "en",
     summary: "",
     sections: [
+      { id: crypto.randomUUID(), kind: "objective", title: "Career Objective", visible: true },
       { id: crypto.randomUUID(), kind: "summary", title: "Professional summary", visible: true },
       { id: crypto.randomUUID(), kind: "experience", title: "Work experience", visible: true },
       { id: crypto.randomUUID(), kind: "responsibilities", title: "Roles & Responsibilities", visible: true },
@@ -209,6 +224,7 @@ export function createEmptyCv(name = "Untitled CV"): CvDocument {
       { id: crypto.randomUUID(), kind: "certifications", title: "Certifications", visible: false },
       { id: crypto.randomUUID(), kind: "languages", title: "Languages", visible: false },
       { id: crypto.randomUUID(), kind: "awards", title: "Awards", visible: false },
+      { id: crypto.randomUUID(), kind: "declaration", title: "Declaration", visible: true },
     ],
     experience: [],
     responsibilities: [],

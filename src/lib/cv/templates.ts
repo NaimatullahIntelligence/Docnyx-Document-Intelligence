@@ -49,6 +49,7 @@ export const CV_TEMPLATE_CATEGORIES: { id: CvTemplateCategory; label: string }[]
  * on any layout. No new Arabic copy invented.
  */
 export const ARABIC_HEADINGS: Record<CvSectionKind, string> = {
+  objective: "الهدف المهني",
   summary: "الملخص المهني",
   experience: "الخبرة العملية",
   responsibilities: "الأدوار والمسؤوليات",
@@ -61,6 +62,7 @@ export const ARABIC_HEADINGS: Record<CvSectionKind, string> = {
   certifications: "الشهادات",
   languages: "اللغات",
   awards: "الجوائز",
+  declaration: "إقرار",
 };
 
 const RAW_CV_TEMPLATES: CvTemplate[] = [

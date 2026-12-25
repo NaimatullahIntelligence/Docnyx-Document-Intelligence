@@ -61,6 +61,7 @@ export type CountryTemplate = {
 };
 
 export const BASE_HEADINGS: Record<CvSectionKind, string> = {
+  objective: "Career Objective",
   summary: "Professional summary",
   experience: "Work experience",
   responsibilities: "Roles & Responsibilities",
@@ -73,6 +74,7 @@ export const BASE_HEADINGS: Record<CvSectionKind, string> = {
   certifications: "Certifications",
   languages: "Languages",
   awards: "Awards",
+  declaration: "Declaration",
 };
 
 export { ARABIC_HEADINGS };
@@ -80,14 +82,14 @@ export { ARABIC_HEADINGS };
 export const ARABIC_PERSONAL_HEADING = "البيانات الشخصية";
 
 const ORDER = {
-  standard: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "projects", "certifications", "languages", "awards"],
-  us: ["summary", "experience", "responsibilities", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "education", "certifications", "projects", "languages", "awards"],
-  gulf: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "languages", "certifications", "projects", "awards"],
-  southAsia: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "projects", "certifications", "languages", "awards"],
-  sea: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "certifications", "projects", "languages", "awards"],
-  africa: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "certifications", "languages", "projects", "awards"],
-  mena: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "languages", "certifications", "projects", "awards"],
-  europe: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "languages", "certifications", "projects", "awards"],
+  standard: ["objective", "summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "projects", "certifications", "languages", "awards", "declaration"],
+  us: ["objective", "summary", "experience", "responsibilities", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "education", "certifications", "projects", "languages", "awards", "declaration"],
+  gulf: ["objective", "summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "languages", "certifications", "projects", "awards", "declaration"],
+  southAsia: ["objective", "summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "projects", "certifications", "languages", "awards", "declaration"],
+  sea: ["objective", "summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "certifications", "projects", "languages", "awards", "declaration"],
+  africa: ["objective", "summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "certifications", "languages", "projects", "awards", "declaration"],
+  mena: ["objective", "summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "languages", "certifications", "projects", "awards", "declaration"],
+  europe: ["objective", "summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "languages", "certifications", "projects", "awards", "declaration"],
 } satisfies Record<string, CvSectionKind[]>;
 
 const GULF_CODES = new Set(["SA", "QA", "AE", "KW", "OM", "BH"]);
@@ -115,6 +117,8 @@ const PERSONAL = {
     "maritalStatus",
     "visaStatus",
     "iqamaStatus",
+    "iqamaNumber",
+    "location",
     "drivingLicence",
   ] as PersonalFieldKey[],
   southAsia: ["dateOfBirth", "nationality", "maritalStatus"] as PersonalFieldKey[],
@@ -277,6 +281,12 @@ const INPUTS: CountryInput[] = [
     photoWidthMm: 30,
     personalFields: PERSONAL.saudi,
     order: ORDER.gulf,
+    headings: {
+      objective: "Career Objective",
+      education: "Academic Qualification",
+      experience: "Professional Experience",
+      responsibilities: "Roles and Responsibilities",
+    },
     arabicHeadings: true,
     lengthGuidance: "One to two pages; state your iqama/visa status if you are not a national.",
     atsNote: "Arabic and English versions are often useful; keep text selectable.",

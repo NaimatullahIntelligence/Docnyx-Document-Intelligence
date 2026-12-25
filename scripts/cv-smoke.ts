@@ -547,7 +547,7 @@ console.log("cv 7I: Arabic rtl headings, empty/sparse exports valid, no undefine
   for (const needle of ["Senior Engineer", "Acme Gulf", "Project: Docnyx Pipeline", "Client: Ministry Client", "Led document intake"]) {
     if (!html.includes(needle)) throw new Error(`render missing ${needle}`);
   }
-  if (!/roles &amp; responsibilities|roles & responsibilities/i.test(html)) throw new Error("responsibilities heading missing in render");
+  if (!/roles (&amp;|&|and) responsibilities/i.test(html)) throw new Error("responsibilities heading missing in render");
   const arabic = renderCvHtml({ ...saudi, headingLanguage: "ar" as const });
   if (!arabic.includes("الأدوار والمسؤوليات")) throw new Error("Arabic responsibilities heading missing");
   const pdf = await exportCv(saudi, "pdf");
@@ -622,4 +622,27 @@ console.log("cv 7I: Arabic rtl headings, empty/sparse exports valid, no undefine
   const pdf = await exportCv(cv, "pdf");
   if (pdf.data.byteLength < 500) throw new Error("skills CV pdf export too small");
   console.log("cv skills sections: computer/technical/competencies optional full-line, hidden empty, EN+AR, all country templates ok");
+}
+
+// Saudi structure: Career Objective, Academic Qualification, Professional
+// Experience, Declaration, Iqama No/Status + Location personal fields.
+{
+  const { applyCountryToCv } = await import("../src/lib/cv/country-templates");
+  const cv = createEmptyCv();
+  cv.contact = { fullName: "Saudi Structure Engineer" };
+  cv.objective = "To contribute document-control expertise to a leading Saudi project.";
+  cv.education = [{ id: "ed-1", degree: "BSc Computer Science", institution: "Example University", start: "2014", end: "2018" }];
+  cv.experience = [{ id: "ex-1", role: "Document Controller", company: "Example Co", project: "Metro Project", client: "Example Client", start: "2020", end: "Present", bullets: [] }];
+  cv.declaration = "I hereby declare that the above information is true to the best of my knowledge.";
+  cv.personalDetails = { nationality: "Example", iqamaStatus: "Transferable", iqamaNumber: "2xxxxxxxxx", location: "Jubail" };
+  const saudi = applyCountryToCv(cv, "SA");
+  const html = renderCvHtml(saudi);
+  for (const needle of ["Career Objective", "Academic Qualification", "Professional Experience", "Declaration", "Iqama No", "Jubail"]) {
+    if (!html.toLowerCase().includes(needle.toLowerCase())) throw new Error(`Saudi structure missing ${needle}`);
+  }
+  const empty = renderCvHtml(createEmptyCv());
+  if (empty.toLowerCase().includes("career objective")) throw new Error("empty objective must stay hidden");
+  const pdf = await exportCv(saudi, "pdf");
+  if (pdf.data.byteLength < 500) throw new Error("Saudi structure pdf export too small");
+  console.log("cv saudi structure: objective/academic/professional/declaration/iqama/location ok, empty hidden");
 }
