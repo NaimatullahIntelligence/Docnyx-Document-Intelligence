@@ -1,5 +1,11 @@
 # DOCNYX — Documents Intelligence (Documents OS)
 
+**DOCNYX — Documents Intelligence (Documents OS)** understands documents in
+one workspace: it classifies them, extracts their fields, and suggests the
+next action, in Arabic and English. Arabic name:
+**ذكاء المستندات (نظام تشغيل المستندات)**. After this first mention the
+product is DOCNYX; short forms are only for small spaces.
+
 Arabic and English as first-class citizens.
 
 DOCNYX is a self-hostable web app for the documents people actually deal with at
@@ -11,8 +17,8 @@ from. Every tool works without an account.
 Two things set it apart from a generic converter:
 
 - **A real CV workflow.** Write a CV once, keep dated versions, tailor it to a job,
-  generate a matching cover letter, and export clean PDF or Word — without shipping
-  your personal data to a model unless you explicitly ask for it.
+  generate a matching cover letter, and export clean PDF or Word, with
+  optional AI help only when you explicitly ask for it.
 - **Arabic and English, handled properly.** OCR, layout-preserving translation and
   PDF → Word conversion that corrects visual-order Arabic back to logical reading
   order, keeps RTL/LTR runs in the right direction, and preserves Arabic numerals.
@@ -122,7 +128,9 @@ Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligenc
 - **Evidence over generation.** Answers cite pages; extraction keeps the source page of every field.
 - **Deterministic where it matters.** Comparison, numeric analysis, classification and OCR confidence are computed, not guessed.
 - **Honest about limits.** Scanned PDFs, lossy compression and simplified conversions are reported, never hidden.
-- **Privacy.** Files are processed in memory for the job, never stored, never used for training, never visible to another user. The CV builder is local-first; nothing goes to an AI provider unless you ask.
+- **Privacy.** Storage, retention and sharing details are being
+  confirmed before any privacy claim is published; the CV builder keeps
+  work local-first and AI help is optional and explicit.
 - **No artificial sign-up wall.** Free tools work immediately; an account only adds a synced history.
 
 ## Status
