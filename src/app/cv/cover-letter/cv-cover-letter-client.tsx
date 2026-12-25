@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Download, Loader2, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/copy-button";
@@ -27,14 +27,12 @@ type PackResponse = {
 export function CvCoverLetterClient() {
   const draft = useCvDraft((state) => state.draft);
   const setDraft = useCvDraft((state) => state.setDraft);
-  const [cv, setCv] = useState<CvDocument | null>(null);
+  const [localCv, setCv] = useState<CvDocument | null>(null);
+  const cv = localCv ?? draft;
   const [letter, setLetter] = useState<Letter | null>(null);
   const [packBusy, setPackBusy] = useState<"pdf" | "docx" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (draft && !cv) setCv(draft);
-  }, [draft, cv]);
 
   if (!cv) {
     return (

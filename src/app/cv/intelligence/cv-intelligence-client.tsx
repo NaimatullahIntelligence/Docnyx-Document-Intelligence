@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CvIntelligence } from "@/components/cv/cv-intelligence";
 import { CvImporter } from "@/components/cv/cv-importer";
 import { useCvDraft } from "@/lib/cv/store";
@@ -9,11 +9,9 @@ import type { CvDocument } from "@/lib/cv/model";
 export function CvIntelligenceClient() {
   const draft = useCvDraft((state) => state.draft);
   const setDraft = useCvDraft((state) => state.setDraft);
-  const [cv, setCv] = useState<CvDocument | null>(null);
+  const [localCv, setCv] = useState<CvDocument | null>(null);
+  const cv = localCv ?? draft;
 
-  useEffect(() => {
-    if (draft && !cv) setCv(draft);
-  }, [draft, cv]);
 
   if (!cv) {
     return (

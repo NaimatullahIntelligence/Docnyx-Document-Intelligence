@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Download, Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/copy-button";
@@ -31,7 +31,8 @@ const MODES: { value: Mode; label: string; hint: string }[] = [
 export function CvOutreachClient() {
   const draft = useCvDraft((state) => state.draft);
   const setDraft = useCvDraft((state) => state.setDraft);
-  const [cv, setCv] = useState<CvDocument | null>(null);
+  const [localCv, setCv] = useState<CvDocument | null>(null);
+  const cv = localCv ?? draft;
   const [mode, setMode] = useState<Mode>("application-email");
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
@@ -41,9 +42,6 @@ export function CvOutreachClient() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (draft && !cv) setCv(draft);
-  }, [draft, cv]);
 
   if (!cv) {
     return (

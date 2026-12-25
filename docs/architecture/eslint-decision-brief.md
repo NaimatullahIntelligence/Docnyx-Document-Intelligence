@@ -127,3 +127,33 @@ current image, and clamps offsets derivatively for draw/commit
 (drag handler clamps too, so reverse-drag response is
 unchanged). Lint now: 8 errors / 0 warnings, all
 `set-state-in-effect` derived/prop sync.
+
+Backlog chunk 7 (2026-12-26): derived/prop sync group (8)
+behavior contracts, safest half fixed.
+
+Contracts:
+- CV draft clients x4 (cover-letter, intelligence, job-match,
+  outreach): local CV seeded once from the draft store when it
+  arrives; import/apply edits set local CV and draft together
+  (autosave timing is those `setDraft` calls). FIXED: local
+  override state with `cv = localCv ?? draft` derived; edits
+  still set both, autosave calls untouched. Only difference:
+  before any local edit, a later draft-store update now shows
+  through instead of the first seed sticking.
+- Tool workspace pendingFiles: consumes the library store's
+  pending files once into an empty file list, then clears the
+  store. FLAGGED: one-shot consumption timing; derived value
+  would need the clear to move, risking double-consume.
+- Chat workspace bridge: one-shot sessionStorage payload
+  consumed on mount and appended to files. FLAGGED: consuming
+  during render would break StrictMode/double-render safety.
+- CV builder preview: HTML preview re-rendered in an effect
+  on cv/template change. FLAGGED for its own chunk: useMemo
+  moves render cost into render; check SSR/first paint first.
+- CV builder saved snapshot: initial document snapshotted
+  once for unsaved-changes reporting. FLAGGED with preview:
+  lazy initializer changes what "initial" means if cv prop
+  identity changes.
+
+Lint now: 4 errors / 0 warnings, all `set-state-in-effect`
+(the flagged four above).
