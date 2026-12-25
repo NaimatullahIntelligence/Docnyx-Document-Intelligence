@@ -120,6 +120,27 @@ if (process.env.DOCNYX_RATE_LIMIT_TEST === "1") {
   check("spreadsheets csv analyze 200 rows", sheet.status === 200 && (sheet.json?.result as { workbooks?: { sheets?: { rowCount?: number }[] }[] } | undefined)?.workbooks?.[0]?.sheets?.[0]?.rowCount === 2, String(sheet.status));
 }
 
+// Documents OS + intelligence + generate over HTTP with bundled samples.
+{
+  const sample = (name: string) => readFileSync(`public/samples/${name}`).toString("base64");
+  const letter = { name: "letter.pdf", data: sample("docnyx-sample-letter-bilingual.pdf") };
+  const invoice = { name: "invoice-ar.pdf", data: sample("docnyx-sample-invoice-ar.pdf") };
+  const post = (path: string, body: unknown) => req(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  type OsDoc = { needsOcr?: boolean; analysis?: { type?: string; fields?: { label: string; value: string }[] } };
+  const osLetter = await post("/api/os", { files: [letter] });
+  const osDoc = (osLetter.json?.documents as OsDoc[] | undefined)?.[0];
+  check("os letter classified with real email field", osLetter.status === 200 && osDoc?.analysis?.type === "letter" && (osDoc?.analysis?.fields ?? []).some((f) => f.value === "alex@example.com"), String(osLetter.status));
+  const osInvoice = await post("/api/os", { files: [invoice] });
+  const invDoc = (osInvoice.json?.documents as OsDoc[] | undefined)?.[0];
+  check("os arabic invoice needsOcr, no invented fields", osInvoice.status === 200 && invDoc?.needsOcr === true && (invDoc?.analysis?.fields ?? []).length === 0, String(osInvoice.status));
+  const classify = await post("/api/intelligence", { op: "classify", files: [letter] });
+  const category = (classify.json?.result as { category?: string } | undefined)?.category;
+  check("intelligence classify returns category", classify.status === 200 && typeof category === "string" && category.length > 0, String(classify.status));
+  const gen = await post("/api/generate", { title: "Quarterly Report", format: "pdf", sections: [{ heading: "Summary", body: "Revenue grew this quarter." }] });
+  const genData = (gen.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "";
+  check("generate studio pdf %PDF output", gen.status === 200 && Buffer.from(genData, "base64").subarray(0, 4).toString("latin1") === "%PDF", String(gen.status));
+}
+
 // Billing webhook: default server has billing off (403). The signature
 // suite runs only against a test-mode server started for it:
 //   BILLING_MODE=test BILLING_WEBHOOK_SECRET=dummy-local-webhook-secret next start ...

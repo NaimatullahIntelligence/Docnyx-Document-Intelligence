@@ -35,3 +35,22 @@ Gaps found and closed in 7C (new smoke checks):
 Still not run / gated: Phase 0 OCR benchmark (explicit
 go-ahead only), browser/visual check of the OS surface,
 authenticated round-trips, live HTTP against a running server.
+
+## OS + intelligence + generate over HTTP (2026-12-26)
+
+Verified over real HTTP with the bundled samples.
+Arabic invoice PDF: OS answers 200, `needsOcr:true`
+(the sample has no text layer), type invoice from the
+filename signal, fields empty — nothing invented, OCR
+suggested as next action. Bilingual letter PDF: OS
+type letter (confidence 71), real extracted email
+field `alex@example.com`. Intelligence over HTTP:
+classify, extractFields, extractEntities, summarize,
+extractTables all 200 with real content from the letter
+(email entity found; empty invoice fields stay empty
+with confidence 0); compare of identical files reports
+0 modified/added/removed. Generate studio: PDF sample
+200 with `%PDF` output. OS letter/invoice, classify and
+generate checks are locked in `scripts/http-smoke.ts`.
+OCR itself was not run here (Phase 0 stays owner-gated);
+DB/live checks not-run.
