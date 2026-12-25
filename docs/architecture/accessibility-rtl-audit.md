@@ -45,3 +45,26 @@ Date: 2026-12-25. Static audit of `src/app` and `src/components`
 
 Typecheck, full smokes (i18n 483 keys), and `next build` re-run green
 for this chunk. Browser/screen-reader verification remains not-run.
+
+## Re-audit 2026-12-25 (Stage 6Q, after Priority 1 surfaces)
+
+Checked the surfaces added since the first audit (document
+detail, invoice detail, print, upload queue, shared dropzone,
+export menu, appearance, account, test-mode checkout,
+duplicate):
+
+- Zero physical spacing/alignment classes (`ml/mr/pl/pr`,
+  `text-left/right`) in the new components; logical properties
+  throughout, so RTL mirroring holds.
+- Status feedback is announced: duplicate success
+  `role="status"`, duplicate failure and checkout failure
+  `role="alert"`, upload queue summary/file states labelled,
+  dropzone status `aria-live="polite"`, appearance radio groups
+  labelled. Checkout success now carries `role="status"` too
+  (this chunk).
+- No `outline-none` without a focus ring in the new
+  components; interactive elements use the shared button/link
+  primitives audited in 4O.
+- Remaining known gaps unchanged: 29 hardcoded aria-labels
+  awaiting Ashu keys (6M), better-auth-ui internals, and
+  browser/screen-reader verification not run.

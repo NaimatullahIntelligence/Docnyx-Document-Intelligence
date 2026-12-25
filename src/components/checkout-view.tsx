@@ -49,7 +49,7 @@ export function CheckoutView({
 
   if (state === "success") {
     return (
-      <div className="space-y-4">
+      <div role="status" className="space-y-4">
         <Badge variant="warning">TEST MODE</Badge>
         <h1 className="text-2xl font-semibold">{t("checkout.successHeading")}</h1>
         <p className="text-sm text-muted-foreground">
