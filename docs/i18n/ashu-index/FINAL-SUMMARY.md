@@ -1,0 +1,48 @@
+# Final summary — DOCNYX — Documents Intelligence (Documents OS)
+
+For Chaandni. The whole Arabic/English copy bundle on one page. No new copy or claim; this only arranges the existing packs. Nothing published. Film paused.
+
+Exact name lock: **DOCNYX — Documents Intelligence (Documents OS)**, without a full stop as part of the name. Approved copy locks: approved definition and Arabic name ذكاء المستندات (نظام تشغيل المستندات); full name on first/hero mention, then DOCNYX (short exception in small spaces); no pricing section or claim yet; no privacy claim without storage/retention/sharing confirmation; link later; access after approval, no timeline promise.
+
+## Counts (master index: 2504 keys)
+
+| Set | Keys | Status |
+| --- | --- | --- |
+| Merge set v7 (`en.v7.json` / `ar.v7.json`) | 879 | Merge into the repo dictionary now |
+| Pricing hold (`PRICING-HOLD.md`) | 18 | Held until pricing is decided |
+| Placeholder (`EXCLUSIONS.md`, `DECISION-CHECKLIST.md`) | 267 | Held; 156 need only runtime values, the rest wait on decisions |
+| Draft (`EXCLUSIONS.md`, `DECISION-CHECKLIST.md`) | 1340 | Held; feature/content skeletons waiting on decisions |
+
+879 + 18 + 267 + 1340 = 2504. Superseded merge files (v2–v6, final, revised) are listed in `README.md`; do not merge from them.
+
+## How v7 was reached
+
+Each step was audited, approved by Lead, applied as only the approved keys, and verified (879/879, identical EN/AR key sets, no placeholders, pricing out):
+
+1. v2 — taglines applied, dashboard term unified to لوحة التحكم, 8 SEO/system titles corrected (`CHANGELOG-V2.md`).
+2. v3 — 11 terminology unifications (`TERMINOLOGY-AUDIT.md`, `CHANGELOG-V3.md`); 3 flags stay flagged.
+3. v4 — 7 aria-label fixes (`ARIA-AUDIT.md`, `CHANGELOG-V4.md`); `guide_article.toc_aria` stays.
+4. v5 — 2 capitalisation fixes (`PUNCTUATION-AUDIT.md`, `CHANGELOG-V5.md`).
+5. v6 — 11 Arabic tone keys, يرجى removed (`ARABIC-TONE-AUDIT.md`, `CHANGELOG-V6.md`).
+6. v7 — 1 English tone key (`ENGLISH-TONE-AUDIT.md`, `CHANGELOG-V7.md`).
+
+Also final: `LENGTH-AUDIT.md` (truncation risk low; wording stays, wrapping allowed) and `BIDI-AUDIT.md` (placeholder strings correct; isolate inserted values at runtime).
+
+## Integration order
+
+1. Merge `en.v7.json` and `ar.v7.json` (879 keys each). Where the repo already has a key with different wording, flag it; do not silently overwrite.
+2. Confirm changed keys landed exactly per `CHANGELOG-V2.md` through `CHANGELOG-V7.md`.
+3. Hold out the 18 pricing, 267 placeholder and 1340 draft keys.
+4. Canonical mapping (`DUPLICATE-MAPPING.md`, `canonical-mapping.json`) only for aliases Chaandni/Lead approve; keep aria-label aliases separate where screen-reader context differs; nothing is deleted by the mapping.
+5. When placeholder keys are released, wire runtime values per `FORMAT-GUIDE.md`, isolate each inserted value per `BIDI-AUDIT.md`, and let buttons/headings wrap per `LENGTH-AUDIT.md`.
+6. Release held keys only as their decisions land (pricing, privacy/retention, OCR live status, and the other checklist groups).
+
+## Verification steps after merge
+
+1. EN and AR each contain the 879 v7 keys, identical key sets; no excluded or pricing-hold key present from this bundle.
+2. No merged string contains a `{placeholder}` token.
+3. Name lock exact, no full stop as part of the name; Arabic name where the full Arabic name is used.
+4. لوحة التحكم everywhere; لوحة المعلومات nowhere. يرجى nowhere in the merge set.
+5. Taglines and the 8 SEO/system titles match the changelogs exactly, including the `|` separator.
+6. No pricing claim and no privacy/retention claim beyond the approved locks; merged billing copy keeps test-mode, no-real-charge wording.
+7. If canonical mapping was applied: every alias resolves to its canonical key, no self-maps, no alias points outside the merged set.

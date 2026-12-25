@@ -21,16 +21,29 @@ Master index reconciliation: 879 merge set + 18 pricing hold + 267 placeholder +
 | `canonical-mapping.json` | Machine-readable draft alias → canonical map (180 alias keys, 109 canonicals) | Apply only for alias keys Chaandni/Lead approve; aria-label aliases may need to stay separate for screen-reader context |
 | `DECISION-CHECKLIST.md` | 267 placeholder keys in 9 decision groups and 1340 draft keys in 6 groups; OCR noted separately | Shows what each held key waits on; decisions are Jan's |
 | `FORMAT-GUIDE.md` | Date, number, currency, plural and bidi-isolation rules for EN/AR | Apply in formatters when wiring runtime values |
+| `CHANGELOG-V3.md` | The 11 keys changed from v2 to v3 (approved terminology unifications), old/new EN and AR | Audit trail |
+| `CHANGELOG-V4.md` | The 7 keys changed from v3 to v4 (approved aria-label fixes), old/new EN and AR | Audit trail |
+| `CHANGELOG-V5.md` | The 2 keys changed from v4 to v5 (approved capitalisation fix), old/new EN and AR | Audit trail |
+| `CHANGELOG-V6.md` | The 11 keys changed from v5 to v6 (approved Arabic tone unification), old/new EN and AR | Audit trail |
+| `TERMINOLOGY-AUDIT.md` | Glossary consistency audit: 22 terms consistent; 9 unifications approved and applied in v3; 3 flags (Topic/Subject label, Check/Verify email, `term.limit` scope) stay flagged | Decision record; flags wait on Lead |
+| `ARIA-AUDIT.md` | Aria-label audit: 8 label-in-name mismatches; 7 approved and applied in v4; `guide_article.toc_aria` landmark stays as is by Lead decision | Decision record |
+| `PUNCTUATION-AUDIT.md` | Punctuation/capitalisation audit: set consistent; 2 keys approved and applied in v5 | Decision record |
+| `ARABIC-TONE-AUDIT.md` | Arabic tone audit: no dialect, no stiff officialese; 11 يرجى keys approved for direct imperative, applied in v6 | Decision record |
+| `ENGLISH-TONE-AUDIT.md` | English tone audit: plain and friendly; 1 key approved, applied in v7 | Decision record |
+| `LENGTH-AUDIT.md` | Length/mobile truncation audit: risk low, Arabic length matches English; current wording stays, wrapping allowed (Lead decision) | Integration note: buttons grow/wrap, headings never ellipsis-truncate |
+| `BIDI-AUDIT.md` | Bidi/placeholder audit of the 267 placeholder strings: sets identical EN/AR, positions natural; risk is runtime insertion | Integration rule: isolate every inserted value (`<bdi>` / FSI…PDI); strings are not edited |
+| `FINAL-SUMMARY.md` | One-page final summary: counts, integration order, verification steps | Start here |
+
 
 Superseded files, do not merge from these: `en.v6.json` / `ar.v6.json` (879, before the English tone fix), `en.v5.json` / `ar.v5.json` (879, before the Arabic tone unification), `en.v4.json` / `ar.v4.json` (879, before the capitalisation fix), `en.v3.json` / `ar.v3.json` (879, before the approved aria-label fixes), `en.v2.json` / `ar.v2.json` (879, before the approved terminology unifications), `en.final.json` / `ar.final.json` (897, before pricing hold; 8 SEO/system values corrupted by table parsing) and `en.revised.json` / `ar.revised.json` (879, same 8 corrupted values, before taglines). v2 was generated directly from the source dictionary and corrects all of that.
 
 ## Integration order
 
 1. Merge `en.v7.json` and `ar.v7.json` (879 keys each) into the repo dictionary. Compare against the repo's existing dictionary first; where a key already exists with different wording, flag it rather than silently overwriting.
-2. Confirm the 11 changed keys from `CHANGELOG-V7.md` landed exactly, and the 12 earlier changed keys from `CHANGELOG-V2.md`: 4 taglines (`seo.home_title`, `social.title`, `landing.footer_line`, `nav.footer_line`) and the 8 corrected SEO/system titles (for example `seo.guides_title`: "Guides | DOCNYX" / "الأدلة | DOCNYX").
+2. Confirm the 1 changed key from `CHANGELOG-V7.md` landed exactly, and the 12 earlier changed keys from `CHANGELOG-V2.md`: 4 taglines (`seo.home_title`, `social.title`, `landing.footer_line`, `nav.footer_line`) and the 8 corrected SEO/system titles (for example `seo.guides_title`: "Guides | DOCNYX" / "الأدلة | DOCNYX").
 3. Hold everything else out: 18 pricing keys (`PRICING-HOLD.md`), 267 placeholder keys and 1340 draft keys (`EXCLUSIONS.md`). None of these enter the repo in this merge.
 4. Canonical mapping: review `DUPLICATE-MAPPING.md` with Lead. For each approved alias, point the alias key at its canonical key from `canonical-mapping.json` (or replace usages, per repo convention). Keep aria-label aliases separate where screen-reader context differs. Apply the recommended unifications only if approved (for example Contact support → تواصل مع الدعم). Nothing is deleted by the mapping itself.
-5. Wire runtime values using `FORMAT-GUIDE.md` when placeholder keys are released later: 156 of the 267 placeholder keys need no decision, only app-filled values (names, counts, dates, filenames). The rest wait on the decisions in `DECISION-CHECKLIST.md`.
+5. Wire runtime values using `FORMAT-GUIDE.md` and the isolation rule in `BIDI-AUDIT.md` (wrap each inserted value in `<bdi>` / FSI…PDI), and the wrapping notes in `LENGTH-AUDIT.md` when placeholder keys are released later: 156 of the 267 placeholder keys need no decision, only app-filled values (names, counts, dates, filenames). The rest wait on the decisions in `DECISION-CHECKLIST.md`.
 6. Release held keys only as their decisions land: pricing after pricing is decided, privacy/retention copy after storage/retention/sharing confirmation, OCR FAQ after OCR live status is confirmed, and so on per the checklist groups.
 
 ## Verification steps after merge
