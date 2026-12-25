@@ -69,7 +69,7 @@ const { formatNumber, formatDate, formatFileSize, formatDocumentCount, bidiIsola
   await import("../src/lib/i18n/format");
 if (formatNumber(1000, "en") !== "1,000") fail("en number grouping mismatch");
 if (!/^[0-9,]+$/.test(formatNumber(1000, "ar"))) fail("ar numbers must use Western digits");
-const date = new Date(Date.UTC(2026, 11, 25));
+const date = new Date(Date.UTC(2026, 11, 25, 12));
 if (formatDate(date, "en") !== "25 Dec 2026") fail("en date format mismatch");
 if (!formatDate(date, "ar").includes("ديسمبر")) fail("ar date must use standard month names");
 if (formatFileSize(10 * 1024 * 1024) !== "10 MB") fail("file size must drop trailing .0");

@@ -35,6 +35,7 @@
 - [`upload-security-audit.md`](upload-security-audit.md)
 - [`auth-audit.md`](auth-audit.md)
 - [`database-schema-audit.md`](database-schema-audit.md)
+- [`caching-audit.md`](caching-audit.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference

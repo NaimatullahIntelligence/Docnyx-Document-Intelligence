@@ -18,6 +18,15 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // The service worker must always revalidate so PWA updates land.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+      {
+        source: "/icons/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, immutable" }],
+      },
     ];
   },
   experimental: {
