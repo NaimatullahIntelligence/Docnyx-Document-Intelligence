@@ -571,3 +571,35 @@ film paused by order. Ashu index latest announced 2269 keys;
 dictionary 1121 keys covering the 1273 index; reconcile on
 actual EN+AR files, then wire aria-labels and
 `product_definition` keys.
+
+## Update 2026-12-25 (Stage 7P): Stage 7 complete picture (7H–7O)
+
+| Chunk | Local commit | Patch | What it strengthened |
+| --- | --- | --- | --- |
+| 7H consolidation | `d0e2582` | `docnyx-stage-7h.patch` | Stage 7 picture |
+| 7I CV pillar | `83f9092` | `docnyx-stage-7i.patch` | Arabic RTL headings, empty/sparse CV |
+| 7J guides integrity | `3009957` | `docnyx-stage-7j.patch` | unique metadata, claim scan, Arabic blocks |
+| 7K chat assistant | `a1e467c` | `docnyx-stage-7k.patch` | extractive citations, Arabic retrieval |
+| 7L spreadsheet | `6e8d601` | `docnyx-stage-7l.patch` | Arabic headers, corrupt throws, 5000 rows |
+| 7M batch | `c9b22bf` | `docnyx-stage-7m.patch` | Arabic filename bug fix, caps |
+| 7N Unicode sweep | `79f2943` | `docnyx-stage-7n.patch` | Arabic CV/doc filenames kept |
+| 7O OCR surface | `304fe1c` | `docnyx-stage-7o.patch` | language resolve, Phase 0 gated |
+| 7P this refresh | — | `docnyx-stage-7p.patch` | consolidation |
+
+Push queue: 6V `b04e698` latest confirmed; 6W–7O and this
+refresh follow in order, single-commit incremental patches.
+
+Verified: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract, i18n 1121 keys),
+`next build` succeeded. Not run: docker build,
+browser/visual, authenticated round-trips, live HTTP,
+Phase 0 OCR (explicit go-ahead only), production
+migration/deployment/publish.
+
+Pending decisions unchanged (6J brief). Locks unchanged:
+**DOCNYX — Documents Intelligence (Documents OS)**,
+Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6
+1B/2B/3A/4C/5B/6C, Oracle excluded, billing test-mode
+inert, no live charges, film paused by order. Ashu index
+latest 2269, dictionary 1121 covering 1273; reconcile on
+actual files.
