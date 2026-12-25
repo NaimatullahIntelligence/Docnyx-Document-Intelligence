@@ -14,6 +14,7 @@ import { buildChunks, extractiveAnswer, retrieve } from "../src/lib/ai/retrieval
 import { analyzeSheet, analyzeWorkbook, parseSheetFile } from "../src/lib/sheets/analyze";
 import { decodeFiles, sanitizeName } from "../src/lib/server/files";
 import { safeFileName } from "../src/lib/cv/export";
+import { normalizeOcrLanguage, resolvePageLanguage } from "../src/lib/ocr";
 
 const fail: (message: string) => never = (message) => {
   throw new Error(message);
@@ -290,3 +291,15 @@ console.log("batch 7M: Arabic filename kept, traversal stripped, mixed types, 20
 if (safeFileName("أحمد السيرة") !== "أحمد-السيرة") fail("Arabic CV filename must survive safeFileName");
 if (safeFileName("John Doe CV") !== "john-doe-cv") fail("English filename slug unchanged");
 console.log("unicode 7N: Arabic CV filename kept, English slug unchanged");
+
+// --- Stage 7O: OCR language surface (Phase 0 benchmark NOT run) ---
+if (normalizeOcrLanguage("ara") !== "ara") fail("ara must pass through");
+if (normalizeOcrLanguage("eng+ara") !== "eng+ara") fail("eng+ara must pass");
+if (normalizeOcrLanguage("../../etc") !== "etc") fail("language codes must be sanitized");
+if (normalizeOcrLanguage("") !== "eng") fail("empty language defaults eng");
+if (resolvePageLanguage("ara", undefined, null) !== "ara") fail("user Arabic choice wins");
+const autoArabic = resolvePageLanguage("auto", undefined, { script: "Arabic", scriptConfidence: 3 } as never);
+if (!autoArabic.includes("ara")) fail(`auto Arabic script must pick ara, got ${autoArabic}`);
+const lowConf = resolvePageLanguage("auto", undefined, { script: "Arabic", scriptConfidence: 0.5 } as never);
+if (lowConf !== "eng") fail("low script confidence falls back eng");
+console.log("ocr 7O: language resolve/sanitize, auto Arabic, low-confidence fallback");
