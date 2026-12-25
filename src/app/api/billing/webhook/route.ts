@@ -37,10 +37,10 @@ export async function POST(request: Request) {
   try {
     event = JSON.parse(payload) as BillingEvent;
   } catch {
-    return jsonResponse({ ok: false, error: "Invalid event payload." }, 400);
+    return jsonResponse({ ok: false, error: "Invalid event payload.", code: "invalid_payload" }, 400);
   }
   if (!event.id || !event.type || !event.data) {
-    return jsonResponse({ ok: false, error: "Malformed billing event." }, 400);
+    return jsonResponse({ ok: false, error: "Malformed billing event.", code: "malformed_event" }, 400);
   }
   // Durable idempotency first: a replayed event ID never re-applies.
   const billingStore = getBillingStore();
