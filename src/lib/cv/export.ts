@@ -279,7 +279,7 @@ export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
 
   const heading = (text: string) => {
     y -= 6;
-    if (y < MARGIN + 24) newPage();
+    if (y < MARGIN + 64) newPage();
     const label = template.headingCase === "upper" ? text.toUpperCase() : text;
     page.drawText(label, { x: MARGIN, y, size: 10.5, font: bold, color: accentColor });
     y -= 4;
@@ -432,6 +432,22 @@ export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
   renderBlocks(outline.blocks);
   renderBlocks(outline.sidebar);
 
+  // Multi-page footer: Page X of Y on every page (5-8 page CVs stay
+  // ordered when printed). Single-page CVs get no footer clutter.
+  const pages = doc.getPages();
+  if (pages.length > 1) {
+    pages.forEach((footerPage, index) => {
+      const label = `Page ${index + 1} of ${pages.length}`;
+      const labelWidth = font.widthOfTextAtSize(label, 8);
+      footerPage.drawText(label, {
+        x: (PAGE_W - labelWidth) / 2,
+        y: MARGIN / 2,
+        size: 8,
+        font,
+        color: rgb(0.45, 0.5, 0.58),
+      });
+    });
+  }
   return doc.save({ useObjectStreams: true });
 }
 

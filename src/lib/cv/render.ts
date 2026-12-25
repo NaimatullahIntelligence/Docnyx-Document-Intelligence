@@ -350,6 +350,14 @@ export function renderCvHtml(cv: CvDocument, template: CvTemplate = resolveTempl
     body { background: #ffffff; padding: 0; }
     .cv-page { box-shadow: none; max-width: none; min-height: auto; padding: 0; }
     .cv-columns { gap: 18px; }
+    /* Multi-page CVs (5-8 pages are normal for Saudi/Gulf CVs): content
+       flows across pages, headings never strand at a page bottom and
+       entries do not split across a break. */
+    .section-heading { break-after: avoid; page-break-after: avoid; }
+    .entry, .personal-row, .skill-row { break-inside: avoid; page-break-inside: avoid; }
+    .bullets li { break-inside: avoid; page-break-inside: avoid; }
+    p, li { orphans: 3; widows: 3; }
+    .cv-header, .cv-personal { break-inside: avoid; page-break-inside: avoid; }
   }
 </style>
 </head>

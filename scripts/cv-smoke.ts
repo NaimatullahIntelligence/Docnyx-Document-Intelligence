@@ -554,3 +554,42 @@ console.log("cv 7I: Arabic rtl headings, empty/sparse exports valid, no undefine
   if (pdf.data.byteLength < 500) throw new Error("responsibilities CV pdf export too small");
   console.log("cv responsibilities: experience fields Company/Project/Client/Designation/Date, legacy bullets migrated, EN+AR render/pdf ok");
 }
+
+// Multi-page CV: 5-8 page Saudi-style CV must paginate in PDF with no
+// section cut, and print CSS must keep headings/entries from splitting.
+{
+  const long = createEmptyCv();
+  long.contact = { fullName: "Long Career Engineer" };
+  long.experience = Array.from({ length: 12 }, (_, i) => ({
+    id: `exp-${i}`, role: `Engineer Level ${i + 1}`, company: `Company ${i + 1}`,
+    project: `Project ${i + 1}`, client: `Client ${i + 1}`,
+    start: `${2000 + i}`, end: `${2001 + i}`, bullets: [],
+  }));
+  long.responsibilities = Array.from({ length: 12 }, (_, i) => ({
+    id: `resp-${i}`, heading: `Engineer Level ${i + 1} · Company ${i + 1}`,
+    bullets: Array.from({ length: 9 }, (_, j) => `Responsibility ${j + 1} for project ${i + 1} covering document intake, classification, extraction and delivery quality checks.`),
+  }));
+  long.projects = Array.from({ length: 8 }, (_, i) => ({
+    id: `proj-${i}`, name: `Flagship Project ${i + 1}`,
+    detail: "Delivered a document intelligence pipeline for Arabic and English records with measurable quality gates.",
+    bullets: ["Arabic and English intake", "Quality gates on every batch"],
+  }));
+  long.awards = ["Final Section Award Marker — Gulf Engineering Society, 2025"];
+  long.sections = long.sections.map((section) => section.kind === "awards" ? { ...section, visible: true } : section);
+  const pdf = await exportCv(long, "pdf");
+  const { PDFDocument } = await import("pdf-lib");
+  const loaded = await PDFDocument.load(pdf.data);
+  const pageCount = loaded.getPageCount();
+  if (pageCount < 3) throw new Error(`long CV must paginate, got ${pageCount} page(s)`);
+  const { extractPdf } = await import("../src/lib/pdf/extract");
+  const extracted = await extractPdf(pdf.data);
+  const pdfText = extracted.pages.map((page) => page.text).join("\n");
+  for (const needle of ["Engineer Level 12", "Flagship Project 8", "Final Section Award Marker", `Page ${pageCount} of ${pageCount}`]) {
+    if (!pdfText.includes(needle)) throw new Error(`multi-page pdf cut content: ${needle}`);
+  }
+  const html = renderCvHtml(long);
+  for (const needle of ["break-after: avoid", "break-inside: avoid", "Final Section Award Marker"]) {
+    if (!html.includes(needle)) throw new Error(`print css/render missing ${needle}`);
+  }
+  console.log(`cv multi-page: ${pageCount}-page pdf, no section cut, page footer + print break rules ok`);
+}
