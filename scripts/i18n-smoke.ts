@@ -46,6 +46,15 @@ const SAME_IN_BOTH = new Set([
   "account.deleteConfirmBody",
   "account.languageEnglish",
   "pricing.faqCancelAnswer",
+  "share.expiryNote",
+  "share.sharingNote",
+  "share.removeBody",
+  "print.paperSizeOption",
+  "print.pageRangePlaceholder",
+  "duplicate.limitNote",
+  "archive.emptyTrashBody",
+  "archive.retentionNote",
+  "undo.expiredLine",
 ]);
 for (const key of enKeys) {
   const en = STRINGS.en[key as keyof typeof STRINGS.en];
