@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { UploadDropzone } from "@/components/upload-dropzone";
+import { UploadQueue } from "@/components/upload-queue";
 import { authClient } from "@/lib/auth-client";
 import { useLibrary } from "@/lib/store";
 import { datedDownloadName, extensionOf } from "@/lib/download";
@@ -313,6 +314,29 @@ export function DocumentOs() {
             onFiles={(files) => void addFiles(files)}
             label={docs.length ? "Add more documents" : "Drop a document to begin"}
             hint="PDF, DOCX, XLSX, CSV, TXT or an image — up to 8 files, 25 MB each"
+          />
+          <UploadQueue
+            items={docs.map((doc) => ({
+              key: doc.key,
+              name: doc.name,
+              size: doc.file.size,
+              state:
+                doc.status === "ready"
+                  ? ("done" as const)
+                  : doc.status === "error"
+                    ? ("failed" as const)
+                    : ("converting" as const),
+            }))}
+            onRetry={(key) => {
+              const doc = docs.find((item) => item.key === key);
+              if (doc) {
+                removeDoc(key);
+                void addFiles([doc.file]);
+              }
+            }}
+            onClearCompleted={() =>
+              setDocs((current) => current.filter((doc) => doc.status !== "ready"))
+            }
           />
         </div>
       </section>
