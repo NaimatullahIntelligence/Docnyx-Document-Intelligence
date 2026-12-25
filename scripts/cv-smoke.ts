@@ -444,3 +444,25 @@ if (!usOptIn.includes('<img class="cv-photo')) {
 }
 console.log("photo export ok: SA/DE embed images; US/GB/CA omit by default; opt-in works");
 
+
+// --- Stage 7I: Arabic headings, empty/missing fields ---
+const arabicCv = { ...buildCountrySampleCv("SA"), headingLanguage: "ar" as const, id: "smoke-ar" };
+const arabicHtml = renderCvHtml(arabicCv);
+if (!arabicHtml.includes('lang="ar"') || !arabicHtml.includes('dir="rtl"')) {
+  throw new Error("Arabic-heading CV must render lang=ar dir=rtl");
+}
+if (!/[\u0600-\u06FF]/.test(arabicHtml)) throw new Error("Arabic headings missing");
+const emptyHtml = renderCvHtml(empty);
+if (emptyHtml.includes("undefined") || emptyHtml.includes("[object")) {
+  throw new Error("empty CV HTML must not leak undefined/object");
+}
+for (const format of ["docx", "pdf"] as const) {
+  const output = await exportCv(empty, format);
+  if (output.data.byteLength < 500) throw new Error(`empty CV ${format} export too small`);
+}
+const sparse = { ...createEmptyCv(), contact: { ...createEmptyCv().contact, fullName: "Sparse Name" } };
+const sparseHtml = renderCvHtml(sparse);
+if (!sparseHtml.includes("Sparse Name") || sparseHtml.includes("undefined")) {
+  throw new Error("sparse CV must render name without undefined leaks");
+}
+console.log("cv 7I: Arabic rtl headings, empty/sparse exports valid, no undefined leaks");
