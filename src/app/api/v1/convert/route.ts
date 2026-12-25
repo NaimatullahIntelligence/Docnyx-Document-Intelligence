@@ -2,6 +2,8 @@ import { decodeFiles, jsonResponse } from "@/lib/server/files";
 import { runOperation } from "@/lib/server/operations";
 import { resolveOwner } from "@/lib/server/owner";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
+import { enforcePlanLimit } from "@/lib/server/plan-limits";
+import { PlanLimitError } from "@/lib/billing/enforcement";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +39,7 @@ export async function POST(request: Request) {
 
   try {
     const files = decodeFiles(body.files);
+    await enforcePlanLimit("conversions", 1, { userId: owner.userId });
     const result = await runOperation(body.op, files, body.options ?? {});
 
     return jsonResponse({
@@ -47,6 +50,12 @@ export async function POST(request: Request) {
       meta: result.meta,
     });
   } catch (error) {
+    if (error instanceof PlanLimitError) {
+      return jsonResponse(
+        { ok: false, error: error.message, code: error.code, limit: error.decision.limit, used: error.decision.used, planId: error.decision.planId },
+        429,
+      );
+    }
     const message = error instanceof Error ? error.message : "The operation failed.";
     return jsonResponse({ ok: false, error: message }, 422);
   }

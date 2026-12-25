@@ -114,3 +114,13 @@ console.log("contract ok: security headers, webhook error codes, billing locks, 
   }
   console.log("rate-limit 7V: expensive routes all enforceRateLimit");
 }
+
+// --- Stage 7Y: API keys / v1 ---
+const apiKeysSrc = readFileSync("src/lib/server/api-keys.ts", "utf8");
+if (!apiKeysSrc.includes("createHash") || !apiKeysSrc.includes("timingSafeEqual")) fail("api keys hashed + constant-time");
+if (!apiKeysSrc.includes("revokedAt")) fail("revoked keys rejected");
+const v1 = readFileSync("src/app/api/v1/convert/route.ts", "utf8");
+if (!v1.includes("401")) fail("v1 wrong key 401");
+if (!v1.includes("enforceRateLimit")) fail("v1 rate limit");
+if (!v1.includes("enforcePlanLimit")) fail("v1 plan enforcement");
+console.log("api-keys 7Y: hashed storage, revoke, 401, v1 rate+plan limits");
