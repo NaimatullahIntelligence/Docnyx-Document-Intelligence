@@ -33,3 +33,7 @@ Date: 2026-12-25. Static audit of `src/app/api/**`.
 
 Typecheck, full smokes (i18n 807 keys, billing webhook checks), and
 `next build` re-run green for this chunk.
+
+## Stage 10F re-audit (2026-12-25)
+
+Error shape unchanged: plan-limit blocks throw `PlanLimitError` with status 429 and code `plan_limit_exceeded` (`src/lib/billing/enforcement.ts`, `src/lib/server/plan-limits.ts`); rate-limit and AI-budget guards return 429 responses (`src/lib/server/rate-limit.ts`). Billing off never blocks. Auth-ui wiring added no error-shape change. No new claim.
