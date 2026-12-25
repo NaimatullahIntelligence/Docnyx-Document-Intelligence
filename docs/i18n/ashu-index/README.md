@@ -45,6 +45,7 @@ Master index reconciliation: 879 merge set + 18 pricing hold + 267 placeholder +
 | `DRAFT-TONE-AUDIT.md` | 1340 draft keys tone-checked; no يرجى/dialect/blame; 56 topic_label keys to التصنيف at release | Lead decision: unify on ships-marked surfaces with changelog; no change now |
 | `RELEASE-DAY-UNIFICATION-REGISTER.md` | All owed Lead-decided release unifications: 3 placeholder keys + 56 draft topic_label keys, with wave/surface and decision source | Apply in the same release as each key, changelog old/new, strike applied rows |
 | `INTEGRATION-HANDOFF-PACK.md` | Complete current file list for Chaandni: merge set, pack map, owed decisions, audits, superseded warning | Merge only v8; never merge from superseded final/revised/v2–v7 files |
+| `CHAANDNI-INTEGRATION-RUNBOOK.md` | First-day runbook steps 0–8: verify, diff, merge v8, Group A aliasing, runtime wiring, QA A–J, accessibility, sign-off | Flag every mismatch with key/expected/actual; never silently overwrite |
 | `FORMAT-GUIDE.md` | Date, number, currency, plural and bidi-isolation rules for EN/AR | Apply in formatters when wiring runtime values |
 | `CHANGELOG-V3.md` | The 11 keys changed from v2 to v3 (approved terminology unifications), old/new EN and AR | Audit trail |
 | `CHANGELOG-V4.md` | The 7 keys changed from v3 to v4 (approved aria-label fixes), old/new EN and AR | Audit trail |
