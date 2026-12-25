@@ -363,3 +363,32 @@ Verified: typecheck clean, full smokes
 (billing/guides/os/i18n/cv/marks/contract), `next build`
 succeeded. Not run, Naimat's pending decisions (itemised in the
 6J brief) and locks are unchanged.
+
+## Update 2026-12-25 (Stage 6R): report + a11y re-audit (6P–6Q)
+
+| Chunk | Local commit | Patch |
+| --- | --- | --- |
+| 6P report refresh 6N–6O | `f5553d3` | `docnyx-stage-6p.patch` |
+| 6Q accessibility/RTL re-audit | `f67ed0d` | `docnyx-stage-6q.patch` |
+| 6R this refresh | — | `docnyx-stage-6r.patch` |
+
+6Q confirmed logical properties throughout the Priority 1
+surfaces, announced status feedback, and added
+`role="status"` to checkout success; remaining aria-labels
+await Ashu keys.
+
+Push status reported by Alexandra: 6O `30aa1b2`, 6P `1ddef8b`.
+6Q and this refresh are in her push queue, in order,
+single-commit incremental patches.
+
+Ashu's master index latest announced **2123 keys** (2096
+superseded). Reconciliation waits for the actual EN+AR files
+and will use the latest complete pair only, then wire the 30
+aria-labels Ashu completed; the dictionary still stands at
+**1121 keys in English and Arabic** covering the 1273 index by
+content.
+
+Verified: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract), `next build`
+succeeded. Not run, Naimat's pending decisions (itemised in the
+6J brief) and locks are unchanged.
