@@ -3,6 +3,18 @@ import { extractPdf } from "../src/lib/pdf/extract";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:4000";
 
+type OcrFile = { name: string; data: string };
+type OcrResponse = {
+  ok?: boolean;
+  error?: string;
+  files: OcrFile[];
+  result?: {
+    averageConfidence?: number;
+    pages?: { text?: string }[];
+    preprocessing?: unknown;
+  };
+};
+
 async function extractDocxText(base64Data: string): Promise<string> {
   const bytes = Buffer.from(base64Data, "base64");
   if (bytes.subarray(0, 2).toString() !== "PK") throw new Error(".docx output is not a valid Office zip file");
@@ -33,7 +45,7 @@ async function main() {
       options: { format: "png", scale: "2" },
     }),
   });
-  const images = (await imagesRes.json()) as any;
+  const images = (await imagesRes.json()) as OcrResponse;
   const png = images.files[0].data;
 
   // 2. OCR the image with enhancement.
@@ -46,22 +58,23 @@ async function main() {
       options: { lang: "eng" },
     }),
   });
-  const ocr = (await ocrRes.json()) as any;
+  const ocr = (await ocrRes.json()) as OcrResponse;
   console.log("image ocr confidence:", ocr.result?.averageConfidence);
   console.log("image ocr text:", JSON.stringify(ocr.result?.pages?.[0]?.text?.trim().slice(0, 120)));
   console.log("preprocessing:", JSON.stringify(ocr.result?.preprocessing));
   if (!ocr.ok) throw new Error(`image OCR failed: ${ocr.error}`);
-  const imageDocx = ocr.files?.find((f: any) => f.name.endsWith(".docx"));
+  const imageDocx = ocr.files?.find((f: OcrFile) => f.name.endsWith(".docx"));
   if (!imageDocx) throw new Error("image OCR did not return an editable .docx file");
   const imageDocxText = await extractDocxText(imageDocx.data);
   console.log("image docx text:", JSON.stringify(imageDocxText.replace(/\s+/g, " ").trim().slice(0, 120)));
   if (!imageDocxText.includes("HELLO")) throw new Error("image .docx is missing the recognized text");
   for (const ext of [".html", ".md", ".json", ".txt", ".xlsx", ".csv"]) {
-    if (!ocr.files?.some((f: any) => f.name.endsWith(ext))) {
+    if (!ocr.files?.some((f: OcrFile) => f.name.endsWith(ext))) {
       throw new Error(`image OCR did not return a ${ext} file`);
     }
   }
-  const imageXlsx = ocr.files.find((f: any) => f.name.endsWith(".xlsx"));
+  const imageXlsx = ocr.files.find((f: OcrFile) => f.name.endsWith(".xlsx"));
+  if (!imageXlsx) throw new Error("image OCR did not return an .xlsx file");
   const imageWorkbook = (await import("xlsx")).read(
     Buffer.from(imageXlsx.data, "base64"),
     { type: "buffer" },
@@ -71,7 +84,7 @@ async function main() {
     throw new Error("image OCR .xlsx is missing the Extracted Text sheet");
   }
   const imageCsv = Buffer.from(
-    ocr.files.find((f: any) => f.name.endsWith(".csv")).data,
+    ocr.files.find((f: OcrFile) => f.name.endsWith(".csv"))?.data ?? "",
     "base64",
   ).toString("utf8");
   if (!imageCsv.includes("HELLO")) throw new Error("image OCR .csv is missing the recognized text");
@@ -92,22 +105,23 @@ async function main() {
       options: { lang: "eng" },
     }),
   });
-  const scannedOcr = (await scannedRes.json()) as any;
+  const scannedOcr = (await scannedRes.json()) as OcrResponse;
   console.log("pdf ocr confidence:", scannedOcr.result?.averageConfidence);
   console.log("pdf ocr text:", JSON.stringify(scannedOcr.result?.pages?.[0]?.text?.trim().slice(0, 120)));
-  console.log("outputs:", scannedOcr.files?.map((f: any) => `${f.name} (${f.data.length} b64 chars)`).join(", "));
+  console.log("outputs:", scannedOcr.files?.map((f: OcrFile) => `${f.name} (${f.data.length} b64 chars)`).join(", "));
   if (!scannedOcr.ok) throw new Error(`pdf OCR failed: ${scannedOcr.error}`);
-  const pdfDocx = scannedOcr.files?.find((f: any) => f.name.endsWith(".docx"));
+  const pdfDocx = scannedOcr.files?.find((f: OcrFile) => f.name.endsWith(".docx"));
   if (!pdfDocx) throw new Error("pdf OCR did not return an editable .docx file");
   const pdfDocxText = await extractDocxText(pdfDocx.data);
   console.log("pdf docx text:", JSON.stringify(pdfDocxText.replace(/\s+/g, " ").trim().slice(0, 120)));
   if (!pdfDocxText.includes("HELLO")) throw new Error("pdf .docx is missing the recognized text");
   for (const ext of [".html", ".md", ".json", ".txt", ".xlsx", ".csv"]) {
-    if (!scannedOcr.files?.some((f: any) => f.name.endsWith(ext))) {
+    if (!scannedOcr.files?.some((f: OcrFile) => f.name.endsWith(ext))) {
       throw new Error(`pdf OCR did not return a ${ext} file`);
     }
   }
-  const pdfXlsx = scannedOcr.files.find((f: any) => f.name.endsWith(".xlsx"));
+  const pdfXlsx = scannedOcr.files.find((f: OcrFile) => f.name.endsWith(".xlsx"));
+  if (!pdfXlsx) throw new Error("pdf OCR did not return an .xlsx file");
   const pdfWorkbook = (await import("xlsx")).read(
     Buffer.from(pdfXlsx.data, "base64"),
     { type: "buffer" },
@@ -117,11 +131,12 @@ async function main() {
     throw new Error("pdf OCR .xlsx is missing the Extracted Text sheet");
   }
   const pdfCsv = Buffer.from(
-    scannedOcr.files.find((f: any) => f.name.endsWith(".csv")).data,
+    scannedOcr.files.find((f: OcrFile) => f.name.endsWith(".csv"))?.data ?? "",
     "base64",
   ).toString("utf8");
   if (!pdfCsv.includes("HELLO")) throw new Error("pdf OCR .csv is missing the recognized text");
-  const jsonFile = scannedOcr.files.find((f: any) => f.name.endsWith(".json"));
+  const jsonFile = scannedOcr.files.find((f: OcrFile) => f.name.endsWith(".json"));
+  if (!jsonFile) throw new Error("pdf OCR did not return a .json file");
   const structured = JSON.parse(Buffer.from(jsonFile.data, "base64").toString("utf8"));
   if (!Array.isArray(structured.pages) || structured.pages.length !== 1) {
     throw new Error("OCR JSON export has an unexpected shape");
@@ -129,7 +144,7 @@ async function main() {
   console.log("json export pages:", structured.pages.length, "words:", structured.pages[0].words?.length ?? 0);
 
   // 4. Verify the searchable PDF actually carries a text layer.
-  const searchable = scannedOcr.files?.find((f: any) => f.name.endsWith(".pdf"));
+  const searchable = scannedOcr.files?.find((f: OcrFile) => f.name.endsWith(".pdf"));
   if (searchable) {
     const bytes = Buffer.from(searchable.data, "base64");
     const extracted = await extractPdf(new Uint8Array(bytes));

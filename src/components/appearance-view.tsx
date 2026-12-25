@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useT } from "@/components/i18n/text";
 import { useDirection } from "@/components/direction";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { applyTextSize, storedTextSize, type TextSize } from "@/lib/text-size";
+import { applyTextSize, storedTextSize, subscribeTextSize, type TextSize } from "@/lib/text-size";
 
 const THEMES = [
   { id: "light", icon: Sun, labelKey: "appearance.themeLight" },
@@ -31,14 +31,13 @@ export function AppearanceView() {
   const { theme, setTheme } = useTheme();
   const { direction, setDirection } = useDirection();
   const [applied, setApplied] = useState(false);
-  const [textSize, setTextSize] = useState<TextSize>("medium");
-
-  useEffect(() => {
-    setTextSize(storedTextSize());
-  }, []);
+  const textSize = useSyncExternalStore(
+    subscribeTextSize,
+    storedTextSize,
+    () => "medium" as TextSize,
+  );
 
   function chooseTextSize(id: TextSize) {
-    setTextSize(id);
     applyTextSize(id);
     setApplied(true);
   }
@@ -56,7 +55,6 @@ export function AppearanceView() {
   function resetDefaults() {
     setTheme("system");
     setDirection("ltr");
-    setTextSize("medium");
     applyTextSize("medium");
     setApplied(true);
   }

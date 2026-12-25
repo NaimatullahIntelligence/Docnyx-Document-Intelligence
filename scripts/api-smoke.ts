@@ -2,6 +2,23 @@ import { PDFDocument, StandardFonts } from "pdf-lib";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:4000";
 
+type ApiResponse = {
+  ok?: boolean;
+  error?: string;
+  timingMs?: number;
+  meta?: unknown;
+  warnings?: unknown[];
+  result?: {
+    diff?: { summary?: unknown };
+    mode?: string;
+    answer?: string;
+    completed?: number;
+    failed?: number;
+    workbooks?: { sheets?: unknown[]; totals?: { rows?: number } }[];
+  };
+  files?: { name?: string; data?: string }[];
+};
+
 async function makeSample(): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -23,7 +40,7 @@ async function post(path: string, body: unknown) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  return { status: res.status, data: (await res.json()) as any };
+  return { status: res.status, data: (await res.json()) as ApiResponse };
 }
 
 async function main() {

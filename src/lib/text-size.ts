@@ -35,4 +35,16 @@ export function applyTextSize(size: TextSize): void {
   } catch {
     // Storage unavailable (private mode): size still applies this session.
   }
+  notifyTextSize();
+}
+
+const listeners = new Set<() => void>();
+
+export function subscribeTextSize(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function notifyTextSize(): void {
+  for (const listener of listeners) listener();
 }

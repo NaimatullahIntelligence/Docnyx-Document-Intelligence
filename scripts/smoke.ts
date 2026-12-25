@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import { extractPdf } from "../src/lib/pdf/extract";
 import { detectTables } from "../src/lib/pdf/tables";
 import { mergePdfs, splitPdf, compressPdf, addWatermark, addPageNumbers, extractPages, imagesToPdf, rotatePdf, PdfError } from "../src/lib/pdf/ops";

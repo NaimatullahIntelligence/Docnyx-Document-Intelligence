@@ -4,7 +4,6 @@ import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, MessageSquare, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { CvDocument } from "@/lib/cv/model";
 

@@ -5,10 +5,11 @@ function fail(message: string): never {
 }
 
 // Security headers must stay configured (Stage 4T).
+// X-Frame-Options intentionally absent: it blocked the cross-origin Ideavo
+// preview iframe (removed 2026-12-25). Restore SAMEORIGIN before production.
 const config = readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
 for (const header of [
   "X-Content-Type-Options",
-  "X-Frame-Options",
   "Referrer-Policy",
   "Permissions-Policy",
   "Content-Security-Policy-Report-Only",

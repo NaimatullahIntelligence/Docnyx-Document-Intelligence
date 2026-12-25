@@ -7,7 +7,6 @@ import {
   ArrowRight,
   CheckCircle2,
   CircleDashed,
-  Download,
   FileText,
   Layers,
   ListChecks,

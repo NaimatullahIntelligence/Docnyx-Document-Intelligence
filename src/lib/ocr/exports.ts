@@ -61,7 +61,6 @@ function escapeHtml(value: string): string {
 
 export function buildOcrHtml(pages: OcrExportPage[], options: OcrExportOptions = {}): string {
   const title = escapeHtml(options.title ?? "OCR document");
-  const total = pages.length;
   const body = pages
     .map((page) => {
       const paragraphs = exportPageParagraphs(page);

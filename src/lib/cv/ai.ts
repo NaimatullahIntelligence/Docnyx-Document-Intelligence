@@ -1,4 +1,4 @@
-import { chatCompletion, chatJson, aiConfigured } from "@/lib/ai/provider";
+import { chatJson, aiConfigured } from "@/lib/ai/provider";
 import type { CvDocument } from "./model";
 import { hasMetric, isVagueBullet } from "./analysis";
 

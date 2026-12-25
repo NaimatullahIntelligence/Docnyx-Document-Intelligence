@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-foreground">Isolation between users</h2>
           <p className="mt-2">
-            DOCNYX has no shared document library. One user cannot access another user's files. If you create an account,
+            DOCNYX has no shared document library. One user cannot access another user&apos;s files. If you create an account,
             the processing history you see is scoped to your account and is only readable by you. Anyone not signed in sees
             no history at all, and the history kept in your browser before you signed up can be cleared at any time from the
             My Documents page.

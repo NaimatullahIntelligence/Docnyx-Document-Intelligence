@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { LibraryView } from "@/components/library-view";
@@ -31,18 +32,18 @@ export default async function LibraryPage() {
       <section className="mt-10">
         <h2 className="text-lg font-semibold"><T k="dashboard.quickActionsHeading" /></h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <a href="/tools/pdf-to-word" className="rounded-xl border border-border bg-card p-5 shadow-xs transition hover:border-primary/30">
+          <Link href="/tools/pdf-to-word" className="rounded-xl border border-border bg-card p-5 shadow-xs transition hover:border-primary/30">
             <p className="font-medium"><T k="dashboard.actionConvertPdf" /></p>
             <p className="mt-1 text-sm text-muted-foreground"><T k="dashboard.actionConvertPdfBody" /></p>
-          </a>
-          <a href="/cv/builder" className="rounded-xl border border-border bg-card p-5 shadow-xs transition hover:border-primary/30">
+          </Link>
+          <Link href="/cv/builder" className="rounded-xl border border-border bg-card p-5 shadow-xs transition hover:border-primary/30">
             <p className="font-medium"><T k="cv.start" /></p>
             <p className="mt-1 text-sm text-muted-foreground"><T k="dashboard.actionBuildCvBody" /></p>
-          </a>
-          <a href="/guides" className="rounded-xl border border-border bg-card p-5 shadow-xs transition hover:border-primary/30">
+          </Link>
+          <Link href="/guides" className="rounded-xl border border-border bg-card p-5 shadow-xs transition hover:border-primary/30">
             <p className="font-medium"><T k="nav.guides" /></p>
             <p className="mt-1 text-sm text-muted-foreground"><T k="dashboard.actionBrowseGuidesBody" /></p>
-          </a>
+          </Link>
         </div>
       </section>
 

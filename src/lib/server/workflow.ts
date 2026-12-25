@@ -1,5 +1,5 @@
 import { runOperation } from "@/lib/server/operations";
-import { base64, decodeFiles, type DecodedFile } from "@/lib/server/files";
+import { decodeFiles, type DecodedFile } from "@/lib/server/files";
 import type { WorkflowRunStep, WorkflowStep } from "@/lib/schema/automation";
 
 export type WorkflowRunResult = {
@@ -66,7 +66,7 @@ export async function runWorkflow(
         (output) => output.mime === "application/pdf" || output.mime.includes("wordprocessingml"),
       );
       if (documentOutputs.length > 0) {
-        decoded = documentOutputs.map((output, outputIndex) => ({
+        decoded = documentOutputs.map((output) => ({
           name: output.name,
           data: base64ToBytes(output.data),
           mime: output.mime,

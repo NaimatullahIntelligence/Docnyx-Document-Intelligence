@@ -2,6 +2,17 @@ const BASE = process.env.BASE_URL ?? "http://localhost:4000";
 
 type Session = { user: { id: string; email: string } };
 
+type ApiResponse = {
+  user?: { id?: string; email?: string };
+  message?: string;
+  session?: unknown;
+  document?: { id?: string; name?: string };
+  documents?: { id?: string }[];
+  error?: string;
+  ok?: boolean;
+  success?: boolean;
+};
+
 const email = `smoke-${Date.now()}@docnyx.test`;
 const password = "DocnyxSmoke!2026";
 
@@ -42,7 +53,7 @@ async function request(path: string, init: RequestInit = {}) {
     },
   });
   storeCookies(response);
-  return { status: response.status, data: (await response.json().catch(() => ({}))) as any };
+  return { status: response.status, data: (await response.json().catch(() => ({}))) as ApiResponse };
 }
 
 async function main() {

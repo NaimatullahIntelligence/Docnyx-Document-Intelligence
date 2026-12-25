@@ -8,8 +8,6 @@ import { Button } from "@/components/ui/button";
 import { useLibrary } from "@/lib/store";
 import { MAX_UPLOAD_FILE_MB, SUPPORTED_UPLOAD_ACCEPT } from "@/lib/product-facts";
 
-const PDF_TOOLS = ["pdf-to-word", "pdf-to-excel", "pdf-to-text", "pdf-to-images", "compress-pdf", "merge-pdf"];
-const INTELLIGENCE_TOOLS = ["summarize", "extract-tables", "extract-fields", "ocr-pdf", "classify-document", "translate"];
 
 export function HeroUpload() {
   const [file, setFile] = useState<File | null>(null);

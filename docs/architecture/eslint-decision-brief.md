@@ -42,3 +42,40 @@ Naimat's/Alexandra's call to execute; nothing changes until then.
 
 Brief only. Typecheck, full smokes (i18n 949 keys, contract), and
 `next build` re-run green for this chunk; no dependency touched.
+
+## Resolution (2026-12-25)
+
+Implemented: ESLint pinned to `^9.39.5` (latest 9.x) and
+`eslint.config.mjs` moved from the FlatCompat bridge to the native
+flat exports (`eslint-config-next/core-web-vitals` +
+`eslint-config-next/typescript`). Both changes were required:
+pin alone still crashes in FlatCompat (circular-structure JSON
+error), and native flat alone crashes under ESLint 10
+(`eslint-plugin-react` `getFilename is not a function`).
+`bun.lock` updated by bun; `lint` script added
+(`eslint src scripts`).
+
+First full run (src + scripts): ESLint executes and reports
+45 errors / 16 warnings across 41 files, pre-existing backlog
+(mainly `react-hooks/set-state-in-effect` 25,
+`@typescript-eslint/no-explicit-any` 16,
+`@typescript-eslint/no-unused-vars` 16 warnings). The one error
+in Wave 3 text-size code was fixed in the same patch
+(`useSyncExternalStore` instead of setState-in-effect). The
+remaining backlog is reported, not hidden, and not mass-fixed
+here; builds still do not lint (`ignoreDuringBuilds` unchanged).
+
+Backlog chunk 1 (2026-12-25): all 16 `no-unused-vars` warnings
+and all 16 `no-explicit-any` errors fixed without behavior
+change — dead imports/consts removed, dead billing `changePlan`
+removed, rest-sibling/underscore convention configured, smoke
+scripts given typed API/OCR response shapes. Lint now: 29
+errors / 0 warnings (`react-hooks/set-state-in-effect` 25 left
+for its own careful chunk, plus 4 singletons).
+
+Backlog chunk 2 (2026-12-25): 4 singleton errors fixed —
+library quick-action `<a>` cards are now `next/link` `Link`,
+privacy apostrophe escaped, open-email QR computed without
+manual memoization, sidebar skeleton width fixed via lazy
+state initializer. Lint now: 25 errors / 0 warnings, all
+`react-hooks/set-state-in-effect` (own careful chunk).

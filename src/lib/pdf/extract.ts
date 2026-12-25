@@ -75,7 +75,6 @@ export type ExtractedPdf = {
 
 const STANDARD_FONT_DIR = path.join(process.cwd(), "node_modules", "pdfjs-dist", "standard_fonts/");
 
-const RTL_CHAR = /[\u0591-\u07ff\u0860-\u08ff\u0600-\u06ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 const PRESENTATION = /[\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
 export type ExtractOptions = {

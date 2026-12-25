@@ -27,7 +27,6 @@ type Entry = { count: number; resetAt: number };
 const buckets = new Map<string, Entry>();
 const MAX_ENTRIES = 10_000;
 
-const AI_BUDGET_KEY = "ai";
 
 export function rateLimitWindowMs(): number {
   return envInt("RATE_LIMIT_WINDOW_SECONDS", 60) * 1000;
