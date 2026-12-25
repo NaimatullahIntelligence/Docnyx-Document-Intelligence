@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { formatFileSize } from "@/lib/i18n/format";
+import { PrintButton } from "@/components/print-button";
 
 type DocumentRecord = {
   id: string;
@@ -173,7 +174,7 @@ export function DocumentDetailView({ id }: { id: string }) {
             </Button>
           </div>
         ) : (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2 print:hidden">
             <Button
               variant="outline"
               onClick={() => {
@@ -190,6 +191,7 @@ export function DocumentDetailView({ id }: { id: string }) {
                 {t("documentDetail.actionConvertAgain")}
               </Link>
             </Button>
+            <PrintButton documentName={doc.name} />
             <Button variant="outline" onClick={() => void deleteDocument()} disabled={busy}>
               <Trash2 className="me-1 h-4 w-4" />
               {t("term.delete")}

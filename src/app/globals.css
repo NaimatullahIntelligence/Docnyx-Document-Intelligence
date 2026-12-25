@@ -346,3 +346,33 @@
 nextjs-portal {
   display: none !important;
 }
+
+/* Print surface (Stage 5Z): clean paper output for document, invoice and
+   CV views. Chrome (header/footer/navigation) and interactive controls
+   marked print:hidden stay off paper; content prints black on white. */
+@media print {
+  header,
+  footer,
+  nav {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  a {
+    color: #000 !important;
+    text-decoration: none !important;
+  }
+  pre {
+    max-height: none !important;
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+  }
+  @page {
+    margin: 16mm;
+  }
+}
