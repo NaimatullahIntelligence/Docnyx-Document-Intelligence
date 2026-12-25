@@ -88,3 +88,13 @@ Typecheck clean, full smokes pass (i18n 1155 keys), `next build`
 succeeded. لوحة المعلومات and يرجى checks apply to the merge set as
 supplied; repo Arabic still contains يرجى in the flagged keys until
 chunk 2 is approved — recorded honestly, not hidden.
+
+## Chunk 2 (Lead approved 2026-12-25)
+
+Adopted v8 Arabic for the 35 flagged tone/terminology mismatches: 26
+dictionary keys updated (several v8 keys share one dictionary key; no
+same-key Arabic conflict). English wording conflicts stay on repo text,
+flagged above for separate review. يرجى now remains only in two
+placeholder-held strings (`email.verify.body`, `system.serverErrorBody`)
+that are not part of the v8 merge set; they change when placeholder keys
+are released, not by inventing copy here.
