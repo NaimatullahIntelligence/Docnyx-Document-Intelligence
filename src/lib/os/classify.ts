@@ -41,7 +41,7 @@ export type OsField = {
   confidence: "high" | "medium" | "low";
 };
 
-export type OsSuggestionKind = "ocr" | "convert" | "tables" | "summarize" | "fields" | "cv" | "link";
+export type OsSuggestionKind = "ocr" | "convert" | "tables" | "summarize" | "fields" | "cv" | "link" | "chat";
 
 export type OsSuggestion = {
   id: string;
@@ -280,6 +280,16 @@ export function buildSuggestions(
       endpoint: "ocr",
       op: isImage ? "ocrImage" : "ocrPdf",
       options: { lang: "auto", aiMode: "off", quality: "standard" },
+    });
+  }
+
+  if (hasText) {
+    suggestions.push({
+      id: "ask-chat",
+      kind: "chat",
+      label: "Ask in chat",
+      description: "Open AI chat with this working file already loaded — no re-upload.",
+      href: "/chat?from=os",
     });
   }
 

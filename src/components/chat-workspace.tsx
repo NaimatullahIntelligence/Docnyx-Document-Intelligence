@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bot, Loader2, MessageSquare, Send, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import { useLibrary } from "@/lib/store";
+import { chatBridgeToFile, consumeChatBridge } from "@/lib/os/chat-bridge";
 
 type Message = {
   role: "user" | "assistant";
@@ -30,6 +31,17 @@ export function ChatWorkspace() {
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<string | null>(null);
   const addEntry = useLibrary((state) => state.addEntry);
+  const [bridgedFrom, setBridgedFrom] = useState<string | null>(null);
+
+  // Chat-OS bridge: a working file handed over from the Document OS arrives
+  // already loaded, so the user never re-uploads it.
+  useEffect(() => {
+    const payload = consumeChatBridge();
+    if (payload) {
+      setFiles((current) => [...current, chatBridgeToFile(payload)]);
+      setBridgedFrom(payload.docType ? `${payload.name} (${payload.docType})` : payload.name);
+    }
+  }, []);
 
   async function send() {
     if (!question.trim() || busy) return;
@@ -105,6 +117,11 @@ export function ChatWorkspace() {
           <p className="mt-1 text-xs text-muted-foreground">
             Ask across one document or a whole batch. Answers cite the page they came from.
           </p>
+          {bridgedFrom ? (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Loaded from the Document OS: {bridgedFrom} — no re-upload needed.
+            </p>
+          ) : null}
           <div className="mt-4">
             <UploadDropzone
               accept="application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"

@@ -31,6 +31,7 @@ import {
   type OsAnalysis,
   type OsSuggestion,
 } from "@/lib/os/classify";
+import { stashChatBridge } from "@/lib/os/chat-bridge";
 
 type ApiDoc = {
   id: string;
@@ -528,6 +529,25 @@ function PipelinePanel({
                   <Link
                     key={suggestion.id}
                     href={suggestion.href}
+                    onClick={
+                      suggestion.kind === "chat"
+                        ? () => {
+                            // Chat-OS bridge: hand the working file + OS
+                            // context to /chat so nothing re-uploads.
+                            stashChatBridge({
+                              name: doc.name,
+                              mime: doc.mime,
+                              data: doc.data,
+                              docType: analysis.typeLabel,
+                              fields: analysis.fields.map((field) => ({
+                                label: field.label,
+                                value: field.value,
+                              })),
+                              source: "document-os",
+                            });
+                          }
+                        : undefined
+                    }
                     className="rounded-xl border bg-background p-3 text-start transition-colors hover:border-primary/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {content}

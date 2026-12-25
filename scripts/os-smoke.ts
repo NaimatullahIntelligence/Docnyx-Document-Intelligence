@@ -152,6 +152,37 @@ for (const item of analysed) {
   }
 }
 
+// --- Chat-OS bridge (Stage 4B) ---
+const { serializeChatBridge, parseChatBridge } = await import(
+  "../src/lib/os/chat-bridge"
+);
+const bridgePayload = {
+  name: "invoice.pdf",
+  mime: "application/pdf",
+  data: Buffer.from("hello docnyx").toString("base64"),
+  docType: "Invoice",
+  fields: [{ label: "Total", value: "USD 9.00" }],
+  source: "document-os" as const,
+};
+const roundTripped = parseChatBridge(serializeChatBridge(bridgePayload));
+if (roundTripped?.name !== "invoice.pdf" || roundTripped?.docType !== "Invoice") {
+  fail("chat bridge payload must round-trip");
+}
+if (parseChatBridge(null) !== null) fail("empty bridge must parse to null");
+if (parseChatBridge("{not json") !== null) fail("malformed bridge must parse to null");
+if (
+  parseChatBridge(JSON.stringify({ ...bridgePayload, source: "elsewhere" })) !== null
+) {
+  fail("foreign bridge payload must be rejected");
+}
+const chatSuggestions = analysed.flatMap((item) =>
+  item.suggestions.filter((suggestion) => suggestion.kind === "chat"),
+);
+if (chatSuggestions.length === 0) fail("OS must suggest Ask in chat when text exists");
+if (!chatSuggestions.every((suggestion) => suggestion.href === "/chat?from=os")) {
+  fail("chat suggestion must link to /chat?from=os");
+}
+
 console.log(
-  `os ok: ${cases.length} documents classified, ${fields.length} invoice fields, ${analysed.reduce((acc, item) => acc + item.suggestions.length, 0)} suggestions across 4 samples`,
+  `os ok: ${cases.length} documents classified, ${fields.length} invoice fields, ${analysed.reduce((acc, item) => acc + item.suggestions.length, 0)} suggestions across 4 samples, chat-OS bridge ok`,
 );
