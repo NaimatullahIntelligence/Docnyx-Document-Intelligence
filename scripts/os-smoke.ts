@@ -10,6 +10,7 @@ import {
   extractFields,
   type DocType,
 } from "../src/lib/os/classify";
+import { buildChunks, extractiveAnswer, retrieve } from "../src/lib/ai/retrieval";
 
 const fail: (message: string) => never = (message) => {
   throw new Error(message);
@@ -229,3 +230,19 @@ batch.forEach((item, index) => {
 console.log(
   `os ok: ${cases.length} documents classified, ${fields.length} invoice fields, ${analysed.reduce((acc, item) => acc + item.suggestions.length, 0)} suggestions across 4 samples, chat-OS bridge, edge cases (empty/unsupported/Arabic/determinism/batch) ok`,
 );
+
+// --- Stage 7K: chat retrieval (no paid API) ---
+const enChunks = buildChunks([{ number: 1, text: "The invoice total due is 4725 AED.\nPayment terms are 30 days." }]);
+const enAnswer = extractiveAnswer(enChunks, "What is the invoice total due?");
+if (!enAnswer.answer.includes("4725") || enAnswer.citations.length === 0) {
+  fail("English extractive answer must quote the matching passage with citations");
+}
+const arChunks = buildChunks([{ number: 1, text: "فاتورة رقم 42\nالمبلغ المستحق 4725 درهم\nشروط الدفع 30 يوم" }]);
+const arHits = retrieve(arChunks, "المبلغ المستحق");
+if (arHits.length === 0) fail("Arabic query must retrieve the Arabic passage");
+const arAnswer = extractiveAnswer(arChunks, "المبلغ المستحق كم؟");
+if (!/[\u0600-\u06FF]/.test(arAnswer.answer)) fail("Arabic document answer must contain Arabic passage");
+if (retrieve([], "anything").length !== 0) fail("empty document must return no hits");
+const noMatch = extractiveAnswer(enChunks, "zebra quantum banana");
+if (noMatch.citations.length !== 0) fail("no-match answer must have no citations");
+console.log("chat 7K: EN extractive + citations, Arabic retrieve/answer, empty/no-match safe");
