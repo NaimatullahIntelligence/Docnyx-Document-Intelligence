@@ -777,3 +777,18 @@ Oracle excluded, billing test inert, film paused.
 Master index 2504, merge v8 879/879, dictionary 1155,
 25 aria-labels awaiting keys, held pricing 18 /
 placeholder 267 / draft 1340.
+
+## Update 2026-12-25 (Stage 9I): 9G–9H
+
+9G report/README `0aa45bb`, 9H auth-ui localization
+`40efbd2` (26/142 exact matches wired, 116 documented),
+this refresh.
+Verified typecheck/full smokes (i18n 1155)/build.
+Not run docker/browser/authenticated/live HTTP/Phase 0/
+production. Decisions unchanged. Locks unchanged:
+**DOCNYX — Documents Intelligence (Documents OS)**,
+Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6,
+Oracle excluded, billing test inert, film paused.
+Master index 2504, merge v8 879/879, dictionary 1155,
+25 aria-labels awaiting keys, held pricing 18 /
+placeholder 267 / draft 1340.
