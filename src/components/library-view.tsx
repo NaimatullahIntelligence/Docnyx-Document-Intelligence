@@ -206,7 +206,13 @@ export function LibraryView() {
               {visible.map((row) => (
                 <tr key={`${row.remote ? "r" : "l"}-${row.id}`} className="border-t">
                   <td className="px-4 py-3">
-                    <span className="block max-w-xs truncate font-medium">{row.name}</span>
+                    {row.remote ? (
+                      <Link href={`/library/${row.id}`} className="block max-w-xs truncate font-medium text-primary hover:underline">
+                        {row.name}
+                      </Link>
+                    ) : (
+                      <span className="block max-w-xs truncate font-medium">{row.name}</span>
+                    )}
                     {row.note ? <span className="text-xs text-muted-foreground">{row.note}</span> : null}
                   </td>
                   <td className="px-4 py-3">
