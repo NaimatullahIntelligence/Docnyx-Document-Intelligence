@@ -701,3 +701,16 @@ production. Decisions unchanged. Locks unchanged:
 Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6,
 Oracle excluded, billing test inert, film paused.
 Index 2269, dictionary 1121.
+
+## Update 2026-12-25 (Stage 8J): 8H–8I
+
+8H report `f848036`, 8I palette sources `675af46`
+(guides 16 + saved documents), this refresh.
+Push queue 6V `b04e698` confirmed; 6W–8J in order.
+Verified typecheck/full smokes (i18n 1121)/build.
+Not run docker/browser/authenticated/live HTTP/Phase 0/
+production. Decisions unchanged. Locks unchanged:
+**DOCNYX — Documents Intelligence (Documents OS)**,
+Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6,
+Oracle excluded, billing test inert, film paused.
+Index 2269, dictionary 1121.
