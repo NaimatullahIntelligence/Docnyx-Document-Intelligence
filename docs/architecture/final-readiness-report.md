@@ -307,3 +307,34 @@ succeeded; 6I naming helper additionally checked directly
 Not run, Naimat's pending decisions and locks are unchanged
 from the 6H update; the Priority 2/3 decisions are itemised in
 the 6J brief.
+
+## Update 2026-12-25 (Stage 6N): hardcoded re-audit (6L–6M)
+
+| Chunk | Local commit | Patch |
+| --- | --- | --- |
+| 6L report refresh 6H–6K | `dd2943a` | `docnyx-stage-6l.patch` |
+| 6M hardcoded strings re-audit | `72b5fbc` | `docnyx-stage-6m.patch` |
+| 6N this refresh | — | `docnyx-stage-6n.patch` |
+
+6M wired billing actions, the settings heading and the account
+menu from existing dictionary keys; 29 aria-labels, the
+Documents OS explainer/pipeline copy, tool FAQ text and
+better-auth-ui internals remain documented in
+`hardcoded-strings-audit.md`, awaiting Ashu keys. No string was
+force-fit and no Arabic invented.
+
+Push status reported by Alexandra: 6F `c743a1d`, 6G `47b4895`,
+6H `edb12ec`, 6I `c83399f`. 6J, 6K, 6L, 6M and this refresh are
+in her push queue, in order, single-commit incremental patches.
+
+Ashu's master index latest announced **1953 keys** (1703/1785/
+1900 superseded). Reconciliation waits for the actual EN+AR
+files and will use the latest complete pair only, then wire the
+30 aria-labels Ashu completed; the dictionary still stands at
+**1121 keys in English and Arabic** covering the 1273 index by
+content.
+
+Verified: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract), `next build`
+succeeded. Not run, Naimat's pending decisions (itemised in the
+6J brief) and locks are unchanged.
