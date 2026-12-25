@@ -1,0 +1,42 @@
+# Architecture Docs Index
+
+## Start here
+
+- [`final-readiness-report.md`](final-readiness-report.md) — current
+  state, push queue, verified/not-run, pending owner decisions.
+- [`ops-runbook.md`](ops-runbook.md) — gated deployment, migration,
+  billing activation and rollback steps. Nothing executed.
+- [`PLAN.md`](PLAN.md) — original plan and rationale.
+- [`ROADMAP.md`](ROADMAP.md) — remaining phases.
+
+## Stage reports
+
+- [`stage-1-report.md`](stage-1-report.md) — conversion fidelity, CV
+  content/ATS, processing scale.
+- [`stage-2-report.md`](stage-2-report.md) — guides, Document OS,
+  Arabic shell.
+- [`stage-3-report.md`](stage-3-report.md) — billing entitlements,
+  enforcement, test checkout/webhooks, billing UI.
+- [`stage-4-report.md`](stage-4-report.md) — durable store, chat-OS
+  bridge, i18n wiring, push queue to 4N.
+
+## Audits
+
+- [`accessibility-rtl-audit.md`](accessibility-rtl-audit.md)
+- [`performance-bundle-audit.md`](performance-bundle-audit.md)
+- [`seo-metadata-audit.md`](seo-metadata-audit.md)
+- [`security-headers-audit.md`](security-headers-audit.md)
+- [`csp-report-only-plan.md`](csp-report-only-plan.md)
+- [`api-error-contract-audit.md`](api-error-contract-audit.md)
+- [`smoke-coverage-audit.md`](smoke-coverage-audit.md)
+- [`dependency-audit.md`](dependency-audit.md)
+- [`deployment-readiness.md`](deployment-readiness.md)
+
+## Reference
+
+- [`billing-entitlements.md`](billing-entitlements.md) — plans,
+  limits, test-mode locks.
+- [`migration-apply-checklist.md`](migration-apply-checklist.md) —
+  preparation only; no migration applied.
+- [`conversion-fidelity.md`](conversion-fidelity.md)
+- [`processing-scale.md`](processing-scale.md)

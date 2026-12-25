@@ -111,6 +111,7 @@ Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligenc
         → library (server rows per account, plus a local browser fallback)
 ```
 
+- Architecture docs index: [`docs/architecture/README.md`](docs/architecture/README.md)
 - Plan and rationale: [`docs/architecture/PLAN.md`](docs/architecture/PLAN.md)
 - Remaining phases: [`docs/architecture/ROADMAP.md`](docs/architecture/ROADMAP.md)
 
@@ -124,12 +125,16 @@ Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligenc
 
 ## Status
 
-DOCNYX is a working beta under active development, not a finished product. Phases
-0–4 are substantially complete: the tools, the CV suite, accounts and the synced
-library all run. Billing, team workflows, a public API and enterprise features are
-on the roadmap, not shipped. Conversion fidelity is reported per job — text-layer
-PDFs convert well, scanned documents should go through OCR. DOCNYX holds no
-compliance certifications and claims none.
+DOCNYX is a working beta under active development, not a finished product and
+not yet publicly deployed. The tools, the CV suite, accounts, the synced
+library, country CV templates, guides, the Document OS workspace and an
+Arabic/English interface dictionary (807 keys in each language) are in the
+repo and smoke-tested. Billing exists in test mode only: it is inert by
+default, takes no live charges, and cannot be switched live by environment
+alone. Deployment, a public domain and monetisation are gated on the owner's
+decisions; see the ops runbook in the architecture index. Conversion fidelity
+is reported per job — text-layer PDFs convert well, scanned documents should
+go through OCR. DOCNYX holds no compliance certifications and claims none.
 
 ## Licence
 
