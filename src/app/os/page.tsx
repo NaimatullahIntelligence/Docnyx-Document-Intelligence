@@ -68,7 +68,7 @@ export default function DocumentOsPage() {
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/guides">CV guides</Link>
+              <Link href="/guides"><T k="nav.guides" /></Link>
             </Button>
           </>
         }

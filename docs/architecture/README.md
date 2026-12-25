@@ -43,6 +43,7 @@
 - [`eslint-decision-brief.md`](eslint-decision-brief.md)
 - [`xlsx-risk-brief.md`](xlsx-risk-brief.md)
 - [`decision-summary-brief.md`](decision-summary-brief.md)
+- [`hardcoded-strings-audit.md`](hardcoded-strings-audit.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference
