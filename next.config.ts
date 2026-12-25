@@ -44,6 +44,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    // Reclaim Turbopack's in-memory cache after it is snapshotted to disk so
+    // long dev sessions do not exhaust the sandbox's small RAM budget.
+    turbopackMemoryEviction: "full",
   },
   cacheComponents:false,
   // Emit a self-contained server for the Docker image (see Dockerfile).
