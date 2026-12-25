@@ -69,3 +69,19 @@ for (const tool of TOOLS) {
 }
 
 console.log("contract ok: security headers, webhook error codes, billing locks, converter catalog integrity present");
+
+// --- Stage 7S: documents API userId scoping ---
+{
+  const { readFileSync } = await import("node:fs");
+  const files = [
+    "src/app/api/documents/route.ts",
+    "src/app/api/documents/[id]/route.ts",
+    "src/app/api/documents/[id]/duplicate/route.ts",
+  ];
+  for (const file of files) {
+    const src = readFileSync(file, "utf8");
+    if (!src.includes("documents.userId")) throw new Error(`${file} missing userId scoping`);
+    if (!/session|getSession|auth/i.test(src)) throw new Error(`${file} missing session check`);
+  }
+  console.log("documents 7S: userId scoping + session on list/detail/duplicate");
+}
