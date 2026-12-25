@@ -8,6 +8,7 @@ import { getBillingStore } from "@/lib/server/billing-store";
 import { periodKeyFor } from "@/lib/billing/enforcement";
 import { BillingActions } from "./billing-actions";
 import { T } from "@/components/i18n/text";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -94,8 +95,13 @@ export default async function BillingPage() {
             <ul className="mt-2 space-y-1 text-sm">
               {invoices.map((invoice) => (
                 <li key={invoice.id}>
-                  {invoice.number} — {formatMoney(invoiceTotalCents(invoice), invoice.currency)}{" "}
-                  ({invoice.status})
+                  <Link
+                    href={`/settings/billing/invoices/${invoice.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    {invoice.number}
+                  </Link>{" "}
+                  — {formatMoney(invoiceTotalCents(invoice), invoice.currency)} ({invoice.status})
                 </li>
               ))}
             </ul>
