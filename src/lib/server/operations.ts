@@ -13,6 +13,7 @@ import {
   imagesToPdf,
   mergePdfs,
   parsePageRange,
+  removePages,
   rotatePdf,
   splitPdf,
   PdfError,
@@ -259,6 +260,28 @@ async function executeOperation(
       const pdf = await extractPages(files[0].data, pages);
       outputs.push({ name: "docnyx-pages.pdf", mime: "application/pdf", data: base64(pdf) });
       meta = { pages: pages.length };
+      break;
+    }
+    case "removePages": {
+      const pageCount = (await extractPdf(files[0].data)).pageCount;
+      const raw = optStr(options, "pages", "").trim();
+      if (!raw) throw new PdfError("Choose at least one page to remove.", "bad_range");
+      // Strict parse: a typo'd page number must fail loudly, not be ignored.
+      const pages = parsePageRange(raw, pageCount);
+      const requested = raw.split(",").map((part) => part.trim()).filter(Boolean);
+      const validToken = (token: string) => {
+        const match = /^(\d+)(?:-(\d+))?$/.exec(token);
+        if (!match) return false;
+        const from = Number(match[1]);
+        const to = match[2] ? Number(match[2]) : from;
+        return from >= 1 && to <= pageCount && from <= to;
+      };
+      if (pages.length === 0 || !requested.every(validToken)) {
+        throw new PdfError(`Invalid page selection. This PDF has ${pageCount} page(s); use numbers like 2 or ranges like 3-5.`, "bad_range");
+      }
+      const pdf = await removePages(files[0].data, pages);
+      outputs.push({ name: "docnyx-removed-pages.pdf", mime: "application/pdf", data: base64(pdf) });
+      meta = { removed: pages.length, remaining: pageCount - pages.length };
       break;
     }
     case "addPageNumbers": {

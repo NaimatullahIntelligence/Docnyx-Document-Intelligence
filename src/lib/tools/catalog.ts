@@ -333,6 +333,29 @@ export const TOOLS: Tool[] = [
     },
   },
   {
+    slug: "remove-pages",
+    name: "Remove Pages",
+    tagline: "Delete pages you do not need",
+    description:
+      "Remove one or more pages from a PDF and download the rest as a new document, in the original order.",
+    category: "pdf",
+    icon: "Scissors",
+    op: "removePages",
+    endpoint: "convert",
+    accept: "application/pdf",
+    multiple: false,
+    featured: false,
+    requiresAi: false,
+    options: [
+      { key: "pages", label: "Pages to remove", type: "text", default: "", help: "Example: 2 or 1,3,5-7" },
+    ],
+    seo: {
+      title: "Remove Pages from PDF — Delete PDF Pages Online",
+      description: "Delete specific pages from a PDF and download the remaining pages. Free, fast and private.",
+      keywords: ["remove pages from pdf", "delete pdf pages", "pdf page remover"],
+    },
+  },
+  {
     slug: "page-numbers",
     name: "Add Page Numbers",
     tagline: "Number pages automatically",

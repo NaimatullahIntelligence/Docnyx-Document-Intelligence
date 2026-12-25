@@ -91,6 +91,31 @@ export async function extractPages(bytes: Uint8Array, pages: number[]): Promise<
   return out.save({ useObjectStreams: true });
 }
 
+/**
+ * Remove the given 1-based pages, keeping the rest in order.
+ * Throws PdfError("bad_range") for empty/out-of-range selections and
+ * when every page would be removed.
+ */
+export async function removePages(bytes: Uint8Array, pages: number[]): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  const total = doc.getPageCount();
+  const remove = new Set(pages);
+  if (remove.size === 0) throw new PdfError("Choose at least one page to remove.", "bad_range");
+  for (const page of remove) {
+    if (!Number.isInteger(page) || page < 1 || page > total) {
+      throw new PdfError(`Page ${page} does not exist. This PDF has ${total} page(s).`, "bad_range");
+    }
+  }
+  if (remove.size >= total) {
+    throw new PdfError("You cannot remove every page. Keep at least one page.", "bad_range");
+  }
+  const keep = Array.from({ length: total }, (_, i) => i + 1).filter((n) => !remove.has(n));
+  const out = await PDFDocument.create();
+  const copied = await out.copyPages(doc, keep.map((n) => n - 1));
+  for (const page of copied) out.addPage(page);
+  return out.save({ useObjectStreams: true });
+}
+
 export async function rotatePdf(
   bytes: Uint8Array,
   angle: 90 | 180 | 270,

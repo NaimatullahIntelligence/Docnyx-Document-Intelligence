@@ -112,6 +112,13 @@ if (process.env.DOCNYX_RATE_LIMIT_TEST === "1") {
   check("convert imagesToPdf 200 %PDF output", imgPdf.status === 200 && magic((imgPdf.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(imgPdf.status));
   const merged = await convert("mergePdf", [letter, letter]);
   check("convert mergePdf 200 %PDF output", merged.status === 200 && magic((merged.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(merged.status));
+  const mergedData = (merged.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "";
+  const removed = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "removePages", files: [{ name: "merged.pdf", data: mergedData }], options: { pages: "1" } }) });
+  check("convert removePages 200 %PDF output", removed.status === 200 && magic((removed.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(removed.status));
+  const removeAll = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "removePages", files: [{ name: "merged.pdf", data: mergedData }], options: { pages: "1-2" } }) });
+  check("convert removePages all pages rejected 422", removeAll.status === 422, String(removeAll.status));
+  const removeBad = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "removePages", files: [{ name: "merged.pdf", data: mergedData }], options: { pages: "99" } }) });
+  check("convert removePages invalid page rejected 422", removeBad.status === 422, String(removeBad.status));
   const sheet = await req("/api/spreadsheets", {
     method: "POST",
     headers: { "content-type": "application/json" },
