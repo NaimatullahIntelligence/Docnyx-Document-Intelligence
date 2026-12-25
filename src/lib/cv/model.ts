@@ -120,6 +120,9 @@ export type CvSectionKind =
   | "responsibilities"
   | "education"
   | "skills"
+  | "computerSkills"
+  | "technicalSkills"
+  | "skillsCompetencies"
   | "projects"
   | "languages"
   | "certifications"
@@ -156,6 +159,10 @@ export type CvDocument = {
   responsibilities: CvResponsibilityItem[];
   education: CvEducationItem[];
   skills: CvSkillGroup[];
+  /** Optional full-line skills sections; empty means hidden everywhere. */
+  computerSkills?: string;
+  technicalSkills?: string;
+  skillsCompetencies?: string;
   projects: CvProjectItem[];
   languages: CvLanguageItem[];
   certifications: CvCertificationItem[];
@@ -170,6 +177,9 @@ export const SECTION_KINDS: { kind: CvSectionKind; label: string }[] = [
   { kind: "responsibilities", label: "Roles & Responsibilities" },
   { kind: "education", label: "Education" },
   { kind: "skills", label: "Skills" },
+  { kind: "computerSkills", label: "Computer Skills" },
+  { kind: "technicalSkills", label: "Technical Skills" },
+  { kind: "skillsCompetencies", label: "Skills & Competencies" },
   { kind: "projects", label: "Projects" },
   { kind: "certifications", label: "Certifications" },
   { kind: "languages", label: "Languages" },
@@ -192,6 +202,9 @@ export function createEmptyCv(name = "Untitled CV"): CvDocument {
       { id: crypto.randomUUID(), kind: "responsibilities", title: "Roles & Responsibilities", visible: true },
       { id: crypto.randomUUID(), kind: "education", title: "Education", visible: true },
       { id: crypto.randomUUID(), kind: "skills", title: "Skills", visible: true },
+      { id: crypto.randomUUID(), kind: "computerSkills", title: "Computer Skills", visible: true },
+      { id: crypto.randomUUID(), kind: "technicalSkills", title: "Technical Skills", visible: true },
+      { id: crypto.randomUUID(), kind: "skillsCompetencies", title: "Skills & Competencies", visible: true },
       { id: crypto.randomUUID(), kind: "projects", title: "Projects", visible: true },
       { id: crypto.randomUUID(), kind: "certifications", title: "Certifications", visible: false },
       { id: crypto.randomUUID(), kind: "languages", title: "Languages", visible: false },

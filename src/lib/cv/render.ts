@@ -84,6 +84,12 @@ function sectionBlocks(cv: CvDocument, kind: CvSectionKind, template: CvTemplate
       }));
     case "awards":
       return cv.awards.filter(Boolean).map((award) => ({ type: "entry" as const, title: award }));
+    case "computerSkills":
+    case "technicalSkills":
+    case "skillsCompetencies": {
+      const text = (cv[kind] ?? "").trim();
+      return text ? [{ type: "paragraph" as const, text }] : [];
+    }
     case "skills":
       if (template.flatSkills) {
         const items = cv.skills.flatMap((group) => group.items).filter(Boolean);

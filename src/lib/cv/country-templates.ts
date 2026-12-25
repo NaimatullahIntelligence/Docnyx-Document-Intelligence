@@ -66,6 +66,9 @@ export const BASE_HEADINGS: Record<CvSectionKind, string> = {
   responsibilities: "Roles & Responsibilities",
   education: "Education",
   skills: "Skills",
+  computerSkills: "Computer Skills",
+  technicalSkills: "Technical Skills",
+  skillsCompetencies: "Skills & Competencies",
   projects: "Projects",
   certifications: "Certifications",
   languages: "Languages",
@@ -77,14 +80,14 @@ export { ARABIC_HEADINGS };
 export const ARABIC_PERSONAL_HEADING = "البيانات الشخصية";
 
 const ORDER = {
-  standard: ["summary", "experience", "responsibilities", "education", "skills", "projects", "certifications", "languages", "awards"],
-  us: ["summary", "experience", "responsibilities", "skills", "education", "certifications", "projects", "languages", "awards"],
-  gulf: ["summary", "experience", "responsibilities", "education", "skills", "languages", "certifications", "projects", "awards"],
-  southAsia: ["summary", "experience", "responsibilities", "education", "skills", "projects", "certifications", "languages", "awards"],
-  sea: ["summary", "experience", "responsibilities", "education", "skills", "certifications", "projects", "languages", "awards"],
-  africa: ["summary", "experience", "responsibilities", "education", "skills", "certifications", "languages", "projects", "awards"],
-  mena: ["summary", "experience", "responsibilities", "education", "skills", "languages", "certifications", "projects", "awards"],
-  europe: ["summary", "experience", "responsibilities", "education", "skills", "languages", "certifications", "projects", "awards"],
+  standard: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "projects", "certifications", "languages", "awards"],
+  us: ["summary", "experience", "responsibilities", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "education", "certifications", "projects", "languages", "awards"],
+  gulf: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "languages", "certifications", "projects", "awards"],
+  southAsia: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "projects", "certifications", "languages", "awards"],
+  sea: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "certifications", "projects", "languages", "awards"],
+  africa: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "certifications", "languages", "projects", "awards"],
+  mena: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "languages", "certifications", "projects", "awards"],
+  europe: ["summary", "experience", "responsibilities", "education", "skills", "computerSkills", "technicalSkills", "skillsCompetencies", "languages", "certifications", "projects", "awards"],
 } satisfies Record<string, CvSectionKind[]>;
 
 const GULF_CODES = new Set(["SA", "QA", "AE", "KW", "OM", "BH"]);

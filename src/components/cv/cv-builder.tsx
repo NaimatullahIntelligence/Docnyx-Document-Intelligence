@@ -63,6 +63,9 @@ const SECTION_LABELS: Record<string, string> = {
   responsibilities: "Roles & Responsibilities",
   education: "Education",
   skills: "Skills",
+  computerSkills: "Computer Skills",
+  technicalSkills: "Technical Skills",
+  skillsCompetencies: "Skills & Competencies",
   projects: "Projects",
   certifications: "Certifications",
   languages: "Languages",
@@ -619,6 +622,23 @@ export function CvBuilder({
               onChange={setPhoto}
               onEnable={setPhotoEnabled}
             />
+
+            {([
+              ["computerSkills", "Computer Skills", "e.g. MS Office, Windows, AutoCAD, SAP — one full line, leave empty to hide"],
+              ["technicalSkills", "Technical Skills", "e.g. Document control, OCR pipelines, QA/QC — one full line, leave empty to hide"],
+              ["skillsCompetencies", "Skills & Competencies", "e.g. Team leadership, reporting, client coordination — one full line, leave empty to hide"],
+            ] as const).map(([key, label, placeholder]) => (
+              <div key={key}>
+                <Label htmlFor={`cv-${key}`}>{label} (optional)</Label>
+                <Textarea
+                  id={`cv-${key}`}
+                  value={cv[key] ?? ""}
+                  onChange={(event) => patch({ [key]: event.target.value })}
+                  className="mt-1 min-h-16"
+                  placeholder={placeholder}
+                />
+              </div>
+            ))}
 
             <div>
               <Label htmlFor="cv-summary">Professional summary</Label>

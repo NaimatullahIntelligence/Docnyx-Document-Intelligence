@@ -56,6 +56,9 @@ export const cvDocumentSchema = z.object({
           "summary",
           "experience",
           "responsibilities",
+          "computerSkills",
+          "technicalSkills",
+          "skillsCompetencies",
           "education",
           "skills",
           "projects",
@@ -115,6 +118,9 @@ export const cvDocumentSchema = z.object({
       }),
     )
     .max(12),
+  computerSkills: z.string().max(2000).optional(),
+  technicalSkills: z.string().max(2000).optional(),
+  skillsCompetencies: z.string().max(2000).optional(),
   projects: z
     .array(
       z.object({

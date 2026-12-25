@@ -593,3 +593,33 @@ console.log("cv 7I: Arabic rtl headings, empty/sparse exports valid, no undefine
   }
   console.log(`cv multi-page: ${pageCount}-page pdf, no section cut, page footer + print break rules ok`);
 }
+
+// Optional skills sections: full-line, hidden when empty, all templates.
+{
+  const cv = createEmptyCv();
+  cv.contact = { fullName: "Skills Engineer" };
+  const emptyHtml = renderCvHtml(cv);
+  for (const heading of ["Computer Skills", "Technical Skills", "Skills &amp; Competencies"]) {
+    if (emptyHtml.includes(heading)) throw new Error(`empty ${heading} must stay hidden`);
+  }
+  cv.computerSkills = "MS Office, Windows, AutoCAD, SAP";
+  cv.technicalSkills = "Document control, OCR pipelines, QA/QC";
+  cv.skillsCompetencies = "Team leadership, reporting, client coordination";
+  const html = renderCvHtml(cv);
+  for (const needle of ["Computer Skills", "MS Office, Windows, AutoCAD, SAP", "Technical Skills", "Document control, OCR pipelines, QA/QC", "Team leadership, reporting, client coordination"]) {
+    if (!html.toLowerCase().includes(needle.toLowerCase())) throw new Error(`skills section missing ${needle}`);
+  }
+  const arabic = renderCvHtml({ ...cv, headingLanguage: "ar" as const });
+  for (const needle of ["مهارات الحاسوب", "المهارات التقنية", "المهارات والكفاءات"]) {
+    if (!arabic.includes(needle)) throw new Error(`Arabic skills heading missing ${needle}`);
+  }
+  const { COUNTRY_TEMPLATES } = await import("../src/lib/cv/country-templates");
+  for (const template of COUNTRY_TEMPLATES) {
+    for (const kind of ["computerSkills", "technicalSkills", "skillsCompetencies"] as const) {
+      if (!template.sectionOrder.includes(kind)) throw new Error(`${template.code} template missing ${kind}`);
+    }
+  }
+  const pdf = await exportCv(cv, "pdf");
+  if (pdf.data.byteLength < 500) throw new Error("skills CV pdf export too small");
+  console.log("cv skills sections: computer/technical/competencies optional full-line, hidden empty, EN+AR, all country templates ok");
+}
