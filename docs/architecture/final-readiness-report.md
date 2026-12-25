@@ -194,3 +194,74 @@ Verified for every chunk above: typecheck clean, full smokes
 (billing/guides/os/i18n/cv/marks/contract), `next build`
 succeeded. Not-run list, Naimat's pending decisions (see
 `decision-summary-brief.md`) and locks are unchanged.
+
+## Update 2026-12-25 (Stage 6H): Priority 1 surfaces complete (5W–6G)
+
+The missing-surfaces gap plan (5W, `missing-surfaces-gap-plan.md`)
+split the remaining frontend surfaces into Priority 1 (frontend-only,
+backend exists), Priority 2 (small backend or a decision first) and
+Priority 3 (draft copy, owner decision before build). All Priority 1
+surfaces are now built on the existing bilingual dictionary; no
+schema change, no invented Arabic, draft/placeholder copy stays
+unpublished.
+
+| Chunk | Local commit | Patch |
+| --- | --- | --- |
+| 5W missing surfaces gap plan | `8975850` | `docnyx-stage-5w.patch` |
+| 5X document detail `/library/[id]` | `f43ec9f` | `docnyx-stage-5x.patch` |
+| 5Y invoice detail, TEST MODE badge | `f54e960` | `docnyx-stage-5y.patch` |
+| 5Z print stylesheet + shared print button | `4d5b9de` | `docnyx-stage-5z.patch` |
+| 6A upload queue in Documents OS | `20e647c` | `docnyx-stage-6a.patch` |
+| 6B docx page-fit critical fix | `dbd7852` | `docnyx-stage-6b.patch` |
+| 6C shared dropzone on dragdrop keys | `a79bbd9` | `docnyx-stage-6c.patch` |
+| 6D export menu surface | `8ba605e` | `docnyx-stage-6d.patch` |
+| 6E appearance settings `/settings/appearance` | `c0f4d60` | `docnyx-stage-6e.patch` |
+| 6F account overview `/account` | `4ac78d3` | `docnyx-stage-6f.patch` |
+| 6G test-mode checkout step | `0ab5842` | `docnyx-stage-6g.patch` |
+| 6H this refresh | — | `docnyx-stage-6h.patch` |
+
+6B note: `smoke:docx` failed on master ("long body rendered 2
+pages, expected 1"). Reproduced with a real LibreOffice render —
+only the footer spilled to page 2. The page-fit target now carries
+a 6% safety margin (`usableHeightPt * 0.94`); a pooled-Buffer bug
+in the letterhead fixture was fixed at the same time, and the
+smoke renders in an isolated LibreOffice profile so the check
+actually runs in sandboxes. Result: "1 page with fit, 2 without".
+Naimat's Microsoft Word visual check of the slightly tighter
+spacing is still the ground truth and remains pending.
+
+Push status reported by Alexandra: 5T+5U+5V `f464b86`, 5W
+`cbd53f1`, 5X `0d44822`, 5Y `889f4d8`, 5Z `53e32bc`, 6A `18555c1`,
+6B `d85c565` (smoke:docx real-render pass verified), 6C `a6413a0`,
+6D `6a7ed69`. 6E, 6F, 6G and this refresh are in her push queue,
+in order, single-commit incremental patches.
+
+Ashu's master index has since grown past 1273 (latest announced
+1644 keys, including folders/collections, favorites,
+recent/activity and the 30 hardcoded aria-labels from the 5R
+audit). Reconciliation waits for the actual EN+AR files; the
+dictionary still stands at **1121 keys in English and Arabic**
+covering the 1273 index by content. No Arabic is invented.
+
+Verified for every chunk above: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract), `next build`
+succeeded; 6B additionally `smoke:docx` PASS with a real render.
+
+Not run (unchanged): `docker build` on a Docker machine,
+browser/visual checks incl. Arabic/RTL and screen reader,
+authenticated round-trips, live HTTP smokes, Phase 0 Arabic OCR
+benchmark (Naimat's go-ahead only), production migration
+application, real deployment.
+
+Naimat's pending decisions (unchanged, see
+`decision-summary-brief.md`): plan names/prices, payment
+provider/currency, production Neon project, Stage 4 activation
+last, ESLint 9 pin, xlsx route, CSP enforcement, billing UI
+visual verdict, Priority 2/3 surface scope (archive retention,
+feedback/support channels, share/versions/data-export/import/tags).
+
+Locks unchanged: **DOCNYX — Documents Intelligence (Documents
+OS)** exact name, whole Documents OS not just a converter, Oracle
+excluded, zero budget/free tiers only, billing test-mode and
+inert with no live charges, no production migration or
+deployment, film paused by order.
