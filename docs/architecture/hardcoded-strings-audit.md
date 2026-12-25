@@ -60,3 +60,14 @@ reconcile of the latest files):
 - better-auth-ui internal strings (library-owned).
 
 No string was force-fit to a key with different meaning.
+
+## Re-audit 2026-12-25 (Stage 6X, confirmation pass)
+
+Re-checked the Priority 1 surfaces and duplicate after the
+top-6 locks: no visible hardcoded English text remains in the
+new components apart from metadata titles and the intentional
+TEST MODE badge. The 29 hardcoded aria-labels, Documents OS
+explainer/pipeline copy, tool FAQ text and better-auth-ui
+internals are unchanged and still await Ashu keys from the
+latest index (2224 announced); wiring follows the reconcile.
+No Arabic invented, no string force-fit.
