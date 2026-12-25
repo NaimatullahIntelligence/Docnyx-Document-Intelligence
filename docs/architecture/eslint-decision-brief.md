@@ -105,3 +105,14 @@ user, matching the old session-gated behavior; document detail
 remounts per id (`key={id}`) so its loading state resets as
 before. Lint now: 15 errors / 0 warnings, all
 `set-state-in-effect`.
+
+Backlog chunk 5 (2026-12-26): browser-value group (direction,
+auth-result, sessionStorage email x2) fixed. The two auth
+emails are read-only display values, now derived after
+hydration instead of state+effect, so nothing editable can be
+overwritten. Auth result is derived from the URL after
+hydration with the same server fallback. Direction is an
+external store over localStorage (server snapshot `ltr`, same
+as before) with an in-memory fallback so the toggle still
+works when storage is unavailable. Lint now: 11 errors / 0
+warnings, all `set-state-in-effect`.

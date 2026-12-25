@@ -7,7 +7,7 @@ import {
 } from "@better-auth-ui/core"
 import { useAuth } from "@better-auth-ui/react"
 import { CircleCheckIcon, CircleXIcon, TriangleAlertIcon } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useMemo } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -18,6 +18,7 @@ import {
   CardTitle
 } from "@/components/ui/card"
 import { cn } from "cn"
+import { useIsHydrated } from "@/hooks/use-is-hydrated"
 
 type AuthResultProps = {
   className?: string
@@ -26,14 +27,16 @@ type AuthResultProps = {
 
 function AuthResultView({ className, fallbackIntent }: AuthResultProps) {
   const { basePaths, localization, navigate, viewPaths } = useAuth()
-  const [result, setResult] = useState<AuthResult>(() =>
-    parseAuthResult("", fallbackIntent)
+  const isHydrated = useIsHydrated()
+  // Reads the URL after hydration so server and client markup match.
+  const result = useMemo<AuthResult>(
+    () =>
+      parseAuthResult(
+        isHydrated ? window.location.search : "",
+        fallbackIntent
+      ),
+    [isHydrated, fallbackIntent]
   )
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/no-deriving-state-in-effects -- Reads the URL after hydration so server and client markup match.
-    setResult(parseAuthResult(window.location.search, fallbackIntent))
-  }, [fallbackIntent])
 
   const message = getAuthResultMessage(result, localization)
   const action = (() => {

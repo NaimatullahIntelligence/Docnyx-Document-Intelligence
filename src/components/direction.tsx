@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -30,29 +30,48 @@ function applyDirection(direction: TextDirection) {
   root.setAttribute("lang", direction === "rtl" ? "ar" : "en");
 }
 
+const directionListeners = new Set<() => void>();
+
+function subscribeDirection(listener: () => void) {
+  directionListeners.add(listener);
+  return () => {
+    directionListeners.delete(listener);
+  };
+}
+
+// In-memory fallback so the toggle still works when storage is
+// unavailable (private mode), matching the previous state behavior.
+let memoryDirection: TextDirection | null = null;
+
+function storedDirection(): TextDirection {
+  if (memoryDirection) return memoryDirection;
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === "rtl" ? "rtl" : "ltr";
+  } catch {
+    return "ltr";
+  }
+}
+
 export function DirectionProvider({ children }: { children: ReactNode }) {
-  const [direction, setDirectionState] = useState<TextDirection>("ltr");
+  const direction = useSyncExternalStore(
+    subscribeDirection,
+    storedDirection,
+    () => "ltr" as TextDirection,
+  );
 
   useEffect(() => {
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(STORAGE_KEY);
-    } catch {
-      stored = null;
-    }
-    const next: TextDirection = stored === "rtl" ? "rtl" : "ltr";
-    setDirectionState(next);
-    applyDirection(next);
-  }, []);
+    applyDirection(direction);
+  }, [direction]);
 
   const setDirection = useCallback((next: TextDirection) => {
-    setDirectionState(next);
+    memoryDirection = next;
     applyDirection(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Storage can be unavailable (private mode); direction still applies.
     }
+    directionListeners.forEach((listener) => listener());
   }, []);
 
   const toggleDirection = useCallback(() => {
