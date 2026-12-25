@@ -603,3 +603,35 @@ Arabic **ذكاء المستندات (نظام تشغيل المستندات)**,
 inert, no live charges, film paused by order. Ashu index
 latest 2269, dictionary 1121 covering 1273; reconcile on
 actual files.
+
+## Update 2026-12-25 (Stage 7X): 7P–7W
+
+| Chunk | Local commit | Patch | What it strengthened |
+| --- | --- | --- | --- |
+| 7P report | `f040f25` | `docnyx-stage-7p.patch` | 7H–7O picture |
+| 7Q generate | `9db9e9a` | `docnyx-stage-7q.patch` | Arabic title, empty, chart |
+| 7R intelligence | `1c0882d` | `docnyx-stage-7r.patch` | deterministic, no paid call |
+| 7S documents API | `d2b5fa2` | `docnyx-stage-7s.patch` | userId scoping |
+| 7T search palette | `ae8a296` | `docnyx-stage-7t.patch` | gap documented honestly |
+| 7U mailer | `236447a` | `docnyx-stage-7u.patch` | dev fallback, no real send |
+| 7V rate limit | `2445823` | `docnyx-stage-7v.patch` | expensive routes limited |
+| 7W workflow | `8a89b38` | `docnyx-stage-7w.patch` | step failure clean |
+| 7X this refresh | — | `docnyx-stage-7x.patch` | consolidation |
+
+Push queue: 6V `b04e698` latest confirmed; 6W–7W and this
+refresh follow in order, single-commit incremental patches.
+
+Verified: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract, i18n 1121 keys),
+`next build` succeeded. Not run: docker build,
+browser/visual, authenticated round-trips, live HTTP,
+Phase 0 OCR (explicit go-ahead only), production
+migration/deployment/publish.
+
+Pending decisions unchanged (6J brief). Locks unchanged:
+**DOCNYX — Documents Intelligence (Documents OS)**,
+Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6
+1B/2B/3A/4C/5B/6C, Oracle excluded, billing test-mode
+inert, no live charges, film paused by order. Ashu index
+latest 2269, dictionary 1121 covering 1273; reconcile on
+actual files.
