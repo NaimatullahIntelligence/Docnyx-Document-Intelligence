@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { T } from "@/components/i18n/text";
 import Link from "next/link";
 import { FileText, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -178,7 +179,8 @@ export function LibraryView() {
       ) : visible.length === 0 ? (
         <div className="rounded-xl border border-dashed p-12 text-center">
           <FileText className="mx-auto h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 font-medium">No documents yet</p>
+          <p className="mt-3 font-medium"><T k="workspace.emptyHeading" /></p>
+          <p className="mt-1 text-sm text-muted-foreground"><T k="workspace.emptyBody" /></p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
             Every tool you run is recorded here so you can revisit what you processed. Files themselves are never
             stored — only the name, the tool and the result summary.

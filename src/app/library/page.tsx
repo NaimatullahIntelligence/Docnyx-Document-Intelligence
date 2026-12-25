@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { LibraryView } from "@/components/library-view";
 import { PageHeader, PageShell } from "@/components/page-header";
 import { auth } from "@/lib/auth";
+import { T } from "@/components/i18n/text";
 
 export const metadata: Metadata = {
   title: "My Documents",
@@ -22,8 +23,8 @@ export default async function LibraryPage() {
   return (
     <PageShell width="wide">
       <PageHeader
-        title="My Documents"
-        description="Every job you run is recorded against your account: the file name, the tool and the result summary. The documents themselves are processed in memory and never stored."
+        title={<T k="workspace.heading" />}
+        description={<T k="workspace.intro" />}
       />
 
       <div className="mt-10">
