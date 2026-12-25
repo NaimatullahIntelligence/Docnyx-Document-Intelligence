@@ -80,3 +80,8 @@ new visible hardcoded English added. Hardcoded
 aria-label count 31 total in src (29 catalogued 6M
 outside auth + auth internals), awaiting Ashu keys in
 2269 index; no Arabic invented, no force-fit.
+
+
+## Stage 9L confirmation re-audit (2026-12-25)
+
+Auth-ui wiring (9H) added dictionary-key localization overrides, no new visible hardcoded English. Static aria-labels remain 25 awaiting keys. Auth-ui remaining 116 documented in auth-ui-strings-audit.md. No copy invented.
