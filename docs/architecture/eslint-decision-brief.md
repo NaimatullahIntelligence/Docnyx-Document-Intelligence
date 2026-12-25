@@ -116,3 +116,14 @@ external store over localStorage (server snapshot `ltr`, same
 as before) with an in-memory fallback so the toggle still
 works when storage is unavailable. Lint now: 11 errors / 0
 warnings, all `set-state-in-effect`.
+
+Backlog chunk 6 (2026-12-26): library patterns (carousel,
+photo editor x2) fixed. Carousel scroll state is an external
+store over the Embla api (`select`/`reInit` events, server
+snapshot `false` as before); the old cleanup removed only the
+`select` listener, both are now removed. Photo editor keeps
+the loaded image tagged with its source and derives the
+current image, and clamps offsets derivatively for draw/commit
+(drag handler clamps too, so reverse-drag response is
+unchanged). Lint now: 8 errors / 0 warnings, all
+`set-state-in-effect` derived/prop sync.

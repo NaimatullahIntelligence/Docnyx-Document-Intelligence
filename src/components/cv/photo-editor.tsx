@@ -42,7 +42,7 @@ export function PhotoEditor({
   onEnable: (enabled: boolean) => void;
 }) {
   const [source, setSource] = useState<string | undefined>(undefined);
-  const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const [loaded, setLoaded] = useState<{ source: string; image: HTMLImageElement } | null>(null);
   const [adjustments, setAdjustments] = useState<PhotoAdjustments>(DEFAULT_ADJUSTMENTS);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,16 +53,15 @@ export function PhotoEditor({
 
   const active = expectsPhoto || Boolean(photoEnabled);
 
+  const image = loaded && loaded.source === source ? loaded.image : null;
+
   useEffect(() => {
-    if (!source) {
-      setImage(null);
-      return;
-    }
+    if (!source) return;
     let cancelled = false;
     loadImage(source)
-      .then((loaded) => {
+      .then((loadedImage) => {
         if (!cancelled) {
-          setImage(loaded);
+          setLoaded({ source, image: loadedImage });
           setError(null);
         }
       })
@@ -76,15 +75,11 @@ export function PhotoEditor({
 
   useEffect(() => {
     if (!image || !canvasRef.current) return;
-    const clamped = clampOffset(image, adjustments);
-    if (clamped.offsetX !== adjustments.offsetX || clamped.offsetY !== adjustments.offsetY) {
-      setAdjustments((current) => ({ ...current, ...clamped }));
-      return;
-    }
-    drawPhoto(canvasRef.current, image, adjustments, DISPLAY_WIDTH, DISPLAY_HEIGHT, DISPLAY_WIDTH / PHOTO_OUTPUT_WIDTH);
+    const effective = { ...adjustments, ...clampOffset(image, adjustments) };
+    drawPhoto(canvasRef.current, image, effective, DISPLAY_WIDTH, DISPLAY_HEIGHT, DISPLAY_WIDTH / PHOTO_OUTPUT_WIDTH);
     if (commitTimer.current) clearTimeout(commitTimer.current);
     commitTimer.current = setTimeout(() => {
-      onChange(renderCroppedPhoto(image, adjustments));
+      onChange(renderCroppedPhoto(image, effective));
     }, 200);
     return () => {
       if (commitTimer.current) clearTimeout(commitTimer.current);
@@ -131,8 +126,11 @@ export function PhotoEditor({
     const dy = (event.clientY - drag.current.y) / scale;
     drag.current.x = event.clientX;
     drag.current.y = event.clientY;
-    setAdjustments((current) => ({ ...current, offsetX: current.offsetX + dx, offsetY: current.offsetY + dy }));
-  }, []);
+    setAdjustments((current) => {
+      const next = { ...current, offsetX: current.offsetX + dx, offsetY: current.offsetY + dy };
+      return image ? { ...next, ...clampOffset(image, next) } : next;
+    });
+  }, [image]);
 
   const endDrag = useCallback((event: React.PointerEvent<HTMLCanvasElement>) => {
     drag.current.active = false;
