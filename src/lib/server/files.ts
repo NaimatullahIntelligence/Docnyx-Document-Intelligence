@@ -57,7 +57,7 @@ export function decodeFiles(files: IncomingFile[] | undefined): DecodedFile[] {
     }
     total += buffer.byteLength;
     if (total > MAX_TOTAL_BYTES) {
-      throw new Error(`Total upload exceeds the ${Math.round(MAX_TOTAL_BYTES / 1024 / 1024)} MB limit.`);
+      throw new Error(`Total upload exceeds the ${MAX_UPLOAD_TOTAL_MB} MB limit.`);
     }
     decoded.push({ name: sanitizeName(file.name), data: new Uint8Array(buffer), mime: detectMime(new Uint8Array(buffer), file.name) });
   }

@@ -261,5 +261,8 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
     if (!src.includes("MAX_UPLOAD_FILE_MB")) fail(`wave1 single-source ${f}`);
     if (src.includes("25 * 1024") || src.includes("25 MB")) fail(`wave1 duplicate limit ${f}`);
   }
+  const files = readFileSync("src/lib/server/files.ts", "utf8");
+  if (!files.includes("MAX_UPLOAD_TOTAL_MB")) fail("wave1 single-source files.ts total");
+  if (files.includes("60 * 1024") || files.includes("60 MB")) fail("wave1 duplicate total limit files.ts");
   console.log("wave1: approved values wired (password 10, verify 24h, reset 1h, 25/60MB, formats)");
 }

@@ -54,3 +54,18 @@ mention 25 MB — planned-tier copy awaiting owner pricing
 confirmation (Stage 8A), value matches the approved fact.
 Session expiry (7 days, `src/lib/auth.ts`) is not a Wave 1
 value and was not touched. Placeholder copy remains held.
+
+## 60 MB total + formats sweep (Stage 10U, 2026-12-25)
+
+Total limit already derived: `MAX_TOTAL_BYTES` from
+`MAX_UPLOAD_TOTAL_MB`, exposed on `/api/status`; the total-limit
+error message now interpolates `MAX_UPLOAD_TOTAL_MB` directly
+instead of re-deriving MB from bytes. Contract smoke locks
+`files.ts` against a hardcoded 60 MB. No duplicate full formats
+list exists: hero accept is `SUPPORTED_UPLOAD_ACCEPT`; other
+accept lists are deliberately tool-specific (chat PDF/TXT/DOCX,
+CV importer PDF/DOCX/TXT, automations PDF only, photo editor
+JPG/PNG/WebP, Document OS broader incl. CSV/MD/JSON) and were
+left documented, not narrowed. Tool catalog copy mentioning
+JPG/PNG is per-tool description, not the supported-formats fact.
+Placeholder copy remains held; no new claim.
