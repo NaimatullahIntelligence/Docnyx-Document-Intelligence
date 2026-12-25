@@ -660,6 +660,10 @@ function reorderSections(sections: CvSection[], order: CvSectionKind[]): CvSecti
     if (section) {
       ordered.push({ ...section, visible: true });
       byKind.delete(kind);
+    } else {
+      // Older drafts may lack a section kind entirely (e.g. projects):
+      // applying a country template must add it, not hide that content.
+      ordered.push({ id: crypto.randomUUID(), kind, title: BASE_HEADINGS[kind], visible: true });
     }
   }
   for (const section of sections) {

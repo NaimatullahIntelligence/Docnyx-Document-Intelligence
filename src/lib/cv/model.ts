@@ -186,6 +186,33 @@ export function createEmptyCv(name = "Untitled CV"): CvDocument {
   };
 }
 
+/**
+ * Migration for older drafts: guarantee every section kind exists exactly
+ * once, so a draft saved before a section (e.g. projects) existed gains it
+ * instead of silently hiding that content in preview and exports. Missing
+ * sections are added visible; empty sections render nothing, so an old CV
+ * is never harmed by the addition. Existing sections, order and visibility
+ * are preserved.
+ */
+export function ensureAllSections(cv: CvDocument): CvDocument {
+  const present = new Set(cv.sections.map((section) => section.kind));
+  const missing = SECTION_KINDS.filter(({ kind }) => !present.has(kind));
+  if (missing.length === 0) return cv;
+  return {
+    ...cv,
+    sections: [
+      ...cv.sections,
+      ...missing.map(({ kind, label }) => ({
+        id: crypto.randomUUID(),
+        kind,
+        title: label,
+        visible: true,
+      })),
+    ],
+    projects: cv.projects ?? [],
+  };
+}
+
 export function visibleSections(cv: CvDocument): CvSection[] {
   return cv.sections.filter((section) => section.visible);
 }

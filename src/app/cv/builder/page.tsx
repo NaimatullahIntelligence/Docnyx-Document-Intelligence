@@ -9,7 +9,7 @@ import { T } from "@/components/i18n/text";
 import { CV_TEMPLATES_BY_ID } from "@/lib/cv/templates";
 import { hasCountryTemplate, isCountryTemplateId, resolveTemplate } from "@/lib/cv/country-templates";
 import { cvDocumentSchema } from "@/lib/cv/schema";
-import type { CvDocument } from "@/lib/cv/model";
+import { ensureAllSections, type CvDocument } from "@/lib/cv/model";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { cvs } from "@/lib/schema/cv";
@@ -45,7 +45,7 @@ export default async function CvBuilderPage({
       .limit(1);
     if (row) {
       const parsed = cvDocumentSchema.safeParse(row.content);
-      if (parsed.success) initial = parsed.data;
+      if (parsed.success) initial = ensureAllSections(parsed.data as CvDocument);
     }
   }
 

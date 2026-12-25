@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CvDocument } from "./model";
-import { createEmptyCv } from "./model";
+import { createEmptyCv, ensureAllSections } from "./model";
 
 type CvDraftState = {
   draft: CvDocument | null;
@@ -22,7 +22,14 @@ export const useCvDraft = create<CvDraftState>()(
       setDraft: (cv) => set({ draft: cv }),
       clearDraft: () => set({ draft: null }),
     }),
-    { name: "docnyx-cv-draft" },
+    {
+      name: "docnyx-cv-draft",
+      // Older autosaved drafts gain any section kind they predate
+      // (e.g. projects) instead of hiding that content.
+      onRehydrateStorage: () => (state) => {
+        if (state?.draft) state.draft = ensureAllSections(state.draft);
+      },
+    },
   ),
 );
 

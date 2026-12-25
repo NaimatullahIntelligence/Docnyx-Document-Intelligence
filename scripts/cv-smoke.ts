@@ -485,3 +485,40 @@ console.log("cv 7I: Arabic rtl headings, empty/sparse exports valid, no undefine
   }
   console.log(`cv 8M: all ${CV_TEMPLATES.length} generic templates carry Arabic headings, rtl render ok`);
 }
+
+// --- Country templates: complete sections incl. projects + draft migration ---
+{
+  const { COUNTRY_TEMPLATES, applyCountryToCv } = await import("../src/lib/cv/country-templates");
+  const { ensureAllSections, SECTION_KINDS } = await import("../src/lib/cv/model");
+  const allKinds = SECTION_KINDS.map((s) => s.kind).sort().join(",");
+  for (const template of COUNTRY_TEMPLATES) {
+    if ([...template.sectionOrder].sort().join(",") !== allKinds) {
+      throw new Error(`country template ${template.code} section order incomplete: ${template.sectionOrder}`);
+    }
+  }
+  // Saudi/Qatar/Malaysia explicitly carry projects.
+  for (const code of ["SA", "QA", "MY"]) {
+    const template = COUNTRY_TEMPLATES.find((t) => t.code === code);
+    if (!template?.sectionOrder.includes("projects")) throw new Error(`${code} template missing projects section`);
+  }
+  // Old draft without a projects section gains it on country apply + migrate,
+  // and the project content renders in preview HTML and PDF export.
+  const oldDraft = {
+    ...createEmptyCv(),
+    contact: { fullName: "Old Draft" },
+    sections: createEmptyCv().sections.filter((s) => s.kind !== "projects"),
+    projects: [{ id: "p1", name: "Docnyx Pipeline", detail: "Document OS", bullets: ["Built intake"] }],
+  };
+  const migrated = ensureAllSections(oldDraft);
+  if (!migrated.sections.some((s) => s.kind === "projects" && s.visible)) throw new Error("migration must add visible projects section");
+  const saudi = applyCountryToCv(oldDraft, "SA");
+  if (!saudi.sections.some((s) => s.kind === "projects" && s.visible)) throw new Error("applying Saudi template must add projects section");
+  const html = renderCvHtml(saudi);
+  if (!/projects/i.test(html) || !html.includes("Docnyx Pipeline")) throw new Error("projects must render in preview");
+  const pdf = await exportCv(saudi, "pdf");
+  if (pdf.data.byteLength < 500) throw new Error("projects CV pdf export too small");
+  // Empty projects section does not harm an old CV.
+  const emptyProjects = ensureAllSections({ ...oldDraft, projects: [] });
+  if (renderCvHtml(emptyProjects).includes("Docnyx Pipeline")) throw new Error("empty projects must not render content");
+  console.log(`cv projects: all ${COUNTRY_TEMPLATES.length} country templates complete incl. projects, old-draft migration + render/pdf ok`);
+}
