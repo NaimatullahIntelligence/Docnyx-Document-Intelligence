@@ -392,3 +392,43 @@ Verified: typecheck clean, full smokes
 (billing/guides/os/i18n/cv/marks/contract), `next build`
 succeeded. Not run, Naimat's pending decisions (itemised in the
 6J brief) and locks are unchanged.
+
+## Update 2026-12-25 (Stage 6U): top-6 locks + report (6R–6T)
+
+Naimat approved the top-6 recommended set **1B, 2B, 3A, 4C,
+5B, 6C** (relayed by Alexandra). Locks now in force:
+
+- Product definition: **DOCNYX — Documents Intelligence
+  (Documents OS)** understands documents in one workspace,
+  classifies them, extracts fields, and suggests the next
+  action, in Arabic and English. `product_definition` keys
+  arrive with the next index reconcile.
+- Arabic name: **ذكاء المستندات (نظام تشغيل المستندات)**.
+- Name usage (6C): full name at first/hero mention, DOCNYX
+  after, short form only in small spaces.
+- No pricing section or claim yet; no privacy claim until
+  storage/retention/sharing are confirmed; link later; access
+  after approval with no timeline promise.
+
+| Chunk | Local commit | Patch |
+| --- | --- | --- |
+| 6R report refresh 6P–6Q | `25a1f75` | `docnyx-stage-6r.patch` |
+| 6S README/docs refresh | `99b8280` | `docnyx-stage-6s.patch` |
+| 6T top-6 locks in README | `665a4da` | `docnyx-stage-6t.patch` |
+| 6U this refresh | — | `docnyx-stage-6u.patch` |
+
+Push status reported by Alexandra: 6Q `9744ab7`, 6R `f74948e`,
+6S `56a9a01`. 6T and this refresh are in her push queue, in
+order, single-commit incremental patches.
+
+Ashu's master index latest announced **2224 keys** (2123/2177
+superseded). Reconciliation waits for the actual EN+AR files
+and will use the latest complete pair only, then wire the 30
+aria-labels and `product_definition` keys; the dictionary
+still stands at **1121 keys in English and Arabic** covering
+the 1273 index by content.
+
+Verified: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract), `next build`
+succeeded. Not run, remaining pending decisions (itemised in
+the 6J brief) and locks are unchanged.
