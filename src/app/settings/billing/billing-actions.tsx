@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { PlanId } from "@/lib/billing/plans";
 
@@ -43,13 +44,15 @@ export function BillingActions({ currentPlanId }: { currentPlanId: PlanId }) {
     <div className="mt-4 space-y-2">
       <div className="flex flex-wrap gap-2">
         {currentPlanId !== "career" ? (
-          <Button disabled={busy} onClick={() => changePlan("career")}>
-            {currentPlanId === "free" ? "Upgrade to Career" : "Downgrade to Career"}
+          <Button asChild disabled={busy}>
+            <Link href="/settings/billing/checkout?plan=career">
+              {currentPlanId === "free" ? "Upgrade to Career" : "Downgrade to Career"}
+            </Link>
           </Button>
         ) : null}
         {currentPlanId !== "pro" ? (
-          <Button disabled={busy} onClick={() => changePlan("pro")}>
-            Upgrade to Pro
+          <Button asChild disabled={busy}>
+            <Link href="/settings/billing/checkout?plan=pro">Upgrade to Pro</Link>
           </Button>
         ) : null}
         {currentPlanId !== "free" ? (
