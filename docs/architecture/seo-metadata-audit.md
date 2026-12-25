@@ -36,3 +36,7 @@ Date: 2026-12-25. Static audit; no live crawl (site not deployed).
 
 Typecheck, full smokes (i18n 548 keys), and `next build` re-run green
 for this chunk.
+
+## Stage 9X re-audit (2026-12-25)
+
+Auth-ui wiring (9H) touched localization overrides only; canonical/hreflang generation in `src/lib/seo.ts` unchanged (alternates canonical + languages incl. Arabic hreflang where an Arabic path exists). Noindex still on library, library detail, offline, settings billing/checkout/invoices, appearance, account, and not-found tool/guide states. Live crawl not run. No new claim.
