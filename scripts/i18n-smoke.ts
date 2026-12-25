@@ -26,6 +26,7 @@ const SAME_IN_BOTH = new Set([
   "settings.notificationsDesc",
   "settings.yourDataDesc",
   "billing.upgradeBenefits",
+  "cv.placeholderPhone",
 ]);
 for (const key of enKeys) {
   const en = STRINGS.en[key as keyof typeof STRINGS.en];
