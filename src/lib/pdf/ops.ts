@@ -331,3 +331,54 @@ export async function writePdfMetadata(bytes: Uint8Array, meta: Partial<PdfMetad
   doc.setModificationDate(new Date());
   return doc.save({ useObjectStreams: true });
 }
+
+/**
+ * Stamp a typed signature (name + optional date line) at the bottom-right
+ * of the chosen page (default: last page). This is a visual signature
+ * stamp, not a cryptographic digital signature — the tool copy says so.
+ */
+export async function signPdf(
+  bytes: Uint8Array,
+  signature: string,
+  options: { page?: number; dateLine?: string } = {},
+): Promise<Uint8Array> {
+  const doc = await load(bytes);
+  const total = doc.getPageCount();
+  const pageNumber = options.page && options.page > 0 ? options.page : total;
+  if (pageNumber > total) {
+    throw new PdfError(`Page ${pageNumber} does not exist. This PDF has ${total} page(s).`, "bad_range");
+  }
+  const page = doc.getPage(pageNumber - 1);
+  const { width } = page.getSize();
+  const script = await doc.embedFont(StandardFonts.TimesRomanItalic);
+  const small = await doc.embedFont(StandardFonts.Helvetica);
+  const name = signature.slice(0, 80);
+  const nameWidth = script.widthOfTextAtSize(name, 20);
+  const x = Math.max(48, width - 48 - nameWidth);
+  page.drawText(name, { x, y: 84, size: 20, font: script, color: rgb(0.1, 0.15, 0.45) });
+  page.drawLine({ start: { x, y: 76 }, end: { x: width - 48, y: 76 }, thickness: 0.7, color: rgb(0.4, 0.45, 0.55) });
+  const caption = options.dateLine ? `Signed: ${options.dateLine.slice(0, 60)}` : "Signature";
+  page.drawText(caption, { x, y: 62, size: 8.5, font: small, color: rgb(0.4, 0.45, 0.55) });
+  return doc.save({ useObjectStreams: true });
+}
+
+const PAGE_SIZES: Record<string, [number, number]> = {
+  a4: [595.28, 841.89],
+  letter: [612, 792],
+  a5: [419.53, 595.28],
+};
+
+/** Scale every page to a standard size, preserving orientation. */
+export async function resizePages(bytes: Uint8Array, sizeKey: string): Promise<Uint8Array> {
+  const target = PAGE_SIZES[sizeKey.toLowerCase()];
+  if (!target) throw new PdfError("Choose a page size: A4, Letter or A5.", "bad_size");
+  const doc = await load(bytes);
+  for (const page of doc.getPages()) {
+    const { width, height } = page.getSize();
+    const landscape = width > height;
+    const [tw, th] = landscape ? [target[1], target[0]] : target;
+    page.scaleContent(tw / width, th / height);
+    page.setSize(tw, th);
+  }
+  return doc.save({ useObjectStreams: true });
+}

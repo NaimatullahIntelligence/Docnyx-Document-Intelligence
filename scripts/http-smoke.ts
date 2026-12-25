@@ -127,6 +127,10 @@ if (process.env.DOCNYX_RATE_LIMIT_TEST === "1") {
   check("convert reorderPages duplicate rejected 422", reorderBad.status === 422, String(reorderBad.status));
   const metadata = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "pdfMetadata", files: [{ name: "merged.pdf", data: mergedData }], options: { title: "Smoke Title", author: "DOCNYX" } }) });
   check("convert pdfMetadata 200 %PDF output", metadata.status === 200 && magic((metadata.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(metadata.status));
+  const signed = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "signPdf", files: [{ name: "merged.pdf", data: mergedData }], options: { signature: "Smoke Signer" } }) });
+  check("convert signPdf 200 %PDF output", signed.status === 200 && magic((signed.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(signed.status));
+  const resized = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "resizePages", files: [{ name: "merged.pdf", data: mergedData }], options: { size: "letter" } }) });
+  check("convert resizePages 200 %PDF output", resized.status === 200 && magic((resized.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(resized.status));
   const sheet = await req("/api/spreadsheets", {
     method: "POST",
     headers: { "content-type": "application/json" },

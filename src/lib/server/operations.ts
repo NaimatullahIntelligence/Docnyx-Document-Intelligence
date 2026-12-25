@@ -17,7 +17,9 @@ import {
   readPdfMetadata,
   removePages,
   reorderPages,
+  resizePages,
   rotatePdf,
+  signPdf,
   splitPdf,
   writePdfMetadata,
   PdfError,
@@ -337,6 +339,21 @@ async function executeOperation(
       });
       outputs.push({ name: "docnyx-metadata.pdf", mime: "application/pdf", data: base64(pdf) });
       meta = { before };
+      break;
+    }
+    case "signPdf": {
+      const signature = optStr(options, "signature").trim();
+      if (!signature) throw new PdfError("Type your name to sign the document.", "bad_signature");
+      const pdf = await signPdf(files[0].data, signature, {
+        page: optNum(options, "page", 0),
+        dateLine: optStr(options, "dateLine").trim() || undefined,
+      });
+      outputs.push({ name: "docnyx-signed.pdf", mime: "application/pdf", data: base64(pdf) });
+      break;
+    }
+    case "resizePages": {
+      const pdf = await resizePages(files[0].data, optStr(options, "size", "a4"));
+      outputs.push({ name: "docnyx-resized.pdf", mime: "application/pdf", data: base64(pdf) });
       break;
     }
     default:
