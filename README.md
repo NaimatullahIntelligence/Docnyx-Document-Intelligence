@@ -147,7 +147,7 @@ frontend surfaces are complete: document detail, invoice detail,
 print, upload queue, shared dropzone, export menu, appearance
 settings, account overview, a test-mode checkout step, and document
 duplicate. The command palette searches tools, CV pages, guides and saved documents. Interface copy is dictionary-driven in English and Arabic;
-25 aria-labels still await translated keys (dictionary 1155; re-audited Stage 9L, no new hardcoded English; accessibility/RTL re-audited Stage 9P, browser/screen-reader check not run; performance/bundle re-audited Stage 9T, Lighthouse not run, no bundle-size claim; SEO/metadata re-audited Stage 9X, live crawl not run); 26 of 142 better-auth-ui localization strings are wired to dictionary keys, the remaining 116 documented awaiting copy; the
+25 aria-labels still await translated keys (dictionary 1155; re-audited Stage 9L, no new hardcoded English; accessibility/RTL re-audited Stage 9P, browser/screen-reader check not run; performance/bundle re-audited Stage 9T, Lighthouse not run, no bundle-size claim; SEO/metadata re-audited Stage 9X, live crawl not run; security headers re-audited Stage 10B, CSP report-only); 26 of 142 better-auth-ui localization strings are wired to dictionary keys, the remaining 116 documented awaiting copy; the
 Priority 1 surfaces were re-audited for accessibility and RTL. Billing
 exists in test mode only: it is inert by
 default, takes no live charges, and cannot be switched live by environment
