@@ -34,9 +34,9 @@ Also final: `LENGTH-AUDIT.md` (truncation risk low; wording stays, wrapping allo
 1. Merge `en.v8.json` and `ar.v8.json` (879 keys each). Where the repo already has a key with different wording, flag it; do not silently overwrite.
 2. Confirm changed keys landed exactly per `CHANGELOG-V2.md` through `CHANGELOG-V8.md`.
 3. Hold out the 18 pricing, 267 placeholder and 1340 draft keys.
-4. Canonical mapping (`DUPLICATE-MAPPING.md`, `canonical-mapping.json`) only for aliases Chaandni/Lead approve; keep aria-label aliases separate where screen-reader context differs; nothing is deleted by the mapping.
+4. Canonical mapping: Lead decision — Group A 130 safe aliases approved recommendation for Chaandni (`CANONICAL-DECISION-PROPOSALS.md`, `canonical-mapping.json`); Groups B–E 50 context keys stay separate; nothing deleted, merge set v8 stays 879.
 5. When placeholder keys are released, wire runtime values per `FORMAT-GUIDE.md`, isolate each inserted value per `BIDI-AUDIT.md`, and let buttons/headings wrap per `LENGTH-AUDIT.md`.
-6. Release held keys only as their decisions land (pricing, privacy/retention, OCR live status, and the other checklist groups).
+6. Release held keys only as their decisions land, in `PLACEHOLDER-RELEASE-SEQUENCING.md` wave order: Wave 0 runtime 156 with the merge, Wave 1 auth+upload, Wave 2 support+email, Wave 3 options, Wave 4 privacy gate, Wave 5 pricing+provider+18 pricing-hold keys; OCR FAQ on its own live-status fact.
 
 ## Verification steps after merge
 
@@ -46,4 +46,5 @@ Also final: `LENGTH-AUDIT.md` (truncation risk low; wording stays, wrapping allo
 4. لوحة التحكم everywhere; لوحة المعلومات nowhere. يرجى nowhere in the merge set.
 5. Taglines and the 8 SEO/system titles match the changelogs exactly, including the `|` separator.
 6. No pricing claim and no privacy/retention claim beyond the approved locks; merged billing copy keeps test-mode, no-real-charge wording.
-7. If canonical mapping was applied: every alias resolves to its canonical key, no self-maps, no alias points outside the merged set.
+7. If canonical mapping was applied: only Group A 130 aliases applied, Groups B–E 50 separate; every alias resolves to its canonical key, no self-maps, no alias points outside the merged set.
+8. Run `QA-CHECKLIST.md` sections A–J as the full post-merge pass; each check states its expected result.
