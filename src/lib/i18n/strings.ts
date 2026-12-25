@@ -333,6 +333,12 @@ export const STRINGS = {
     "system.accessDeniedTitle": "Sign in required | DOCNYX",
     "system.accessDeniedHeading": "Please sign in to continue",
     "system.accessDeniedBody": "This page is part of your workspace. Sign in to see your documents.",
+    "count.documentsZero": "No documents",
+    "count.documentsOne": "1 document",
+    "count.documentsTwo": "2 documents",
+    "count.documentsFew": "{count} documents",
+    "count.documentsMany": "{count} documents",
+    "count.documentsOther": "{count} documents",
   },
   ar: {
     "nav.os": "مساحة المستندات",
@@ -654,6 +660,12 @@ export const STRINGS = {
     "system.accessDeniedTitle": "تسجيل الدخول مطلوب | DOCNYX",
     "system.accessDeniedHeading": "يرجى تسجيل الدخول للمتابعة",
     "system.accessDeniedBody": "هذه الصفحة جزء من مساحة عملك. سجّل الدخول لعرض مستنداتك.",
+    "count.documentsZero": "لا توجد مستندات",
+    "count.documentsOne": "مستند واحد",
+    "count.documentsTwo": "مستندان",
+    "count.documentsFew": "{count} مستندات",
+    "count.documentsMany": "{count} مستندًا",
+    "count.documentsOther": "{count} مستند",
   },
 } as const;
 

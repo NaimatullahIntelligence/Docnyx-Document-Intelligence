@@ -44,4 +44,22 @@ for (const key of ["nav.os", "nav.tools", "nav.cv", "nav.guides", "home.badge", 
   if (!(key in STRINGS.en) || !(key in STRINGS.ar)) fail(`core surface key is missing: ${key}`);
 }
 
+// Format guide checks (Ashu): Western digits, CLDR plurals, file sizes.
+const { formatNumber, formatDate, formatFileSize, formatDocumentCount, bidiIsolate } =
+  await import("../src/lib/i18n/format");
+if (formatNumber(1000, "en") !== "1,000") fail("en number grouping mismatch");
+if (!/^[0-9,]+$/.test(formatNumber(1000, "ar"))) fail("ar numbers must use Western digits");
+const date = new Date(Date.UTC(2026, 11, 25));
+if (formatDate(date, "en") !== "25 Dec 2026") fail("en date format mismatch");
+if (!formatDate(date, "ar").includes("ديسمبر")) fail("ar date must use standard month names");
+if (formatFileSize(10 * 1024 * 1024) !== "10 MB") fail("file size must drop trailing .0");
+if (formatFileSize(1536 * 1024 * 1024) !== "1.5 GB") fail("file size decimal mismatch");
+if (formatDocumentCount(0, "ar") !== "لا توجد مستندات") fail("ar plural zero mismatch");
+if (formatDocumentCount(2, "ar") !== "مستندان") fail("ar plural two mismatch");
+if (formatDocumentCount(3, "ar") !== "3 مستندات") fail("ar plural few mismatch");
+if (formatDocumentCount(11, "ar") !== "11 مستندًا") fail("ar plural many mismatch");
+if (formatDocumentCount(100, "ar") !== "100 مستند") fail("ar plural other mismatch");
+if (formatDocumentCount(1, "en") !== "1 document") fail("en plural one mismatch");
+if (!bidiIsolate("DOCNYX").includes("DOCNYX")) fail("bidi isolate must wrap the value");
+
 console.log(`i18n ok: ${enKeys.length} keys in English and Arabic, core surfaces covered`);
