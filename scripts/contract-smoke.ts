@@ -12,7 +12,7 @@ for (const header of [
   "X-Content-Type-Options",
   "Referrer-Policy",
   "Permissions-Policy",
-  "Content-Security-Policy-Report-Only",
+  "Content-Security-Policy",
 ]) {
   if (!config.includes(header)) fail(`missing security header: ${header}`);
 }
