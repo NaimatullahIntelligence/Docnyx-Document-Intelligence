@@ -31,6 +31,8 @@ Master index reconciliation: 879 merge set + 18 pricing hold + 267 placeholder +
 | `WAVE3-DECISION-BRIEF.md` | 5 questions: shortcuts, theme, region/formats, accessibility, print/export | Releases 26 Group G keys; export list must match Wave 1 formats; no option chosen |
 | `WAVE4-PRIVACY-GATE-BRIEF.md` | 7 confirmation questions: storage, retention/deletion, sharing, unsaved work, undo window, legal pages, plan-change policy | Group C 6; no privacy claim or policy written, gate stays closed until facts confirmed |
 | `WAVE5-PRICING-GATE-BRIEF.md` | 7 questions: pricing surface, plan names, prices/currency, limits, benefits, provider, leaving test mode | Group A 36 + Group B 3 + 18 pricing-hold; no name/price/provider chosen, billing stays test mode |
+| `DRAFT-GROUPS-DECISION-BRIEF.md` | 1340 draft keys in 6 groups (626 marketing/content, 300 privacy/legal/security, 277 workspace, 120 billing/commerce, 15 command palette/photo editor, 2 OCR) as ships / not now / never | No feature confirmed; Group 2 behind Wave 4 gate, Group 4 behind Wave 5 gate, OCR one fact question |
+| `DECISION-SUMMARY-FOR-JAN.md` | One page, all 33 open questions from Waves 1-5 and draft groups, smallest first, gates last, keys released per question | No option chosen; answering all leaves 156 runtime-only placeholder keys |
 | `FORMAT-GUIDE.md` | Date, number, currency, plural and bidi-isolation rules for EN/AR | Apply in formatters when wiring runtime values |
 | `CHANGELOG-V3.md` | The 11 keys changed from v2 to v3 (approved terminology unifications), old/new EN and AR | Audit trail |
 | `CHANGELOG-V4.md` | The 7 keys changed from v3 to v4 (approved aria-label fixes), old/new EN and AR | Audit trail |
