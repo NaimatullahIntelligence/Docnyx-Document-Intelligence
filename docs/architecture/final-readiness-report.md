@@ -662,3 +662,18 @@ Locks unchanged: **DOCNYX — Documents Intelligence
 المستندات)**, top-6 1B/2B/3A/4C/5B/6C, Oracle excluded,
 billing test-mode inert, no live charges, film paused.
 Ashu index latest 2269, dictionary 1121 covering 1273.
+
+## Update 2026-12-25 (Stage 8D): 8B–8C
+
+8B report `b64d8e2`, 8C README `09a03bb`, this refresh.
+Push queue: 6V `b04e698` latest confirmed; 6W–8D in
+order, single-commit incremental patches. Verified:
+typecheck, full smokes (i18n 1121), `next build`.
+Not run: docker, browser/visual, authenticated
+round-trips, live HTTP, Phase 0 OCR, production
+migration/deployment/publish. Pending decisions
+unchanged. Locks unchanged: **DOCNYX — Documents
+Intelligence (Documents OS)**, Arabic **ذكاء المستندات
+(نظام تشغيل المستندات)**, top-6 1B/2B/3A/4C/5B/6C,
+Oracle excluded, billing test-mode inert, no live
+charges, film paused. Index 2269, dictionary 1121.
