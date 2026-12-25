@@ -38,6 +38,7 @@
 - [`caching-audit.md`](caching-audit.md)
 - [`pwa-audit.md`](pwa-audit.md)
 - [`code-quality-audit.md`](code-quality-audit.md)
+- [`error-handling-audit.md`](error-handling-audit.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference
