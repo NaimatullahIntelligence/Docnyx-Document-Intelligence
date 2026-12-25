@@ -30,6 +30,7 @@
 - [`api-error-contract-audit.md`](api-error-contract-audit.md)
 - [`smoke-coverage-audit.md`](smoke-coverage-audit.md)
 - [`dependency-audit.md`](dependency-audit.md)
+- [`env-vars-audit.md`](env-vars-audit.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference
