@@ -4,16 +4,18 @@ import Link from "next/link";
 import { FolderOpen } from "lucide-react";
 import { UserButton } from "@/components/auth/user/user-button";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/components/i18n/text";
 
 export function AccountMenu({ signedIn }: { signedIn: boolean }) {
+  const t = useT();
   if (!signedIn) {
     return (
       <div className="flex items-center gap-2">
         <Button asChild size="sm" variant="ghost">
-          <Link href="/auth/sign-in">Sign in</Link>
+          <Link href="/auth/sign-in">{t("account.signIn")}</Link>
         </Button>
         <Button asChild size="sm" variant="outline">
-          <Link href="/auth/sign-up">Sign up</Link>
+          <Link href="/auth/sign-up">{t("account.signUp")}</Link>
         </Button>
       </div>
     );
