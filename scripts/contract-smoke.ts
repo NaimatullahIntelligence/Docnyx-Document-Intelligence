@@ -182,3 +182,11 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   }
   console.log("aria v8 chunk3: breadcrumb + pagination labels on dictionary keys");
 }
+
+// --- Stage 9B: OS explainer exact-match wiring ---
+{
+  const os = readFileSync("src/components/document-os/document-os.tsx", "utf8");
+  if (!os.includes('t("term.extract")')) fail("os explainer extract key");
+  if (!os.includes('t("uploadQueue.stateFailed")')) fail("os failed state key");
+  console.log("os 9B: explainer extract + failed state on dictionary keys");
+}

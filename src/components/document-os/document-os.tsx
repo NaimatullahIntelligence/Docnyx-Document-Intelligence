@@ -34,6 +34,7 @@ import {
   type OsSuggestion,
 } from "@/lib/os/classify";
 import { stashChatBridge } from "@/lib/os/chat-bridge";
+import { useT } from "@/components/i18n/text";
 
 type ApiDoc = {
   id: string;
@@ -111,6 +112,7 @@ function emptyAnalysis(name: string, mime: string): OsAnalysis {
 }
 
 export function DocumentOs() {
+  const t = useT();
   const { data: session } = useSession(authClient);
   const addEntry = useLibrary((state) => state.addEntry);
   const [docs, setDocs] = useState<WorkspaceDoc[]>([]);
@@ -346,7 +348,7 @@ export function DocumentOs() {
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { icon: FileText, title: "Intake", body: "One place for every file in the job." },
-            { icon: ScanText, title: "Extract", body: "Native text layer, or OCR when a scan has none." },
+            { icon: ScanText, title: t("term.extract"), body: "Native text layer, or OCR when a scan has none." },
             { icon: Tags, title: "Classify", body: "Invoice, CV, contract, report and more." },
             { icon: ListChecks, title: "Act", body: "Convert, summarize, extract, or open as a CV." },
           ].map((step) => (
@@ -382,7 +384,7 @@ export function DocumentOs() {
                           {doc.status === "analyzing" ? (
                             <Loader2 className="size-3 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                           ) : null}
-                          {doc.status === "ready" ? doc.analysis.typeLabel : doc.status === "error" ? "Failed" : "Analyzing"}
+                          {doc.status === "ready" ? doc.analysis.typeLabel : doc.status === "error" ? t("uploadQueue.stateFailed") : "Analyzing"}
                         </p>
                       </button>
                       <button
