@@ -19,6 +19,7 @@ import { generateDocument } from "../src/lib/generate/studio";
 import { classifyDocument as classifyIntel, extractEntities } from "../src/lib/ai/intelligence";
 import { diffDocuments } from "../src/lib/ai/compare";
 import { mailConfigured, sendMail } from "../src/lib/server/mailer";
+import { runWorkflow } from "../src/lib/server/workflow";
 
 const fail: (message: string) => never = (message) => {
   throw new Error(message);
@@ -348,3 +349,15 @@ delete process.env.EMAIL_WEBHOOK_URL;
 if (mailConfigured()) fail("mail must be unconfigured without transport env");
 await sendMail({ to: "test@example.com", subject: "Smoke", text: "dev fallback {expiry_time}" });
 console.log("mailer 7U: unconfigured fallback, no real send, no throw");
+
+// --- Stage 7W: workflow automation ---
+let emptyThrew = false;
+try { await runWorkflow([], []); } catch { emptyThrew = true; }
+if (!emptyThrew) fail("empty workflow must throw");
+const badRun = await runWorkflow(
+  [{ op: "notARealOp" } as never],
+  [{ name: "فاتورة.txt", data: Buffer.from("فاتورة 4725").toString("base64") }],
+);
+if (badRun.status !== "failed") fail("bad op workflow must fail cleanly");
+if (!badRun.error?.includes("Step 1")) fail("workflow error must name step");
+console.log("workflow 7W: empty throws, bad step fails with step named, Arabic file ok");
