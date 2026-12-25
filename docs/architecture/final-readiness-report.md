@@ -531,3 +531,43 @@ Verified: typecheck clean, full smokes
 (billing/guides/os/i18n/cv/marks/contract), `next build`
 succeeded. Not run and remaining pending decisions (itemised
 in the 6J brief) are unchanged.
+
+## Update 2026-12-25 (Stage 7H): Stage 7 consolidation (7A–7G)
+
+| Chunk | Local commit | Patch | What it strengthened |
+| --- | --- | --- | --- |
+| 7A report refresh 6W–6Z | `279d86f` | `docnyx-stage-7a.patch` | consolidation |
+| 7B billing e2e audit | `7885e62` | `docnyx-stage-7b.patch` | rk_live guard, free checkout refusal, downgrade/cancel/past-due flow, OCR+OS metrics, open invoice |
+| 7C Documents OS pipeline | `aac0ac4` | `docnyx-stage-7c.patch` | empty/unsupported intake, Arabic invoice classify, determinism, multi-file batch |
+| 7D converter matrix | `64e3655` | `docnyx-stage-7d.patch` | 25-tool catalog integrity smoke-locked, 6B page-fit regression re-checked |
+| 7E output smoke | `3b2aaa2` | `docnyx-stage-7e.patch` | images-to-pdf + rotate-pdf real output, corrupt-input errors |
+| 7F JPEG flake fix | `73d17ad` | `docnyx-stage-7f.patch` | pooled Buffer byteOffset root cause, fresh copy at embed sites, 5/5 runs |
+| 7G byteOffset sweep | `f6340d2` | `docnyx-stage-7g.patch` | every parser/embedder site swept, offset-view regression |
+| 7H this refresh | — | `docnyx-stage-7h.patch` | consolidation |
+
+Push queue: 6V `b04e698` latest confirmed by Alexandra;
+6W, 6X, 6Y, 6Z, 7A–7G and this refresh follow in order,
+single-commit incremental patches.
+
+Verified: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract, i18n 1121 keys),
+main smoke and docx smoke (real render) pass, `next build`
+succeeded. Not run: docker build, browser/visual Arabic/RTL,
+authenticated round-trips, live HTTP, Phase 0 OCR benchmark
+(explicit go-ahead only), production migration/deployment.
+
+Pending decisions unchanged (6J brief): plan names/prices
+(no pricing claim yet), payment provider, production Neon,
+ESLint 9 pin, xlsx route, CSP enforcement, Priority 2/3
+scope, privacy claim gated on storage/retention/sharing
+confirmation, Word visual verdict on 6B margin.
+
+Locks unchanged: **DOCNYX — Documents Intelligence
+(Documents OS)** no full stop, Arabic
+**ذكاء المستندات (نظام تشغيل المستندات)**, top-6 set
+1B/2B/3A/4C/5B/6C, Oracle excluded, billing test-mode inert,
+no live charges, no production migration/deployment/publish,
+film paused by order. Ashu index latest announced 2269 keys;
+dictionary 1121 keys covering the 1273 index; reconcile on
+actual EN+AR files, then wire aria-labels and
+`product_definition` keys.
