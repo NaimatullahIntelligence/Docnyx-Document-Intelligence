@@ -80,3 +80,5 @@ Runbook note: `CHAANDNI-INTEGRATION-RUNBOOK.md` walks Chaandni through day one i
 Conflict template note: every repo-diff conflict in one flag shape with batch header and flag rules; counts unchanged.
 
 Checksum manifest note: 25 current files hashed; verify before integration, mismatch flagged never fixed; counts unchanged.
+
+Sign-off template note: 9 sections, blank means not checked, Lead sign-off left empty; counts unchanged.

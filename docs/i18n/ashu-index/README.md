@@ -89,3 +89,4 @@ Run these against the merged repo dictionary:
 11. Placeholder release: follow `PLACEHOLDER-RELEASE-SEQUENCING.md` waves as decisions land; privacy (Wave 4) and pricing/provider (Wave 5) gates last.
 | `CONFLICT-FLAG-TEMPLATE.md` | Repo-diff conflict shape: one flag per key (surface, repo/v8 EN/AR, difference, empty Lead decision), batch header, no silent overwrite |
 | `CHECKSUM-MANIFEST.md` | SHA-256 + byte size for 25 current bundle files; mismatch = flag, never fix; superseded files deliberately absent |
+| `INTEGRATION-SIGNOFF-TEMPLATE.md` | End-of-integration sign-off: manifest result, counts, aliasing, QA A–J per section, open flags, stayed-out list, empty Lead sign-off |
