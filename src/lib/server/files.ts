@@ -16,7 +16,7 @@ export const MAX_TOTAL_BYTES = 60 * 1024 * 1024;
 export const MAX_FILES = 20;
 
 export function sanitizeName(name: string): string {
-  const base = path.basename(name || "file").replace(/[^\w.\- ]+/g, "_").trim();
+  const base = path.basename(name || "file").replace(/[^\p{L}\p{N}._\- ]+/gu, "_").trim();
   return (base || "file").slice(0, 120);
 }
 

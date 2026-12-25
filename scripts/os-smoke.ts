@@ -12,6 +12,7 @@ import {
 } from "../src/lib/os/classify";
 import { buildChunks, extractiveAnswer, retrieve } from "../src/lib/ai/retrieval";
 import { analyzeSheet, analyzeWorkbook, parseSheetFile } from "../src/lib/sheets/analyze";
+import { decodeFiles, sanitizeName } from "../src/lib/server/files";
 
 const fail: (message: string) => never = (message) => {
   throw new Error(message);
@@ -265,3 +266,21 @@ if (bigSheet.rowCount !== 5000) fail("large sheet row count wrong");
 const csvWorkbook = analyzeWorkbook("t.csv", new TextEncoder().encode("a,b\n1,2\n3,4"));
 if (csvWorkbook.sheets.length !== 1) fail("csv workbook must analyze one sheet");
 console.log("sheets 7L: Arabic headers/numbers, empty, corrupt throws, 5000-row sheet, csv ok");
+
+// --- Stage 7M: batch caps + Arabic filenames ---
+if (sanitizeName("فاتورة.pdf") !== "فاتورة.pdf") fail("Arabic filename must survive sanitize");
+if (sanitizeName("../../etc/passwd") !== "passwd") fail("path traversal must be stripped");
+const mixed = decodeFiles([
+  { name: "فاتورة.pdf", data: Buffer.from("%PDF-1.4 fake").toString("base64") },
+  { name: "notes.txt", data: Buffer.from("hello").toString("base64") },
+  { name: "img.png", data: Buffer.from([0x89, 0x50, 0x4e, 0x47, 1]).toString("base64") },
+]);
+if (mixed.length !== 3 || mixed[0].mime !== "application/pdf" || mixed[2].mime !== "image/png") {
+  fail("mixed batch decode/mime wrong");
+}
+let capThrew = false;
+try {
+  decodeFiles(Array.from({ length: 21 }, (_, i) => ({ name: `f${i}.txt`, data: Buffer.from("x").toString("base64") })));
+} catch { capThrew = true; }
+if (!capThrew) fail("21 files must exceed the batch cap");
+console.log("batch 7M: Arabic filename kept, traversal stripped, mixed types, 20-file cap");
