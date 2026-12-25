@@ -9,6 +9,7 @@
  */
 const base = process.env.DOCNYX_BASE_URL ?? "http://localhost:3103";
 import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
 let failures = 0;
 function check(name: string, ok: boolean, detail = "") {
   console.log(`${ok ? "ok" : "FAIL"} - ${name}${detail ? ` (${detail})` : ""}`);
@@ -92,6 +93,31 @@ if (process.env.DOCNYX_RATE_LIMIT_TEST === "1") {
   check("rate limit recovers after window", recovered.status === 400, String(recovered.status));
 } else {
   console.log("note - rate-limit section skipped (set DOCNYX_RATE_LIMIT_TEST=1 with RATE_LIMIT_MAX=10 server)");
+}
+
+// Converter happy paths over HTTP with the bundled samples: status, mime,
+// magic bytes and non-empty output. Representative families only, so the
+// smoke stays fast and under the convert rate limit.
+{
+  const sample = (name: string) => readFileSync(`public/samples/${name}`).toString("base64");
+  const convert = (op: string, files: { name: string; data: string }[]) =>
+    req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op, files }) });
+  const magic = (data: string) => Buffer.from(data, "base64").subarray(0, 4).toString("latin1");
+  const letter = { name: "letter.pdf", data: sample("docnyx-sample-letter-bilingual.pdf") };
+  const docx = await convert("pdfToDocx", [letter]);
+  check("convert pdfToDocx 200 PK output", docx.status === 200 && magic((docx.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "") === "PK\x03\x04", String(docx.status));
+  const text = await convert("pdfToText", [letter]);
+  check("convert pdfToText 200 non-empty", text.status === 200 && ((text.json?.files as { data: string }[] | undefined)?.[0]?.data?.length ?? 0) > 100, String(text.status));
+  const imgPdf = await convert("imagesToPdf", [{ name: "invoice.png", data: sample("docnyx-sample-invoice-ar.png") }]);
+  check("convert imagesToPdf 200 %PDF output", imgPdf.status === 200 && magic((imgPdf.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(imgPdf.status));
+  const merged = await convert("mergePdf", [letter, letter]);
+  check("convert mergePdf 200 %PDF output", merged.status === 200 && magic((merged.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(merged.status));
+  const sheet = await req("/api/spreadsheets", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ files: [{ name: "data.csv", data: Buffer.from("name,amount\nAhmad,100\nSara,200\n").toString("base64") }] }),
+  });
+  check("spreadsheets csv analyze 200 rows", sheet.status === 200 && (sheet.json?.result as { workbooks?: { sheets?: { rowCount?: number }[] }[] } | undefined)?.workbooks?.[0]?.sheets?.[0]?.rowCount === 2, String(sheet.status));
 }
 
 // Billing webhook: default server has billing off (403). The signature

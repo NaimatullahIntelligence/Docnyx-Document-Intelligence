@@ -67,3 +67,23 @@ recorded here as an observed flake, not hidden.
 Gaps documented, not claimed: corrupt/oversized inputs are
 guarded at upload (5D) but not smoke-exercised per route;
 live HTTP and browser/visual checks not run.
+
+## Converter happy paths over HTTP (2026-12-26)
+
+All 15 operations verified over real HTTP against a
+local production server with the bundled samples
+(bilingual letter PDF, Arabic invoice PNG): pdfToDocx,
+pdfToXlsx, pdfToText, pdfToHtml, pdfToCsv, pdfToImages,
+imagesToPdf, docxToPdf (fed the pdfToDocx output),
+mergePdf, splitPdf, compressPdf, rotatePdf,
+extractPages, addPageNumbers, addWatermark — every one
+200 with the right mime, correct magic bytes (PK for
+DOCX/XLSX, %PDF, PNG signature, doctype HTML) and
+non-empty output. Spreadsheet analyze over HTTP: the
+generated XLSX and a CSV both 200 with workbook/sheet
+structure (CSV rowCount 2). Representative families
+(pdfToDocx, pdfToText, imagesToPdf, mergePdf, CSV
+analyze) are locked in `scripts/http-smoke.ts`; the
+full 15 stay a manual probe so the smoke stays fast and
+under the convert rate limit. No gap found; the xlsx
+dependency was not touched.
