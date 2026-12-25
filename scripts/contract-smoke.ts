@@ -124,3 +124,14 @@ if (!v1.includes("401")) fail("v1 wrong key 401");
 if (!v1.includes("enforceRateLimit")) fail("v1 rate limit");
 if (!v1.includes("enforcePlanLimit")) fail("v1 plan enforcement");
 console.log("api-keys 7Y: hashed storage, revoke, 401, v1 rate+plan limits");
+
+// --- Stage 7Z: settings hub ---
+for (const page of ["src/app/settings/billing/page.tsx","src/app/settings/appearance/page.tsx","src/app/account/page.tsx"]) {
+  const src = readFileSync(page, "utf8");
+  if (!src.includes("index: false")) fail(page + " must be noindex");
+}
+const account = readFileSync("src/app/account/page.tsx", "utf8");
+if (!account.includes("getSession") || !account.includes("redirect")) fail("account auth guard");
+const accountView = readFileSync("src/components/account-view.tsx", "utf8");
+if (!accountView.includes("/settings/appearance") || !accountView.includes("/settings/billing")) fail("account links settings");
+console.log("settings 7Z: billing/appearance/account noindex, account guarded, links ok");
