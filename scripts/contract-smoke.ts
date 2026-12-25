@@ -190,3 +190,14 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   if (!os.includes('t("uploadQueue.stateFailed")')) fail("os failed state key");
   console.log("os 9B: explainer extract + failed state on dictionary keys");
 }
+
+// --- Stage 9C: breadcrumb label-key wiring ---
+{
+  const header = readFileSync("src/components/page-header.tsx", "utf8");
+  if (!header.includes("labelKey?: StringKey")) fail("crumb labelKey type");
+  const os = readFileSync("src/app/os/page.tsx", "utf8");
+  if (!os.includes('{ labelKey: "nav.home", href: "/" }')) fail("os crumb nav.home");
+  if (!os.includes('{ labelKey: "nav.os" }')) fail("os crumb nav.os");
+  if (!os.includes('{ label: "Home", href: "/" }')) fail("os schema label stays plain");
+  console.log("crumbs 9C: labelKey dictionary wiring, schema labels plain");
+}

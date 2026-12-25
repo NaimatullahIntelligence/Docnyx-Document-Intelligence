@@ -40,8 +40,8 @@ export default function GuidesPage() {
       />
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "CV guides" },
+          { labelKey: "nav.home", href: "/" },
+          { labelKey: "nav.guides" },
         ]}
         eyebrow="CV & career"
         title={<T k="guides.title" />}

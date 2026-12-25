@@ -111,8 +111,8 @@ export default async function CountryTemplatePage({
 
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "CV & career", href: "/cv" },
+          { labelKey: "nav.home", href: "/" },
+          { labelKey: "nav.cv", href: "/cv" },
           { label: "Templates", href: "/cv/templates" },
           { label: template.name },
         ]}

@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AriaNav } from "@/components/i18n/text";
+import { AriaNav, T } from "@/components/i18n/text";
+import type { StringKey } from "@/lib/i18n/strings";
 
-export type Crumb = { label: string; href?: string };
+export type Crumb = { label?: string; labelKey?: StringKey; href?: string };
 
 const WIDTHS = {
   wide: "var(--page-max)",
@@ -39,7 +40,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
         {items.map((item, index) => {
           const last = index === items.length - 1;
           return (
-            <li key={`${item.label}-${index}`} className="flex items-center gap-1">
+            <li key={`${item.labelKey ?? item.label}-${index}`} className="flex items-center gap-1">
               {index > 0 ? (
                 <ChevronRight className="size-3 shrink-0 opacity-60 rtl:rotate-180" aria-hidden="true" />
               ) : null}
@@ -48,11 +49,11 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
                   href={item.href}
                   className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  {item.label}
+                  {item.labelKey ? <T k={item.labelKey} /> : item.label}
                 </Link>
               ) : (
                 <span aria-current={last ? "page" : undefined} className={last ? "text-foreground" : undefined}>
-                  {item.label}
+                  {item.labelKey ? <T k={item.labelKey} /> : item.label}
                 </span>
               )}
             </li>

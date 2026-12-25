@@ -51,7 +51,7 @@ export default async function ToolPage({ params }: PageProps) {
       />
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
+          { labelKey: "nav.home", href: "/" },
           { label: "Tools", href: "/tools" },
           { label: tool.name },
         ]}

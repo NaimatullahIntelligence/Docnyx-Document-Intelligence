@@ -59,8 +59,8 @@ export default async function CvGuidePage({ params }: { params: Promise<{ slug: 
 
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "CV guides", href: "/guides" },
+          { labelKey: "nav.home", href: "/" },
+          { labelKey: "nav.guides", href: "/guides" },
           { label: `${guide.name} CV guide` },
         ]}
         eyebrow={`${guide.region} · CV guide`}

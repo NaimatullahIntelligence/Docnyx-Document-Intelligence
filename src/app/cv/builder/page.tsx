@@ -53,8 +53,8 @@ export default async function CvBuilderPage({
     <PageShell width="wide">
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "CV & career", href: "/cv" },
+          { labelKey: "nav.home", href: "/" },
+          { labelKey: "nav.cv", href: "/cv" },
           { label: "Builder" },
         ]}
         title={<T k="builder.title" />}

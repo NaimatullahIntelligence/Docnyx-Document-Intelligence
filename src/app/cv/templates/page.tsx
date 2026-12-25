@@ -25,8 +25,8 @@ export default async function CvTemplatesPage({
     <PageShell width="wide">
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "CV & career", href: "/cv" },
+          { labelKey: "nav.home", href: "/" },
+          { labelKey: "nav.cv", href: "/cv" },
           { label: "Templates" },
         ]}
         title="CV and resume templates"

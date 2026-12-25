@@ -10,8 +10,8 @@ export default function CvImportPage() {
     <PageShell width="default">
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "CV & career", href: "/cv" },
+          { labelKey: "nav.home", href: "/" },
+          { labelKey: "nav.cv", href: "/cv" },
           { label: "Import" },
         ]}
         title="Import an existing CV"

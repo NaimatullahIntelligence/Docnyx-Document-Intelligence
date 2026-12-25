@@ -10,8 +10,8 @@ export default function CvIntelligencePage() {
     <PageShell width="default">
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "CV & career", href: "/cv" },
+          { labelKey: "nav.home", href: "/" },
+          { labelKey: "nav.cv", href: "/cv" },
           { label: "Intelligence" },
         ]}
         title="Resume intelligence"

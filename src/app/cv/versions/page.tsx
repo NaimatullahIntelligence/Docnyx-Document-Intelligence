@@ -37,8 +37,8 @@ export default async function CvVersionsPage() {
     <PageShell width="default">
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "CV & career", href: "/cv" },
+          { labelKey: "nav.home", href: "/" },
+          { labelKey: "nav.cv", href: "/cv" },
           { label: "My CVs" },
         ]}
         title="My CV versions"

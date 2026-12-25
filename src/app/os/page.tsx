@@ -54,8 +54,8 @@ export default function DocumentOsPage() {
       />
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
-          { label: "Document workspace" },
+          { labelKey: "nav.home", href: "/" },
+          { labelKey: "nav.os" },
         ]}
         eyebrow="Documents OS"
         title={<T k="os.title" />}

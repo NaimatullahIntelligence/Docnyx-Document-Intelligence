@@ -21,7 +21,7 @@ export default async function AutomationsPage() {
     <PageShell width="default">
       <PageHeader
         crumbs={[
-          { label: "Home", href: "/" },
+          { labelKey: "nav.home", href: "/" },
           { label: "Automations" },
         ]}
         title="Automations"
