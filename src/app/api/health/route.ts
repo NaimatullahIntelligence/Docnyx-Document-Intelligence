@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { billingModeFromEnv } from "@/lib/billing/entitlements";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,13 +16,13 @@ export async function GET() {
   try {
     await db.execute(sql`select 1`);
     return Response.json(
-      { ok: true, db: "up", latencyMs: Date.now() - started },
+      { ok: true, db: "up", billingMode: billingModeFromEnv(), latencyMs: Date.now() - started },
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Database unavailable.";
     return Response.json(
-      { ok: false, db: "down", error: message },
+      { ok: false, db: "down", billingMode: billingModeFromEnv(), error: message },
       { status: 503, headers: { "cache-control": "no-store" } },
     );
   }
