@@ -11,6 +11,7 @@ import {
   type DocType,
 } from "../src/lib/os/classify";
 import { buildChunks, extractiveAnswer, retrieve } from "../src/lib/ai/retrieval";
+import { analyzeSheet, analyzeWorkbook, parseSheetFile } from "../src/lib/sheets/analyze";
 
 const fail: (message: string) => never = (message) => {
   throw new Error(message);
@@ -246,3 +247,21 @@ if (retrieve([], "anything").length !== 0) fail("empty document must return no h
 const noMatch = extractiveAnswer(enChunks, "zebra quantum banana");
 if (noMatch.citations.length !== 0) fail("no-match answer must have no citations");
 console.log("chat 7K: EN extractive + citations, Arabic retrieve/answer, empty/no-match safe");
+
+// --- Stage 7L: spreadsheet intelligence ---
+const arSheet = analyzeSheet("فاتورة", [["المنتج", "المبلغ"], ["خدمة", "100"], ["منتج", "200"], ["خدمة", "300"]]);
+if (arSheet.columns[0].name !== "المنتج") fail("Arabic header must be preserved");
+if (arSheet.columns[1].type !== "number" || arSheet.columns[1].numbers?.sum !== 600) {
+  fail("Arabic sheet numeric column must profile sum 600");
+}
+const emptySheet = analyzeSheet("empty", []);
+if (emptySheet.rowCount !== 0 || emptySheet.completeness !== 1) fail("empty sheet must analyze cleanly");
+let corruptThrew = false;
+try { parseSheetFile(new Uint8Array([0x50, 0x4b, 1, 2, 3]), "bad.xlsx"); } catch { corruptThrew = true; }
+if (!corruptThrew) fail("corrupt xlsx must throw, not silently pass");
+const bigRows = [["n", "v"], ...Array.from({ length: 5000 }, (_, i) => [String(i), String(i * 2)])];
+const bigSheet = analyzeSheet("big", bigRows);
+if (bigSheet.rowCount !== 5000) fail("large sheet row count wrong");
+const csvWorkbook = analyzeWorkbook("t.csv", new TextEncoder().encode("a,b\n1,2\n3,4"));
+if (csvWorkbook.sheets.length !== 1) fail("csv workbook must analyze one sheet");
+console.log("sheets 7L: Arabic headers/numbers, empty, corrupt throws, 5000-row sheet, csv ok");
