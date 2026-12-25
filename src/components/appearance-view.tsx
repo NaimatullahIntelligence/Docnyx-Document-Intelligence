@@ -84,11 +84,13 @@ export function AppearanceView() {
             </Button>
           ))}
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">{t("appearance.themeSystemHint")}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("appearance.themeNote")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("appearance.themeSystemHint")}</p>
       </section>
 
       <section>
         <h2 className="text-lg font-semibold">{t("appearance.textSizeLabel")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t("accessibility.intro")}</p>
         <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t("appearance.textSizeLabel")}>
           {TEXT_SIZES.map(({ id, labelKey }) => (
             <Button

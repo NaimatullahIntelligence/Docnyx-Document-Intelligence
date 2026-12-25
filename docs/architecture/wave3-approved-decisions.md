@@ -29,3 +29,34 @@ Browser/visual check of text-size scaling and print output is
 not-run; contract smoke locks the wiring. Ashu Wave 1 (10 keys)
 and Wave 3 (26 keys) final wording merges on arrival, no silent
 overwrite. Wave 2 remains HOLD by owner order.
+
+## Wave 3 exact 26 keys merged (2026-12-25)
+
+Ashu `WAVE3-RELEASE-APPROVED-VALUES.md` exact 26 EN/AR keys merged
+into the dictionary, no silent overwrite:
+
+- **9 already exact** in dictionary: `shortcuts.shortcutValue`,
+  `shortcuts.ariaShortcutFor`, `appearance.ariaThemeOption`,
+  `aria.language_switcher`, `export.downloadAsButton`,
+  `export.exportAsButton`, `export.formatWithSize`,
+  `export.preparingFormat`, `export.ariaDownloadAs`.
+- **3 placeholder values finalized** to the approved wording:
+  `appearance.themeNote` (`{theme_note}` → "Choose Light, Dark or
+  System." / Arabic), `print.paperSizeOption` (`{paper_size}` →
+  `A4`), `cvPreview.downloadButton` ("Download CV ({format})" →
+  "Download CV (PDF)" / Arabic).
+- **14 new keys** added EN+AR exact: `languageRegion.intro`,
+  `regionValue`, `dateFormatValue`, `timeFormatValue`,
+  `ariaLanguage`, `ariaRegion`; `nav.ariaLanguageSwitcher`;
+  `accessibility.intro`, `textSizeValue`, `motionValue`,
+  `contrastValue`, `ariaTextSize`, `ariaMotion`, `ariaContrast`.
+  Dictionary 1155 → 1169. Placeholder-only values (`{region}`,
+  `{time_format}`, `{text_size}`) added to the i18n smoke
+  same-in-both allowlist; `appearance.themeNote` removed from it
+  now that it is translated.
+- Wired into Appearance: theme note under the theme options and
+  accessibility intro under Text size. Remaining keys are
+  dictionary-ready for their surfaces; runtime values must be
+  bidi-isolated in Arabic per BIDI-AUDIT when rendered.
+- Counts: placeholder 267 → 241, merge 879 → 905 (Wave 1 copy not
+  yet merged; its 10 keys remain pending Ashu final wording).

@@ -65,7 +65,6 @@ const SAME_IN_BOTH = new Set([
   "export.formatWithSize",
   "filetype.extensionValue",
   "versions.versionNote",
-  "appearance.themeNote",
   "dataExport.intro",
   "dataExport.downloadNote",
   "import.intro",
@@ -75,6 +74,9 @@ const SAME_IN_BOTH = new Set([
   "account.languageArabic",
   "appearance.languageArabic",
   "languageRegion.languageArabic",
+  "languageRegion.regionValue",
+  "languageRegion.timeFormatValue",
+  "accessibility.textSizeValue",
 ]);
 for (const key of enKeys) {
   const en = STRINGS.en[key as keyof typeof STRINGS.en];
