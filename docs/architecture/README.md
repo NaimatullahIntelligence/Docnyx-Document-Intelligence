@@ -41,6 +41,7 @@
 - [`error-handling-audit.md`](error-handling-audit.md)
 - [`documents-os-surface-audit.md`](documents-os-surface-audit.md)
 - [`eslint-decision-brief.md`](eslint-decision-brief.md)
+- [`xlsx-risk-brief.md`](xlsx-risk-brief.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference
