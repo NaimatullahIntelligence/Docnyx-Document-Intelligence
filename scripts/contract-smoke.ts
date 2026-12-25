@@ -135,3 +135,10 @@ if (!account.includes("getSession") || !account.includes("redirect")) fail("acco
 const accountView = readFileSync("src/components/account-view.tsx", "utf8");
 if (!accountView.includes("/settings/appearance") || !accountView.includes("/settings/billing")) fail("account links settings");
 console.log("settings 7Z: billing/appearance/account noindex, account guarded, links ok");
+
+// --- Stage 8A: public claims ---
+const pricing = readFileSync("src/app/pricing/page.tsx", "utf8");
+if (/price: "\$\d/.test(pricing)) fail("pricing page must not claim unconfirmed prices");
+const landing = readFileSync("src/app/page.tsx", "utf8");
+if (landing.includes("free and unlimited")) fail("landing unlimited claim");
+console.log("claims 8A: no unconfirmed prices, no unlimited claim");

@@ -12,8 +12,8 @@ export const metadata: Metadata = buildMetadata(PAGE_SEO.pricing);
 const PLANS = [
   {
     name: "Free",
-    price: "$0",
-    period: "forever",
+    price: "—",
+    period: "free tier",
     highlight: false,
     features: [
       "PDF conversion (Word, Excel, text, HTML, images)",
@@ -29,8 +29,8 @@ const PLANS = [
   },
   {
     name: "Pro",
-    price: "$12",
-    period: "per month",
+    price: "—",
+    period: "pricing to be confirmed",
     highlight: true,
     features: [
       "Everything in Free",
@@ -47,8 +47,8 @@ const PLANS = [
   },
   {
     name: "Career",
-    price: "$9",
-    period: "per month",
+    price: "—",
+    period: "pricing to be confirmed",
     highlight: false,
     features: [
       "Everything in Free",
@@ -64,8 +64,8 @@ const PLANS = [
   },
   {
     name: "Business",
-    price: "$49",
-    period: "per month",
+    price: "—",
+    period: "pricing to be confirmed",
     highlight: false,
     features: [
       "Everything in Pro",

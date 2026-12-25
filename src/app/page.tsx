@@ -89,7 +89,7 @@ const USE_CASES = [
 const FAQ = [
   {
     q: "Is DOCNYX free?",
-    a: "The conversion, PDF manipulation, OCR, table extraction and comparison tools are free and unlimited for reasonable file sizes. AI features (summaries, chat, translation) use your own AI provider key, so you control the cost and the data never reaches an ad-supported third party.",
+    a: "The conversion, PDF manipulation, OCR, table extraction and comparison tools are free within reasonable file-size limits. AI features (summaries, chat, translation) use your own AI provider key, so you control the cost and the data never reaches an ad-supported third party.",
   },
   {
     q: "What happens to my documents?",
