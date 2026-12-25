@@ -73,9 +73,6 @@ const nextConfig: NextConfig = {
   // dev origin must be allowed. Next rejects a bare "*" here, so "**.*" is the
   // widest pattern its matcher accepts (localhost is always allowed).
   allowedDevOrigins: ['**.*'],
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   turbopack: {
     rules: {
       "*.{jsx,tsx}": {
