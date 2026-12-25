@@ -32,6 +32,10 @@ const SAME_IN_BOTH = new Set([
   "pricing.comparisonFeature2",
   "pricing.comparisonFeature3",
   "pricing.faqChangePlanAnswer",
+  "account.deleteBody",
+  "checkout.paymentBody",
+  "account.deleteConfirmBody",
+  "account.languageEnglish",
   "pricing.faqCancelAnswer",
 ]);
 for (const key of enKeys) {
