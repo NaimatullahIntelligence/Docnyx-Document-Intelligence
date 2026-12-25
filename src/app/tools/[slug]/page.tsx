@@ -6,6 +6,7 @@ import { DocumentGenerator } from "@/components/document-generator";
 import { AiStatus } from "@/components/ai-status";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader, PageShell } from "@/components/page-header";
+import { T } from "@/components/i18n/text";
 import { TOOLS, TOOLS_BY_SLUG, CATEGORY_LABELS } from "@/lib/tools/catalog";
 import { buildMetadata, toolSeoEntry } from "@/lib/seo";
 import { breadcrumbSchema, webApplicationSchema } from "@/lib/structured-data";
@@ -58,6 +59,13 @@ export default async function ToolPage({ params }: PageProps) {
         title={tool.name}
         description={tool.description}
       />
+
+      {tool.slug === "pdf-to-word" ? (
+        <section className="mt-8 rounded-xl border border-border bg-muted/30 p-5">
+          <h2 className="font-medium"><T k="converter.guidanceHeading" /></h2>
+          <p className="mt-1 text-sm text-muted-foreground"><T k="converter.guidanceBody" /></p>
+        </section>
+      ) : null}
 
       <div className="mt-8">
         <AiStatus required={tool.requiresAi} />

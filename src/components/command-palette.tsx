@@ -15,6 +15,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { useDirection } from "@/components/direction";
+import { useT } from "@/components/i18n/text";
 import { useCommandPalette } from "@/lib/command-palette-store";
 import { usePersonalization } from "@/lib/personalization";
 import { CATEGORY_LABELS, TOOLS, TOOLS_BY_SLUG } from "@/lib/tools/catalog";
@@ -35,6 +36,7 @@ export function CommandPalette() {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const { toggleDirection } = useDirection();
+  const t = useT();
   const { open, setOpen } = useCommandPalette();
   const recents = usePersonalization((state) => state.recents);
 
@@ -98,9 +100,9 @@ export function CommandPalette() {
       description="Search tools, CV pages and actions."
       className="sm:max-w-xl"
     >
-      <CommandInput placeholder="Search tools, CV pages and actions…" aria-label="Search DOCNYX" />
+      <CommandInput placeholder={t("search.placeholder")} aria-label={t("search.placeholder")} />
       <CommandList className="max-h-[min(60vh,26rem)]">
-        <CommandEmpty>No results found.</CommandEmpty>
+        <CommandEmpty>{t("search.noResultsBody")}</CommandEmpty>
 
         {recentTools.length > 0 && (
           <>
