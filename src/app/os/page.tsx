@@ -32,7 +32,7 @@ export default function DocumentOsPage() {
       <JsonLd
         data={[
           webApplicationSchema({
-            name: "DOCNYX Document Workspace",
+            name: "DOCNYX — Documents Intelligence (Documents OS)",
             description:
               "A single workspace that intakes a document, extracts its text, classifies it, pulls out fields and suggests the next action.",
             path: "/os",
@@ -57,7 +57,7 @@ export default function DocumentOsPage() {
           { label: "Home", href: "/" },
           { label: "Document workspace" },
         ]}
-        eyebrow="Document OS"
+        eyebrow="Documents OS"
         title={<T k="os.title" />}
         description={<T k="os.description" />}
         actions={
