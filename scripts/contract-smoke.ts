@@ -32,4 +32,40 @@ const entitlements = readFileSync(
 );
 if (!entitlements.includes("live")) fail("live-mode guard reference missing");
 
-console.log("contract ok: security headers, webhook error codes, billing locks present");
+
+// Converter matrix (Stage 7D): catalog integrity — every tool slug and
+// op unique, every op handled in server operations or its own route.
+const { TOOLS } = await import("../src/lib/tools/catalog");
+const slugs = new Set(TOOLS.map((tool) => tool.slug));
+if (slugs.size !== TOOLS.length) fail("tool slugs must be unique");
+const ops = new Set(TOOLS.map((tool) => tool.op));
+if (ops.size !== TOOLS.length) fail("tool ops must be unique");
+const operations = readFileSync(
+  new URL("../src/lib/server/operations.ts", import.meta.url),
+  "utf8",
+);
+const automationOps = [
+  "../src/lib/tools/automation-ops.ts",
+  "../src/app/api/ocr/route.ts",
+  "../src/app/api/intelligence/route.ts",
+  "../src/app/api/batch/route.ts",
+  "../src/app/api/spreadsheets/route.ts",
+  "../src/app/api/generate/route.ts",
+  "../src/app/api/cv/route.ts",
+]
+  .map((path) => {
+    try {
+      return readFileSync(new URL(path, import.meta.url), "utf8");
+    } catch {
+      return "";
+    }
+  })
+  .join("\n");
+for (const tool of TOOLS) {
+  if (!tool.slug || !tool.op) fail("every tool needs slug and op");
+  if (!operations.includes(tool.op) && !automationOps.includes(tool.op)) {
+    fail(`tool op ${tool.op} (${tool.slug}) has no server handler reference`);
+  }
+}
+
+console.log("contract ok: security headers, webhook error codes, billing locks, converter catalog integrity present");
