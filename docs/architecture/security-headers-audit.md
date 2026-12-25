@@ -35,3 +35,7 @@ Date: 2026-12-25. Static audit; no live penetration test.
 
 Typecheck, full smokes (i18n 807 keys, billing webhook checks), and
 `next build` re-run green for this chunk.
+
+## Stage 10B re-audit (2026-12-25)
+
+Headers in `next.config.ts` unchanged: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and CSP remains `Content-Security-Policy-Report-Only` — report-only, no enforcement claimed. Auth-ui wiring added no header change. No new claim.
