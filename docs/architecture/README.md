@@ -40,6 +40,7 @@
 - [`code-quality-audit.md`](code-quality-audit.md)
 - [`error-handling-audit.md`](error-handling-audit.md)
 - [`documents-os-surface-audit.md`](documents-os-surface-audit.md)
+- [`eslint-decision-brief.md`](eslint-decision-brief.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference
