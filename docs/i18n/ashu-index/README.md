@@ -38,6 +38,7 @@ Master index reconciliation: 879 merge set + 18 pricing hold + 267 placeholder +
 | `KEY-NAMING-CONVENTION-GUIDE.md` | Key naming rules from the 2504-key pattern: namespace, role suffixes, aria_, plural sets, common vs context duplicate rule | For Chaandni and future packs; linked to canonical Group A/B-E decision, no key renamed |
 | `USER-JOURNEY-COPY-MAP.md` | Seven journey steps, landing to support, with namespaces, final/placeholder/draft status, and gap flags per step | For Chaandni so no step is missed at integration; map only, no feature confirmed |
 | `duplicate-mapping/CANONICAL-MAPPING-FINAL.md` + `.json` | Final canonical mapping: Group A 130 alias to canonical, zero wording change; Groups B-E 50 context keys stay separate | For Chaandni at reconcile; aliasing happens in the repo, v8 stays 879 here |
+| `decision-checklist/DECISION-IMPACT-TRACKER.md` | Per decision (Wave 1-5, OCR, draft groups): keys that open, files updated, count movement, release check | For Chaandni so release starts immediately when an answer arrives; no option chosen |
 | `FORMAT-GUIDE.md` | Date, number, currency, plural and bidi-isolation rules for EN/AR | Apply in formatters when wiring runtime values |
 | `CHANGELOG-V3.md` | The 11 keys changed from v2 to v3 (approved terminology unifications), old/new EN and AR | Audit trail |
 | `CHANGELOG-V4.md` | The 7 keys changed from v3 to v4 (approved aria-label fixes), old/new EN and AR | Audit trail |
