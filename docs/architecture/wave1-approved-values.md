@@ -19,3 +19,13 @@ Placeholder copy strings (`{min_length}`, `{expiry_time}`,
 release wires runtime values with bidi isolation; the values they
 will render are now approved and locked by contract smoke.
 Pricing/privacy/support facts were not invented.
+
+## Re-audit (Stage 10L, 2026-12-25)
+
+Re-checked: password minimum 10 (server + auth UI config from
+`PASSWORD_MIN_LENGTH`), verification expiry 24h
+(`EMAIL_VERIFICATION_EXPIRY_SECONDS`), reset expiry 1h
+(`PASSWORD_RESET_EXPIRY_SECONDS`). Contract smoke wave1 line
+locks all values. Authenticated sign-up/verification/reset
+round-trips and real email delivery remain not-run; no new
+claim.
