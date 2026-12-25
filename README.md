@@ -138,14 +138,16 @@ Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligenc
 DOCNYX is a working beta under active development, not a finished product and
 not yet publicly deployed. The tools, the CV suite, accounts, the synced
 library, country CV templates, guides, the Documents OS workspace and an
-Arabic/English interface dictionary (1121 keys in each language,
-covering Ashu's 1273-key master index by content; the latest
-2269-key index is being reconciled) are in the repo and smoke-tested. The Priority 1
+Arabic/English interface dictionary (1155 keys in each language;
+Ashu's v8 merge set of 879 keys is reconciled 875/879 by content,
+with 6 English wording conflicts flagged for review) are in the
+repo and smoke-tested. Ashu's held sets stay held: pricing 18,
+placeholder 267 and draft 1340 keys await their decisions. The Priority 1
 frontend surfaces are complete: document detail, invoice detail,
 print, upload queue, shared dropzone, export menu, appearance
 settings, account overview, a test-mode checkout step, and document
 duplicate. The command palette searches tools, CV pages, guides and saved documents. Interface copy is dictionary-driven in English and Arabic;
-31 aria-labels still await translated keys (index 2269, dictionary 1121); the
+25 aria-labels still await translated keys (dictionary 1155); the
 Priority 1 surfaces were re-audited for accessibility and RTL. Billing
 exists in test mode only: it is inert by
 default, takes no live charges, and cannot be switched live by environment

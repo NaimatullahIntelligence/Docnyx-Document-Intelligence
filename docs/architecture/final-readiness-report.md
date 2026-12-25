@@ -726,3 +726,22 @@ production. Decisions unchanged. Locks unchanged:
 Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6,
 Oracle excluded, billing test inert, film paused.
 Index 2269, dictionary 1121.
+
+## Update 2026-12-25 (Stage 9A): Ashu v8 final verification
+
+8L pushed, remote master `856c3a2` (Alexandra confirmed).
+8M generic CV Arabic headings `db0c03d`; Ashu v8 chunk 1
+`bbaf455` (dictionary 1121 → 1155, 875/879 covered), chunk 2
+`5109d89` (35 Arabic tone/terminology adopted, 26 keys),
+chunk 3 `cca541a` (aria-labels 31 → 25), this refresh.
+Push queue: 8M + v8 chunks 1–3 + 9A in order after `856c3a2`.
+6 English wording conflicts flagged, repo text kept.
+25 aria-labels documented awaiting keys. Held sets held:
+pricing 18, placeholder 267, draft 1340.
+Verified typecheck/full smokes (i18n 1155)/build.
+Not run docker/browser/authenticated/live HTTP/Phase 0/
+production. Decisions unchanged. Locks unchanged:
+**DOCNYX — Documents Intelligence (Documents OS)**,
+Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6,
+Oracle excluded, billing test inert, film paused.
+Master index 2504, merge v8 879, dictionary 1155.
