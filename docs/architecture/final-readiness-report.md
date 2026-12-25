@@ -761,3 +761,19 @@ Oracle excluded, billing test inert, film paused.
 Master index 2504, merge v8 879, dictionary 1155,
 6 English conflicts flagged, 25 aria-labels awaiting keys,
 held pricing 18 / placeholder 267 / draft 1340.
+
+## Update 2026-12-25 (Stage 9G): 9E–9F + v8 chunk 4
+
+9E tool FAQ `4e96b30`, 9F palette labels `0e2bc4b`,
+v8 chunk 4 `301e37d` (6 English conflicts adopted,
+v8 coverage 879/879), this refresh. v8 chunk 1 pushed
+remote `6e4ca40`; push queue continues in order.
+Verified typecheck/full smokes (i18n 1155)/build.
+Not run docker/browser/authenticated/live HTTP/Phase 0/
+production. Decisions unchanged. Locks unchanged:
+**DOCNYX — Documents Intelligence (Documents OS)**,
+Arabic **ذكاء المستندات (نظام تشغيل المستندات)**, top-6,
+Oracle excluded, billing test inert, film paused.
+Master index 2504, merge v8 879/879, dictionary 1155,
+25 aria-labels awaiting keys, held pricing 18 /
+placeholder 267 / draft 1340.

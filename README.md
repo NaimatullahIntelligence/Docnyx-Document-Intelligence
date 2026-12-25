@@ -139,8 +139,8 @@ DOCNYX is a working beta under active development, not a finished product and
 not yet publicly deployed. The tools, the CV suite, accounts, the synced
 library, country CV templates, guides, the Documents OS workspace and an
 Arabic/English interface dictionary (1155 keys in each language;
-Ashu's v8 merge set of 879 keys is reconciled 875/879 by content,
-with 6 English wording conflicts flagged for review) are in the
+Ashu's v8 merge set of 879 keys is reconciled 879/879 by content,
+with the 6 English wording conflicts adopted from v8) are in the
 repo and smoke-tested. Ashu's held sets stay held: pricing 18,
 placeholder 267 and draft 1340 keys await their decisions. The Priority 1
 frontend surfaces are complete: document detail, invoice detail,
