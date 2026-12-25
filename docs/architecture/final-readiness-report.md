@@ -635,3 +635,30 @@ Arabic **ذكاء المستندات (نظام تشغيل المستندات)**,
 inert, no live charges, film paused by order. Ashu index
 latest 2269, dictionary 1121 covering 1273; reconcile on
 actual files.
+
+## Update 2026-12-25 (Stage 8B): 7X–8A
+
+| Chunk | Local commit | Patch | What it strengthened |
+| --- | --- | --- | --- |
+| 7X report | `3a38771` | `docnyx-stage-7x.patch` | 7P–7W picture |
+| 7Y api keys | `3a41783` | `docnyx-stage-7y.patch` | v1 plan enforcement gap closed |
+| 7Z settings | `e6cddcb` | `docnyx-stage-7z.patch` | hub guards, draft unpublished |
+| 8A claims | `4ce1c24` | `docnyx-stage-8a.patch` | unconfirmed prices/unlimited removed |
+| 8B this refresh | — | `docnyx-stage-8b.patch` | consolidation |
+
+Push queue: 6V `b04e698` latest confirmed; 6W–8A and this
+refresh follow in order, single-commit incremental patches.
+
+Verified: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract, i18n 1121 keys),
+`next build` succeeded. Not run: docker build,
+browser/visual, authenticated round-trips, live HTTP,
+Phase 0 OCR (explicit go-ahead only), production
+migration/deployment/publish.
+
+Pending decisions unchanged (6J brief, pricing tiers).
+Locks unchanged: **DOCNYX — Documents Intelligence
+(Documents OS)**, Arabic **ذكاء المستندات (نظام تشغيل
+المستندات)**, top-6 1B/2B/3A/4C/5B/6C, Oracle excluded,
+billing test-mode inert, no live charges, film paused.
+Ashu index latest 2269, dictionary 1121 covering 1273.
