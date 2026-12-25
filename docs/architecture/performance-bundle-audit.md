@@ -39,3 +39,7 @@ server, no Lighthouse run — those remain not-run).
 
 Typecheck, full smokes (i18n 483 keys), and `next build` re-run green
 for this chunk.
+
+## Stage 9T re-audit (2026-12-25)
+
+Auth-ui wiring (9H) is dictionary-key localization overrides in the existing providers bundle; no new dependency. `next build` succeeds; this Next version's build output does not print per-route First Load sizes, so no bundle-size number is claimed here. Lighthouse not run. No new claim.
