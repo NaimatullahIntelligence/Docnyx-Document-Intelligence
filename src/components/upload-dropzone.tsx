@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { FileUp, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/text";
 
 export type DropzoneProps = {
   accept: string;
@@ -15,6 +16,7 @@ export type DropzoneProps = {
 };
 
 export function UploadDropzone({ accept, multiple = false, onFiles, busy, hint, label }: DropzoneProps) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +49,8 @@ export function UploadDropzone({ accept, multiple = false, onFiles, busy, hint, 
           setDragging(false);
           handleFiles(event.dataTransfer.files);
         }}
+        role="region"
+        aria-label={t("dragdrop.dragHint")}
         className={cn(
           "rounded-xl border-2 border-dashed p-8 text-center transition-[border-color,background-color] duration-150 ease-standard",
           dragging
@@ -61,11 +65,15 @@ export function UploadDropzone({ accept, multiple = false, onFiles, busy, hint, 
             <FileUp className="size-6" aria-hidden="true" />
           )}
         </div>
-        <p className="mt-4 text-sm font-medium">
-          {busy ? "Processing…" : (label ?? "Drop your document here")}
+        <p className="mt-4 text-sm font-medium" aria-live="polite">
+          {busy
+            ? t("state.processing")
+            : dragging
+              ? t("dragdrop.dropToUpload")
+              : (label ?? t("dragdrop.dropHere"))}
         </p>
         <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
-          {hint ?? "PDF, DOCX, XLSX, PPTX, TXT, PNG or JPG — up to 25 MB"}
+          {hint ?? t("dragdrop.dragHint")}
         </p>
         <Button
           type="button"
@@ -74,7 +82,7 @@ export function UploadDropzone({ accept, multiple = false, onFiles, busy, hint, 
           loading={busy}
           onClick={() => inputRef.current?.click()}
         >
-          Choose file{multiple ? "s" : ""}
+          {t("workspace.dropzoneChooseButton")}
         </Button>
         <input
           ref={inputRef}
