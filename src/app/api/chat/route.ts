@@ -1,7 +1,7 @@
 import { extractPdf } from "@/lib/pdf/extract";
 import { buildChunks, extractiveAnswer, retrieve } from "@/lib/ai/retrieval";
 import { aiConfigured, chatCompletion } from "@/lib/ai/provider";
-import { decodeFiles, jsonResponse, type IncomingFile, UploadError } from "@/lib/server/files";
+import { decodeFiles, jsonResponse, type IncomingFile, UploadError, clientInputError } from "@/lib/server/files";
 import { aiRule, consumeAiBudget, enforceRateLimit } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
@@ -126,6 +126,10 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof UploadError) {
       return jsonResponse({ ok: false, error: error.message, timingMs: Date.now() - started }, error.status);
+    }
+    const client = clientInputError(error);
+    if (client) {
+      return jsonResponse({ ok: false, error: client.message, timingMs: Date.now() - started }, client.status);
     }
     const message = error instanceof Error ? error.message : "The assistant could not answer.";
     return jsonResponse({ ok: false, error: message, timingMs: Date.now() - started }, 500);

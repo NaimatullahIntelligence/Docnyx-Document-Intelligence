@@ -59,3 +59,27 @@ empty), and all nine upload routes (convert, batch, chat,
 intelligence, ocr, os, spreadsheets, v1 convert, cv parse)
 return that status. Re-verified over HTTP: oversized
 26 MB upload is now 413, no-file is 400.
+
+## Error-status sweep (2026-12-26)
+
+Probed every API route over local production HTTP with
+client errors (malformed input, unknown operation,
+unsupported/corrupt file, missing fields). Most already
+answer correctly: unknown operation 400/422, missing CV/job
+fields 400, billing checkout invalid 400, webhook while
+billing disabled 403, unauthenticated 401.
+
+Gaps found and fixed: a corrupt PDF/DOCX returned **500**
+with a raw parser-library message ("Invalid PDF
+structure.", jszip central-directory text) from
+`/api/convert` and `/api/intelligence`, and the OS route
+embedded the raw parser message per document. A shared
+`clientInputError()` helper now maps damaged/unsupported
+input to **422** with a clean message; it is wired into
+operations (convert/batch/v1), intelligence, chat, ocr,
+spreadsheets, generate, and the OS per-document error.
+Genuine server errors still return 500. Corrupt PDF/DOCX
+checks are locked in `scripts/http-smoke.ts`. DB-backed
+routes (documents/workflow/webhook records) remain
+not-run without a real database; their unauthenticated
+401 shape is verified.

@@ -1,5 +1,5 @@
 import { generateDocument, type GenerationSpec } from "@/lib/generate/studio";
-import { base64, jsonResponse } from "@/lib/server/files";
+import { base64, jsonResponse, clientInputError } from "@/lib/server/files";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
@@ -49,6 +49,10 @@ export async function POST(request: Request) {
       timingMs: Date.now() - started,
     });
   } catch (error) {
+    const client = clientInputError(error);
+    if (client) {
+      return jsonResponse({ ok: false, error: client.message, timingMs: Date.now() - started }, client.status);
+    }
     const message = error instanceof Error ? error.message : "Generation failed.";
     return jsonResponse({ ok: false, error: message, timingMs: Date.now() - started }, 500);
   }

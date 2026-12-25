@@ -29,7 +29,7 @@ import {
   type OcrExportPage,
 } from "@/lib/ocr/exports";
 import { buildSearchablePdf, type SearchablePageInput } from "@/lib/pdf/searchable";
-import { base64, decodeFiles, jsonResponse, type IncomingFile, UploadError } from "@/lib/server/files";
+import { base64, decodeFiles, jsonResponse, type IncomingFile, UploadError, clientInputError } from "@/lib/server/files";
 import { consumeAiBudget, enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 import {
   assertFileCount,
@@ -766,6 +766,10 @@ export async function POST(request: Request) {
     }
     if (error instanceof UploadError) {
       return jsonResponse({ ok: false, error: error.message, timingMs: Date.now() - started }, error.status);
+    }
+    const client = clientInputError(error);
+    if (client) {
+      return jsonResponse({ ok: false, error: client.message, timingMs: Date.now() - started }, client.status);
     }
     const message = error instanceof Error ? error.message : "OCR failed.";
     return jsonResponse({ ok: false, error: message, timingMs: Date.now() - started }, 500);

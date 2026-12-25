@@ -36,6 +36,19 @@ export function detectMime(data: Uint8Array, name: string): string {
   return "application/octet-stream";
 }
 
+/**
+ * A damaged/unsupported input file surfacing from a parser library is a
+ * client error (422) with a clean message; raw library messages must not
+ * leak as a 500. Returns null for genuine server errors.
+ */
+export function clientInputError(error: unknown): { status: number; message: string } | null {
+  const message = error instanceof Error ? error.message : "";
+  if (/invalid pdf|pdf structure|central directory|is this a zip|corrupt|damaged|unsupported (image|file|format)|could not be parsed|no pages/i.test(message)) {
+    return { status: 422, message: "This file could not be read. It may be damaged or in an unsupported format." };
+  }
+  return null;
+}
+
 /** Client upload problem (empty/oversized/too many): carries its HTTP status. */
 export class UploadError extends Error {
   status: number;

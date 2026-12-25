@@ -17,7 +17,7 @@ import {
   splitPdf,
   PdfError,
 } from "@/lib/pdf/ops";
-import { base64, type DecodedFile } from "@/lib/server/files";
+import { base64, clientInputError, type DecodedFile } from "@/lib/server/files";
 import { operationCacheKey, operationResultBytes, withResultCache } from "@/lib/server/result-cache";
 import { envInt } from "@/lib/server/env";
 import { assertPageBudget } from "@/lib/server/limits";
@@ -56,12 +56,22 @@ export async function runOperation(
   options: Record<string, unknown> = {},
 ): Promise<OperationResult> {
   const key = operationCacheKey(op, files, options);
-  const { value, cached } = await withResultCache(
-    key,
-    () => executeOperation(op, files, options),
-    operationResultBytes,
-  );
-  return cached ? { ...value, cached: true } : value;
+  try {
+    const { value, cached } = await withResultCache(
+      key,
+      () => executeOperation(op, files, options),
+      operationResultBytes,
+    );
+    return cached ? { ...value, cached: true } : value;
+  } catch (error) {
+    // A damaged/unsupported input file is a client error (422), not a
+    // server fault: parser libraries throw raw messages that must not
+    // leak as a 500. Genuine server errors keep their identity.
+    if (error instanceof PdfError) throw error;
+    const client = clientInputError(error);
+    if (client) throw new PdfError(client.message, "corrupt");
+    throw error;
+  }
 }
 
 async function executeOperation(

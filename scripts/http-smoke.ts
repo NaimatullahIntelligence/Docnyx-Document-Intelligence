@@ -53,6 +53,14 @@ const big = Buffer.alloc(26 * 1024 * 1024, 0x30).toString("base64");
 const oversized = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "merge-pdf", files: [{ name: "big.pdf", data: big }] }) });
 check("oversized upload 413 (not 500)", oversized.status === 413, String(oversized.status));
 
+const corruptPdf = Buffer.from("%PDF-1.4 garbage not really a pdf at all").toString("base64");
+const corrupt = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "pdfToDocx", files: [{ name: "a.pdf", data: corruptPdf }] }) });
+check("corrupt PDF 422 clean message (not 500/leak)", corrupt.status === 422 && !/structure|jszip|central directory/i.test(String(corrupt.json?.error ?? "")), String(corrupt.status));
+
+const corruptDocx = Buffer.from("not zip").toString("base64");
+const corrupt2 = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "docxToPdf", files: [{ name: "a.docx", data: corruptDocx }] }) });
+check("corrupt DOCX 422 clean message (not 500/leak)", corrupt2.status === 422 && !/jszip|central directory/i.test(String(corrupt2.json?.error ?? "")), String(corrupt2.status));
+
 for (const path of ["/", "/tools", "/os", "/auth/sign-in", "/settings/billing", "/pricing"]) {
   const r = await req(path);
   check(`page ${path} 200`, r.status === 200, String(r.status));
