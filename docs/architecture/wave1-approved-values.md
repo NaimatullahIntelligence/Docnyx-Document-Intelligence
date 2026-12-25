@@ -29,3 +29,13 @@ Re-checked: password minimum 10 (server + auth UI config from
 locks all values. Authenticated sign-up/verification/reset
 round-trips and real email delivery remain not-run; no new
 claim.
+
+## Upload re-audit (Stage 10P, 2026-12-25)
+
+Re-checked: 25 MB per file / 60 MB total derived from
+`MAX_UPLOAD_FILE_MB`/`MAX_UPLOAD_TOTAL_MB`; hero accept list
+PDF/JPG/PNG/TXT/DOCX/XLSX from `SUPPORTED_UPLOAD_ACCEPT`.
+Document OS accept remains broader (adds CSV/MD/JSON) —
+documented, not narrowed without a decision. Contract smoke
+wave1 line locks values. Live upload round-trip not-run; no
+new claim.
