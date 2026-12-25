@@ -15,7 +15,7 @@ behavior cannot break. Policy drafted around what the app uses today:
 - `img-src 'self' data: blob: https:` (uploads, previews, OG images)
 - `font-src 'self' data: https://cdn.jsdelivr.net` (layout preconnect)
 - `connect-src 'self' https:` (API + provider calls)
-- `frame-ancestors 'self'`, `base-uri 'self'`, `form-action 'self'`
+- `frame-ancestors *` (preview iframe is cross-origin), `base-uri 'self'`, `form-action 'self'`
 
 ## Path to enforcement (gated)
 

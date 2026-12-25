@@ -6,9 +6,10 @@ Date: 2026-12-25. Static audit; no live penetration test.
 
 - **Security headers were missing.** Added in `next.config.ts` for all
   routes: `X-Content-Type-Options: nosniff`,
-  `X-Frame-Options: SAMEORIGIN`,
   `Referrer-Policy: strict-origin-when-cross-origin`,
   `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+  (`X-Frame-Options: SAMEORIGIN` was removed on 2026-12-25 because it
+  blocked the cross-origin Ideavo preview iframe.)
 - **CSP not added yet:** a strict Content-Security-Policy needs testing
   against the Ideavo preview iframe, fonts CDN, and OG image routes.
   Documented as a decision/testing item rather than risking breakage.
@@ -38,4 +39,4 @@ Typecheck, full smokes (i18n 807 keys, billing webhook checks), and
 
 ## Stage 10B re-audit (2026-12-25)
 
-Headers in `next.config.ts` unchanged: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and CSP remains `Content-Security-Policy-Report-Only` — report-only, no enforcement claimed. Auth-ui wiring added no header change. No new claim.
+Headers in `next.config.ts` at that audit: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and CSP remains `Content-Security-Policy-Report-Only` — report-only, no enforcement claimed. Auth-ui wiring added no header change. No new claim. (Later on 2026-12-25 `X-Frame-Options` was removed and CSP `frame-ancestors` set to `*` so the preview iframe can embed the app.)
