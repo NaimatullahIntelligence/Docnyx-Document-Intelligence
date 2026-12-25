@@ -82,3 +82,45 @@ Oracle excluded; zero budget/free tiers; billing test-mode inert, no
 live keys/charges, live not reachable by env alone; no production
 migration applied; draft copy unpublished until its gate; film paused
 by order. Duplicate local 3A commit `9e0e8e2` must not be pushed.
+
+## Update: 4Y–5I and the 1045 reconcile (2026-12-25)
+
+Push queue after 4X (`37538fa`), in order:
+
+| Chunk | Commit | Patch |
+| --- | --- | --- |
+| 4Y CSP report-only | `90f0d18` | `docnyx-stage-4y.patch` |
+| 4Z dependency audit | `b7f8725` | `docnyx-stage-4z.patch` |
+| 5A README + docs index | `e5364c5` | `docnyx-stage-5a.patch` |
+| 5B env vars audit | `a406960` | `docnyx-stage-5b.patch` |
+| 5C logging + health audit | `d587579` | `docnyx-stage-5c.patch` |
+| 5D upload security audit | `f279a93` | `docnyx-stage-5d.patch` |
+| 5E auth audit | `5947509` | `docnyx-stage-5e.patch` |
+| 5F database schema audit | `bba7908` | `docnyx-stage-5f.patch` |
+| 5G caching audit | `0fe3a77` | `docnyx-stage-5g.patch` |
+| 5H PWA audit | `57e8272` | `docnyx-stage-5h.patch` |
+| 1045 chunk 6 reconcile | `7a9b1ac` | `docnyx-i18n-1045-chunk6.patch` |
+| 5I new-section UI wiring | `2ee99c9` | `docnyx-stage-5i.patch` |
+| 5J this update | — | `docnyx-stage-5j.patch` |
+
+Highlights: report-only CSP header; Ideavo preview script now
+development-only; health probe no longer leaks database errors;
+upload file-count cap + pre-decode size check; explicit session
+lifetime; service worker no-cache and icons immutable; apple touch
+icon in the manifest.
+
+Ashu's 1045-key index is fully covered by content (zero values
+missing); the dictionary stands at **949 keys in English and
+Arabic**. New sections (archive, bulk, access, print, share,
+duplicate, feedback, undo) are in the dictionary; bulk hint and
+skip-to-footer are wired, the rest await surfaces.
+
+Push status reported by Alexandra since the 4X report: 4Q `a3d4e8f`,
+891 chunk 2 `506c229`, chunk 3 `7dfd1f1`, chunk 4 `a669430`, chunk 5
+`6950dca` (807 keys, full 891 covered), 4R `b7bcf19`, 4S `c3364ab`,
+4T `c1c9621`. Later patches remain in her push queue.
+
+Verified for every chunk above: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract), `next build` succeeded.
+Not-run list and Naimat's pending decisions are unchanged from the
+4X report above; locks unchanged.
