@@ -6,7 +6,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import { Button } from "@/components/ui/button";
 import { useLibrary } from "@/lib/store";
-import { SUPPORTED_UPLOAD_ACCEPT } from "@/lib/product-facts";
+import { MAX_UPLOAD_FILE_MB, SUPPORTED_UPLOAD_ACCEPT } from "@/lib/product-facts";
 
 const PDF_TOOLS = ["pdf-to-word", "pdf-to-excel", "pdf-to-text", "pdf-to-images", "compress-pdf", "merge-pdf"];
 const INTELLIGENCE_TOOLS = ["summarize", "extract-tables", "extract-fields", "ocr-pdf", "classify-document", "translate"];
@@ -50,7 +50,7 @@ export function HeroUpload() {
         accept={SUPPORTED_UPLOAD_ACCEPT}
         onFiles={handleFiles}
         label="Drop a document to see what DOCNYX can do with it"
-        hint="PDF, DOCX, images or text — up to 25 MB. Nothing is uploaded until you run a tool."
+        hint={`PDF, DOCX, images or text — up to ${MAX_UPLOAD_FILE_MB} MB. Nothing is uploaded until you run a tool.`}
       />
 
       {file ? (

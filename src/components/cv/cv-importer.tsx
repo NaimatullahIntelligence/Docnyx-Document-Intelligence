@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { UploadDropzone } from "@/components/upload-dropzone";
 import type { CvDocument } from "@/lib/cv/model";
 import { SAMPLE_CV_TEXT } from "@/lib/samples";
+import { MAX_UPLOAD_FILE_MB } from "@/lib/product-facts";
 
 type ImportResponse = {
   ok: boolean;
@@ -95,7 +96,7 @@ export function CvImporter({
         }}
         busy={busy}
         label={file ? file.name : "Drop your existing CV here"}
-        hint="PDF, DOCX or TXT — up to 25 MB. Scanned PDFs need OCR first."
+        hint={`PDF, DOCX or TXT — up to ${MAX_UPLOAD_FILE_MB} MB. Scanned PDFs need OCR first.`}
       />
 
       <div className="flex items-center gap-3">

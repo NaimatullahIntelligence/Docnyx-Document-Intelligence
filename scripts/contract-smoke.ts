@@ -250,5 +250,16 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   ]) {
     if (!auth.includes(s)) fail(`wave1 auth ${s}`);
   }
+  // Single-source: no duplicate hardcoded upload limit outside pricing copy.
+  for (const f of [
+    "src/components/upload-dropzone.tsx",
+    "src/components/hero-upload.tsx",
+    "src/components/cv/cv-importer.tsx",
+    "src/components/document-os/document-os.tsx",
+  ]) {
+    const src = readFileSync(f, "utf8");
+    if (!src.includes("MAX_UPLOAD_FILE_MB")) fail(`wave1 single-source ${f}`);
+    if (src.includes("25 * 1024") || src.includes("25 MB")) fail(`wave1 duplicate limit ${f}`);
+  }
   console.log("wave1: approved values wired (password 10, verify 24h, reset 1h, 25/60MB, formats)");
 }

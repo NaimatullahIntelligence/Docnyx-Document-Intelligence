@@ -5,6 +5,7 @@ import { FileUp, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n/text";
+import { MAX_UPLOAD_FILE_MB } from "@/lib/product-facts";
 
 export type DropzoneProps = {
   accept: string;
@@ -25,9 +26,9 @@ export function UploadDropzone({ accept, multiple = false, onFiles, busy, hint, 
     (list: FileList | null) => {
       if (!list || list.length === 0) return;
       const files = Array.from(list);
-      const tooBig = files.find((file) => file.size > 25 * 1024 * 1024);
+      const tooBig = files.find((file) => file.size > MAX_UPLOAD_FILE_MB * 1024 * 1024);
       if (tooBig) {
-        setError(`${tooBig.name} is larger than the 25 MB per-file limit.`);
+        setError(`${tooBig.name} is larger than the ${MAX_UPLOAD_FILE_MB} MB per-file limit.`);
         return;
       }
       setError(null);

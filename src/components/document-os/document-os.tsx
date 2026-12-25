@@ -34,6 +34,7 @@ import {
   type OsSuggestion,
 } from "@/lib/os/classify";
 import { stashChatBridge } from "@/lib/os/chat-bridge";
+import { MAX_UPLOAD_FILE_MB } from "@/lib/product-facts";
 import { useT } from "@/components/i18n/text";
 
 type ApiDoc = {
@@ -316,7 +317,7 @@ export function DocumentOs() {
             busy={analysing}
             onFiles={(files) => void addFiles(files)}
             label={docs.length ? "Add more documents" : "Drop a document to begin"}
-            hint="PDF, DOCX, XLSX, CSV, TXT or an image — up to 8 files, 25 MB each"
+            hint={`PDF, DOCX, XLSX, CSV, TXT or an image — up to 8 files, ${MAX_UPLOAD_FILE_MB} MB each`}
           />
           <UploadQueue
             items={docs.map((doc) => ({

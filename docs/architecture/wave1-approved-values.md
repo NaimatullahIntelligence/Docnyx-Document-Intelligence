@@ -39,3 +39,18 @@ Document OS accept remains broader (adds CSV/MD/JSON) —
 documented, not narrowed without a decision. Contract smoke
 wave1 line locks values. Live upload round-trip not-run; no
 new claim.
+
+## Single-source re-audit (Stage 10T, 2026-12-25)
+
+Grepped for duplicate hardcoded Wave 1 values. Password/expiry
+already single-source (auth server + UI config from constants;
+auth components read `emailAndPassword.minPasswordLength`).
+Found and wired to `MAX_UPLOAD_FILE_MB`: upload-dropzone size
+check + error message, hero/CV-importer/Document-OS hint text
+(wording unchanged, value interpolated). Contract smoke now
+locks these four files against a reintroduced hardcoded limit.
+Left as documented copy, not wired: pricing-page feature strings
+mention 25 MB — planned-tier copy awaiting owner pricing
+confirmation (Stage 8A), value matches the approved fact.
+Session expiry (7 days, `src/lib/auth.ts`) is not a Wave 1
+value and was not touched. Placeholder copy remains held.
