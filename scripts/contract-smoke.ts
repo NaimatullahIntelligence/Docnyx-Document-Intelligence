@@ -208,8 +208,9 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   for (const k of ["faq.whatIsQ", "faq.ocrQ", "faq.convertHowQ", "faq.helpQ"]) {
     if (!tool.includes(k)) fail(`tool faq ${k}`);
   }
-  if (tool.includes("faq.formatsA") || tool.includes("faq.limitA")) fail("placeholder faq wired early");
-  console.log("tool faq 9E: dictionary pairs wired, placeholder pairs held");
+  if (!tool.includes("faq.formatsA")) fail("wave1 formats faq not wired");
+  if (tool.includes("faq.limitA")) fail("placeholder faq wired early");
+  console.log("tool faq 9E+wave1: dictionary pairs wired, limit pair held");
 }
 
 // --- Stage 9F: palette labels wiring ---

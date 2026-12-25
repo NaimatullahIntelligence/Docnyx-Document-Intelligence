@@ -111,6 +111,7 @@ export default async function ToolPage({ params }: PageProps) {
               ["faq.whatIsQ", "faq.whatIsA"],
               ["faq.ocrQ", "faq.ocrA"],
               ["faq.convertHowQ", "faq.convertHowA"],
+              ["faq.formatsQ", "faq.formatsA"],
               ["faq.helpQ", "faq.helpA"],
             ] as const
           ).map(([q, a]) => (

@@ -69,3 +69,25 @@ JPG/PNG/WebP, Document OS broader incl. CSV/MD/JSON) and were
 left documented, not narrowed. Tool catalog copy mentioning
 JPG/PNG is per-tool description, not the supported-formats fact.
 Placeholder copy remains held; no new claim.
+
+## Wave 1 exact 10 keys merged (2026-12-25)
+
+Ashu final EN/AR wording for the 10 Wave 1 keys merged, no silent
+overwrite:
+
+- **1 already exact:** `faq.formatsQ`.
+- **7 placeholder values finalized** to approved wording (values
+  now literal: 10 characters, 24 hours, formats list, 25 MB/file,
+  60 MB total): `validation.passwordLength`, `auth.verifySentBody`
+  (`{email}` stays a runtime value, bidi-isolate on render),
+  `auth.verifyExpiredBody`, `converter.errorUnsupportedBody`
+  (EN also "a PDF file" → "a supported file"),
+  `workspace.dropzoneFormats`, `converter.errorTooLargeBody`,
+  `faq.formatsA`.
+- **2 new keys** EN+AR exact: `message.errorFileTooLarge`,
+  `converter.dropzoneFormats`. Dictionary 1169 → 1171.
+- Wired: tool pages FAQ now includes the released
+  `faq.formatsQ`/`faq.formatsA` pair (held in Stage 9E);
+  `faq.limitA` stays held (plan/limit facts undecided). Contract
+  smoke updated to lock formats wired + limit held.
+- Counts: placeholder 241 → 231, merge 905 → 915.
