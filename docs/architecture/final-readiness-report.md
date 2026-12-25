@@ -949,3 +949,19 @@ production. Decisions unchanged. Locks unchanged: **DOCNYX
 billing test inert, film paused. Master index 2504, merge
 v8 879/879, dictionary 1155, auth-ui 26/142, 25 aria-labels,
 held pricing 18 / placeholder 267 / draft 1340.
+
+## Update 2026-12-25 (Stage 10I): 10G–Wave 1
+
+10G report `90b1929`, 10H README `3a62976`, Wave 1 approved
+values `02411ee`, this refresh. Wave 1 wired: password minimum
+10, verification expiry 24h, reset expiry 1h, upload 25/60 MB,
+formats PDF/JPG/PNG/TXT/DOCX/XLSX (`src/lib/product-facts.ts`).
+Verified typecheck/full smokes (i18n 1155)/build. Not run
+docker/browser/screen-reader/authenticated/live HTTP/Phase 0/
+production. Decisions unchanged (pricing/privacy/support not
+invented). Locks unchanged: **DOCNYX — Documents Intelligence
+(Documents OS)**, Arabic **ذكاء المستندات (نظام تشغيل
+المستندات)**, top-6, Oracle excluded, billing test inert, film
+paused. Master index 2504, merge v8 879/879, dictionary 1155,
+auth-ui 26/142, 25 aria-labels, held pricing 18 / placeholder
+267 / draft 1340.
