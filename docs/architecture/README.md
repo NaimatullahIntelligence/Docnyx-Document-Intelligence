@@ -56,6 +56,9 @@
 - [`hardcoded-strings-audit.md`](hardcoded-strings-audit.md)
 - [`new-sections-wiring-audit.md`](new-sections-wiring-audit.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
+- [`api-keys-audit.md`](api-keys-audit.md)
+- [`settings-hub-audit.md`](settings-hub-audit.md)
+- [`public-claims-audit.md`](public-claims-audit.md)
 
 ## Reference
 

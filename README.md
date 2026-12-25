@@ -139,8 +139,8 @@ DOCNYX is a working beta under active development, not a finished product and
 not yet publicly deployed. The tools, the CV suite, accounts, the synced
 library, country CV templates, guides, the Documents OS workspace and an
 Arabic/English interface dictionary (1121 keys in each language,
-covering Ashu's 1273-key master index by content; a larger index is
-being reconciled) are in the repo and smoke-tested. The Priority 1
+covering Ashu's 1273-key master index by content; the latest
+2269-key index is being reconciled) are in the repo and smoke-tested. The Priority 1
 frontend surfaces are complete: document detail, invoice detail,
 print, upload queue, shared dropzone, export menu, appearance
 settings, account overview, a test-mode checkout step, and document
@@ -149,7 +149,8 @@ a small set of aria-labels still awaits translated keys; the
 Priority 1 surfaces were re-audited for accessibility and RTL. Billing
 exists in test mode only: it is inert by
 default, takes no live charges, and cannot be switched live by environment
-alone. Deployment, a public domain and monetisation are gated on the owner's
+alone. Public pages carry no unconfirmed pricing or unlimited claims.
+Deployment, a public domain and monetisation are gated on the owner's
 decisions; see the ops runbook in the architecture index. Conversion fidelity
 is reported per job — text-layer PDFs convert well, scanned documents should
 go through OCR. DOCNYX holds no compliance certifications and claims none.
