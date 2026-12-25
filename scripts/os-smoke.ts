@@ -16,6 +16,8 @@ import { decodeFiles, sanitizeName } from "../src/lib/server/files";
 import { safeFileName } from "../src/lib/cv/export";
 import { normalizeOcrLanguage, resolvePageLanguage } from "../src/lib/ocr";
 import { generateDocument } from "../src/lib/generate/studio";
+import { classifyDocument as classifyIntel, extractEntities } from "../src/lib/ai/intelligence";
+import { diffDocuments } from "../src/lib/ai/compare";
 
 const fail: (message: string) => never = (message) => {
   throw new Error(message);
@@ -324,3 +326,17 @@ const chartDoc = await generateDocument({
 });
 if (chartDoc.data.length < 1000) fail("chart pdf too small");
 console.log("generate 7Q: Arabic title kept, empty fallback, chart pdf ok");
+
+// --- Stage 7R: intelligence deterministic surface ---
+const intelPages = [{ number: 1, text: "Invoice INV-9 total 4725 SAR email billing@example.com IBAN SA1234567890123456789012" }];
+const cls1 = classifyIntel(intelPages);
+const cls2 = classifyIntel(intelPages);
+if (JSON.stringify(cls1) !== JSON.stringify(cls2)) fail("classify must be deterministic");
+const entities = extractEntities(intelPages);
+if (!entities.some((e) => e.value.includes("billing@example.com"))) fail("email entity missing");
+if (classifyIntel([{ number: 1, text: "" }]).scores.every((s) => s.score === 0) === false) fail("empty classify scores must be zero-ish");
+const diff = diffDocuments([{ number: 1, text: "total 100" }], [{ number: 1, text: "total 200" }]);
+if (!JSON.stringify(diff).includes("200")) fail("diff must show change");
+const arabicCls = classifyIntel([{ number: 1, text: "فاتورة ضريبية المبلغ المستحق 4725 ريال" }]);
+if (!arabicCls) fail("arabic classify must return");
+console.log("intelligence 7R: deterministic classify, entities, empty safe, diff, Arabic ok");
