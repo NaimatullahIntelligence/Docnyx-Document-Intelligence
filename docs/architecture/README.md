@@ -4,6 +4,7 @@
 
 - [`final-readiness-report.md`](final-readiness-report.md) — current
   state, push queue, verified/not-run, pending owner decisions.
+  Dictionary: 1121 keys EN+AR, covering the 1273-key master index.
 - [`ops-runbook.md`](ops-runbook.md) — gated deployment, migration,
   billing activation and rollback steps. Nothing executed.
 - [`PLAN.md`](PLAN.md) — original plan and rationale.
@@ -44,6 +45,7 @@
 - [`xlsx-risk-brief.md`](xlsx-risk-brief.md)
 - [`decision-summary-brief.md`](decision-summary-brief.md)
 - [`hardcoded-strings-audit.md`](hardcoded-strings-audit.md)
+- [`new-sections-wiring-audit.md`](new-sections-wiring-audit.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference

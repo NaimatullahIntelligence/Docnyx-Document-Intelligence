@@ -158,3 +158,39 @@ Verified for every chunk above: typecheck clean, full smokes
 (billing/guides/os/i18n/cv/marks/contract, i18n 949 keys),
 `next build` succeeded. Not-run list, Naimat's pending decisions
 and locks are unchanged from the 4X report above.
+
+## Update: 5L–5S and i18n chunks 7–9 (2026-12-25)
+
+Push queue after 5N (`6fd5777`), in order:
+
+| Chunk | Commit | Patch |
+| --- | --- | --- |
+| 5O ESLint decision brief | `bde6065` | `docnyx-stage-5o.patch` |
+| 5P xlsx risk brief | `420b6b2` | `docnyx-stage-5p.patch` |
+| 5Q decision summary brief | `48b2861` | `docnyx-stage-5q.patch` |
+| 5R hardcoded strings audit | `8dd2c45` | `docnyx-stage-5r.patch` |
+| 5S spinner loading key | `c0060f1` | `docnyx-stage-5s.patch` |
+| Chunk 7: 1091 dragdrop+invoice_detail | `685eb12` | combined below |
+| Chunk 7: 1153 shortcuts+guide_article+checklist | `8950bda` | `docnyx-i18n-1153-chunk7.patch` |
+| Chunk 7: 1207 export+filetype+versions | `d9e926e` | `docnyx-i18n-1207-chunk7.patch` |
+| Chunk 8: 1241 data_export+appearance | `891c98d` | `docnyx-i18n-1241-chunk8.patch` |
+| Chunk 9: 1273 import+tags | `ef2815e` | `docnyx-i18n-1273-chunk8.patch` |
+| 5T this refresh | — | `docnyx-stage-5t.patch` |
+
+Ashu's master index grew 1045 → 1273 during this window; every
+step was reconciled by content with zero values missing. The
+dictionary stands at **1121 keys in English and Arabic**.
+Sections added since 1045: dragdrop, invoice_detail, shortcuts,
+guide_article, checklist, export, filetype, versions (draft),
+data_export (draft), appearance, import (draft), tags (draft).
+Draft/placeholder status preserved; camelCase pattern kept.
+
+Push status reported by Alexandra since the 5N update: chunk 6
+`e26cc82` (949 keys), 5I `f37509c`, 5J `1af6bc9`, 5K `ea96fb4`,
+name lock `579d98a`, 5L `0815b08`, 5M `bc36fce`, 5N `6366efd`,
+5O `ccf1d3d`, 5P `f4ac793`. Later patches remain in her queue.
+
+Verified for every chunk above: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract), `next build`
+succeeded. Not-run list, Naimat's pending decisions (see
+`decision-summary-brief.md`) and locks are unchanged.

@@ -129,8 +129,9 @@ Browser → Route Handlers (/api/convert, /api/batch, /api/ocr, /api/intelligenc
 
 DOCNYX is a working beta under active development, not a finished product and
 not yet publicly deployed. The tools, the CV suite, accounts, the synced
-library, country CV templates, guides, the Document OS workspace and an
-Arabic/English interface dictionary (807 keys in each language) are in the
+library, country CV templates, guides, the Documents OS workspace and an
+Arabic/English interface dictionary (1121 keys in each language,
+covering Ashu's 1273-key master index by content) are in the
 repo and smoke-tested. Billing exists in test mode only: it is inert by
 default, takes no live charges, and cannot be switched live by environment
 alone. Deployment, a public domain and monetisation are gated on the owner's

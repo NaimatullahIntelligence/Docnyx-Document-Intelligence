@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Keyboard } from "lucide-react";
+import { T, useT } from "@/components/i18n/text";
 import {
   Dialog,
   DialogContent,
@@ -41,6 +42,7 @@ function Key({ children }: { children: string }) {
 }
 
 export function KeyboardShortcuts() {
+  const translate = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -92,11 +94,11 @@ export function KeyboardShortcuts() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md" aria-label={translate("shortcuts.ariaDialog")}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Keyboard className="size-5 text-primary" aria-hidden="true" />
-            Keyboard shortcuts
+            <T k="shortcuts.heading" />
           </DialogTitle>
           <DialogDescription>
             Navigation works anywhere except while you are typing in a field.
