@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  reactCompiler: true,
+  // React Compiler roughly doubles dev compile memory; on the small sandbox
+  // that made `next dev` exceed available RAM and get killed. Keep it on for
+  // production builds only.
+  reactCompiler: process.env.NODE_ENV === "production",
   async headers() {
     return [
       {
