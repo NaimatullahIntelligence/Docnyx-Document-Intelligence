@@ -936,3 +936,16 @@ production. Decisions unchanged. Locks unchanged: **DOCNYX
 billing test inert, film paused. Master index 2504, merge
 v8 879/879, dictionary 1155, auth-ui 26/142, 25 aria-labels,
 held pricing 18 / placeholder 267 / draft 1340.
+
+## Update 2026-12-25 (Stage 10G): 10E–10F
+
+10E report `c11e66e`, 10F API error `1b7b830`, this refresh.
+Verified typecheck/full smokes (i18n 1155)/build; 429
+`plan_limit_exceeded` shape unchanged. Not run docker/
+browser/screen-reader/authenticated/live HTTP/Phase 0/
+production. Decisions unchanged. Locks unchanged: **DOCNYX
+— Documents Intelligence (Documents OS)**, Arabic **ذكاء
+المستندات (نظام تشغيل المستندات)**, top-6, Oracle excluded,
+billing test inert, film paused. Master index 2504, merge
+v8 879/879, dictionary 1155, auth-ui 26/142, 25 aria-labels,
+held pricing 18 / placeholder 267 / draft 1340.
