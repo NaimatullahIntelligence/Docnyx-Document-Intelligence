@@ -22,6 +22,27 @@
       "when": 1797930766859,
       "tag": "0002_mysterious_sage",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798194728632,
+      "tag": "0003_billing_entitlements",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798195012493,
+      "tag": "0004_billing_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798195156971,
+      "tag": "0005_invoices",
+      "breakpoints": true
     }
   ]
 }

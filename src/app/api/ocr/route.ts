@@ -39,6 +39,8 @@ import {
   processingLimits,
   withProcessingSlot,
 } from "@/lib/server/limits";
+import { enforcePlanLimit } from "@/lib/server/plan-limits";
+import { PlanLimitError } from "@/lib/billing/enforcement";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -200,6 +202,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    enforcePlanLimit("ocrPages", 1);
     return await withProcessingSlot(2, body.op, async () => {
     const files = decodeFiles(body.files);
     const requestedLanguage = body.options?.lang ?? "auto";
@@ -747,6 +750,12 @@ export async function POST(request: Request) {
         { ok: false, error: error.message, retryAfterSeconds: error.retryAfterSeconds, timingMs: Date.now() - started },
         503,
         { "retry-after": String(error.retryAfterSeconds) },
+      );
+    }
+    if (error instanceof PlanLimitError) {
+      return jsonResponse(
+        { ok: false, error: error.message, code: error.code, limit: error.decision.limit, used: error.decision.used, planId: error.decision.planId, timingMs: Date.now() - started },
+        429,
       );
     }
     if (error instanceof LimitError) {

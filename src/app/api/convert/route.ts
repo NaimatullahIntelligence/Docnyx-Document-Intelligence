@@ -3,6 +3,8 @@ import { decodeFiles, jsonResponse } from "@/lib/server/files";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 import { BusyError, withProcessingSlot } from "@/lib/server/limits";
 import { PdfError } from "@/lib/pdf/ops";
+import { enforcePlanLimit } from "@/lib/server/plan-limits";
+import { PlanLimitError } from "@/lib/billing/enforcement";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -28,6 +30,7 @@ export async function POST(request: Request) {
 
   try {
     const files = decodeFiles(body.files);
+    enforcePlanLimit("conversions", 1);
     const { outputs, warnings, meta, cached } = await withProcessingSlot(
       operationWeight(body.op),
       body.op,
@@ -50,6 +53,9 @@ export async function POST(request: Request) {
         503,
         { "retry-after": String(error.retryAfterSeconds) },
       );
+    }
+    if (error instanceof PlanLimitError) {
+      return jsonResponse({ ok: false, error: error.message, code: error.code, limit: error.decision.limit, used: error.decision.used, planId: error.decision.planId, timingMs: Date.now() - started }, 429);
     }
     const message = error instanceof Error ? error.message : "Processing failed.";
     const status = error instanceof PdfError ? 422 : 500;

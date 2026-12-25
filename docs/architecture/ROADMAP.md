@@ -47,7 +47,9 @@ environment flags are configured — no live keys, no charges, no paid accounts.
 3. **Stage 3 — Payment system code (build now, activate at launch).**
    Entitlements model, plan-limit enforcement, provider-agnostic checkout
    adapter behind env flags (test mode only), billing webhook handling, and an
-   invoices/receipts data model. Inert until env is configured.
+   invoices/receipts data model. Inert until env is configured. **Complete**
+   (2026-12-25, test-mode; see `stage-3-report.md`). Live billing is not
+   reachable by env alone and waits for the Stage 4 decision.
 4. **Stage 4 — LAST.** Live deployment, domain, publish, monetisation
    activation, brand and backlinks.
 

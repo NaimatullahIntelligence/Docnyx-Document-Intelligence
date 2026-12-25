@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import { PageShell } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
+import { PLANS, PLAN_IDS } from "@/lib/billing/plans";
+import { resolveEntitlements } from "@/lib/billing/entitlements";
+import { INVOICE_FIXTURE, formatMoney, invoiceTotalCents } from "@/lib/billing/invoices";
+import { currentUsage } from "@/lib/server/plan-limits";
+import { BillingActions } from "./billing-actions";
+
+export const metadata: Metadata = {
+  title: "Billing — DOCNYX",
+  description: "Current plan, usage against limits, and invoices.",
+};
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Account billing page (Stage 3D).
+ * Billing is test-mode/inert until Stage 4: current plan resolves to Free
+ * while unconfigured, upgrade/downgrade/cancel run through the test
+ * checkout adapter, and no real charge is ever made.
+ */
+export default function BillingPage() {
+  const entitlements = resolveEntitlements(null);
+  const usageRows = [
+    {
+      label: "Conversions",
+      used: currentUsage("anonymous", "conversions"),
+      limit: entitlements.limits.conversionsPerMonth,
+    },
+    {
+      label: "OCR pages",
+      used: currentUsage("anonymous", "ocrPages"),
+      limit: entitlements.limits.ocrPagesPerMonth,
+    },
+    {
+      label: "Document OS actions",
+      used: currentUsage("anonymous", "osActions"),
+      limit: entitlements.limits.osActionsPerMonth,
+    },
+  ];
+  const invoices = entitlements.billingMode === "test" ? [INVOICE_FIXTURE] : [];
+
+  return (
+    <PageShell>
+      <h1 className="mb-6 text-2xl font-semibold">Billing</h1>
+      <div className="space-y-8">
+        <section>
+          <h2 className="text-lg font-semibold">Current plan</h2>
+          <p className="mt-2 flex items-center gap-2">
+            <Badge>{entitlements.plan.name}</Badge>
+            {entitlements.billingMode !== "live" ? (
+              <span className="text-sm text-muted-foreground">
+                Test mode — no real charges are made.
+              </span>
+            ) : null}
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold">Usage this month</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {usageRows.map((row) => (
+              <li key={row.label}>
+                {row.label}: {row.used} / {row.limit}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold">Plans</h2>
+          <ul className="mt-2 space-y-2 text-sm">
+            {PLAN_IDS.map((id) => (
+              <li key={id}>
+                <strong>{PLANS[id].name}</strong> —{" "}
+                {formatMoney(PLANS[id].priceCentsPerMonth)}/month
+              </li>
+            ))}
+          </ul>
+          <BillingActions currentPlanId={entitlements.planId} />
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold">Invoices</h2>
+          {invoices.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">No invoices yet.</p>
+          ) : (
+            <ul className="mt-2 space-y-1 text-sm">
+              {invoices.map((invoice) => (
+                <li key={invoice.id}>
+                  {invoice.number} — {formatMoney(invoiceTotalCents(invoice), invoice.currency)}{" "}
+                  ({invoice.status})
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </PageShell>
+  );
+}

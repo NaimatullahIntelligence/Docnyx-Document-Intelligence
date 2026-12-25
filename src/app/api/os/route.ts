@@ -10,6 +10,8 @@ import {
   processingLimits,
   withProcessingSlot,
 } from "@/lib/server/limits";
+import { enforcePlanLimit } from "@/lib/server/plan-limits";
+import { PlanLimitError } from "@/lib/billing/enforcement";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -119,6 +121,7 @@ export async function POST(request: Request) {
 
   try {
     const files = decodeFiles(body.files);
+    enforcePlanLimit("osActions", files.length);
     assertFileCount(files.length, Math.min(WORKSPACE_MAX_FILES, processingLimits().ocrMaxFiles), "Document workspace");
 
     const documents = await withProcessingSlot(Math.min(files.length, 2), "os-analyze", async () => {
@@ -179,6 +182,9 @@ export async function POST(request: Request) {
         503,
         { "retry-after": String(error.retryAfterSeconds) },
       );
+    }
+    if (error instanceof PlanLimitError) {
+      return jsonResponse({ ok: false, error: error.message, code: error.code, limit: error.decision.limit, used: error.decision.used, planId: error.decision.planId, timingMs: Date.now() - started }, 429);
     }
     if (error instanceof LimitError) {
       return jsonResponse({ ok: false, error: error.message, code: error.code, timingMs: Date.now() - started }, 422);

@@ -73,6 +73,16 @@ export const STRINGS = {
     "builder.title": "CV builder",
     "builder.description":
       "Write your CV once, keep every version, and export it as PDF or Word. Nothing is sent to an AI provider unless you explicitly ask for it.",
+    "billing.title": "Billing",
+    "billing.currentPlan": "Current plan",
+    "billing.usage": "Usage this month",
+    "billing.invoices": "Invoices",
+    "billing.noInvoices": "No invoices yet.",
+    "billing.upgrade": "Upgrade",
+    "billing.downgrade": "Downgrade",
+    "billing.cancel": "Cancel plan",
+    "billing.testMode": "Test mode — no real charges are made.",
+    "billing.free": "Free",
   },
   ar: {
     "nav.os": "مساحة المستندات",
@@ -134,6 +144,16 @@ export const STRINGS = {
     "builder.title": "منشئ السيرة الذاتية",
     "builder.description":
       "اكتب سيرتك مرة واحدة، واحفظ كل نسخة، وصدّرها PDF أو Word. لا يُرسل شيء إلى مزوّد ذكاء اصطناعي إلا إذا طلبته صراحة.",
+    "billing.title": "الفوترة",
+    "billing.currentPlan": "الخطة الحالية",
+    "billing.usage": "الاستخدام هذا الشهر",
+    "billing.invoices": "الفواتير",
+    "billing.noInvoices": "لا توجد فواتير بعد.",
+    "billing.upgrade": "الترقية",
+    "billing.downgrade": "التخفيض",
+    "billing.cancel": "إلغاء الخطة",
+    "billing.testMode": "وضع الاختبار — لا تُفرض أي رسوم حقيقية.",
+    "billing.free": "مجاني",
   },
 } as const;
 
