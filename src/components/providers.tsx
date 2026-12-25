@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { DirectionProvider } from "@/components/direction";
 import { Toaster } from "@/components/ui/sonner";
@@ -12,6 +12,7 @@ import { authClient } from "@/lib/auth-client";
 import { PASSWORD_MIN_LENGTH } from "@/lib/product-facts";
 import { useT } from "@/components/i18n/text";
 import { getQueryClient } from "@/lib/query-client";
+import { applyTextSize, storedTextSize } from "@/lib/text-size";
 
 function AuthWithLocalization({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -75,6 +76,11 @@ function AuthWithLocalization({ children }: { children: ReactNode }) {
 
 export function Providers({ children }: { children: ReactNode }) {
   const queryClient = getQueryClient();
+
+  // Wave 3: re-apply the stored in-app text size on load.
+  useEffect(() => {
+    applyTextSize(storedTextSize());
+  }, []);
 
   return (
     <ThemeProvider

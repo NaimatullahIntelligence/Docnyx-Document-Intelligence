@@ -373,6 +373,7 @@ nextjs-portal {
     white-space: pre-wrap !important;
   }
   @page {
+    size: A4;
     margin: 16mm;
   }
 }

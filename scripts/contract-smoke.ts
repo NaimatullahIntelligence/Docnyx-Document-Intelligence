@@ -266,3 +266,28 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   if (files.includes("60 * 1024") || files.includes("60 MB")) fail("wave1 duplicate total limit files.ts");
   console.log("wave1: approved values wired (password 10, verify 24h, reset 1h, 25/60MB, formats)");
 }
+
+// --- Wave 3 approved decisions ---
+{
+  const shortcuts = readFileSync("src/components/keyboard-shortcuts.tsx", "utf8");
+  for (const s of ['h: "/"', 't: "/tools"', 'c: "/cv"', "isTyping(event.target)", 'event.key === "?"']) {
+    if (!shortcuts.includes(s)) fail(`wave3 shortcuts ${s}`);
+  }
+  const appearance = readFileSync("src/components/appearance-view.tsx", "utf8");
+  for (const s of ["appearance.themeLight", "appearance.themeDark", "appearance.themeSystem", "appearance.textSizeLabel", "applyTextSize"]) {
+    if (!appearance.includes(s)) fail(`wave3 appearance ${s}`);
+  }
+  const textSize = readFileSync("src/lib/text-size.ts", "utf8");
+  for (const s of ['small: "93.75%"', 'medium: "100%"', 'large: "112.5%"', "docnyx-text-size"]) {
+    if (!textSize.includes(s)) fail(`wave3 text-size ${s}`);
+  }
+  const providers = readFileSync("src/components/providers.tsx", "utf8");
+  if (!providers.includes("applyTextSize(storedTextSize())")) fail("wave3 text-size re-apply on load");
+  if (!providers.includes('defaultTheme="system"')) fail("wave3 theme default system");
+  const globals = readFileSync("src/app/globals.css", "utf8");
+  if (!globals.includes("size: A4")) fail("wave3 print A4 default");
+  if (!globals.includes("prefers-reduced-motion")) fail("wave3 motion follows system");
+  const format = readFileSync("src/lib/i18n/format.ts", "utf8");
+  if (!format.includes('"ar-u-nu-latn"') || !format.includes('"en-GB"')) fail("wave3 fixed date format locales");
+  console.log("wave3: shortcuts/theme/text-size/print-A4/date decisions wired");
+}

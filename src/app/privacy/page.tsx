@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/page-header";
 import { PAGE_SEO, buildMetadata } from "@/lib/seo";
+import { formatDate } from "@/lib/i18n/format";
 
 export const metadata: Metadata = buildMetadata(PAGE_SEO.privacy);
 
@@ -9,7 +10,7 @@ export default function PrivacyPage() {
     <PageShell width="narrow">
       <article>
         <h1 className="text-3xl font-semibold tracking-tight text-balance">Privacy Policy</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString("en-GB")}</p>
+        <p className="mt-2 text-sm text-muted-foreground">Last updated: {formatDate(new Date(), "en")}</p>
 
         <div className="mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground">
           <section>

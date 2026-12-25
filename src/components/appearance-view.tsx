@@ -1,17 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useT } from "@/components/i18n/text";
 import { useDirection } from "@/components/direction";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { applyTextSize, storedTextSize, type TextSize } from "@/lib/text-size";
 
 const THEMES = [
   { id: "light", icon: Sun, labelKey: "appearance.themeLight" },
   { id: "dark", icon: Moon, labelKey: "appearance.themeDark" },
   { id: "system", icon: Monitor, labelKey: "appearance.themeSystem" },
+] as const;
+
+const TEXT_SIZES = [
+  { id: "small", labelKey: "appearance.textSizeSmall" },
+  { id: "medium", labelKey: "appearance.textSizeMedium" },
+  { id: "large", labelKey: "appearance.textSizeLarge" },
 ] as const;
 
 /**
@@ -24,6 +31,17 @@ export function AppearanceView() {
   const { theme, setTheme } = useTheme();
   const { direction, setDirection } = useDirection();
   const [applied, setApplied] = useState(false);
+  const [textSize, setTextSize] = useState<TextSize>("medium");
+
+  useEffect(() => {
+    setTextSize(storedTextSize());
+  }, []);
+
+  function chooseTextSize(id: TextSize) {
+    setTextSize(id);
+    applyTextSize(id);
+    setApplied(true);
+  }
 
   function chooseTheme(id: string) {
     setTheme(id);
@@ -38,6 +56,8 @@ export function AppearanceView() {
   function resetDefaults() {
     setTheme("system");
     setDirection("ltr");
+    setTextSize("medium");
+    applyTextSize("medium");
     setApplied(true);
   }
 
@@ -65,6 +85,25 @@ export function AppearanceView() {
           ))}
         </div>
         <p className="mt-2 text-sm text-muted-foreground">{t("appearance.themeSystemHint")}</p>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold">{t("appearance.textSizeLabel")}</h2>
+        <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t("appearance.textSizeLabel")}>
+          {TEXT_SIZES.map(({ id, labelKey }) => (
+            <Button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={textSize === id}
+              variant={textSize === id ? "default" : "outline"}
+              onClick={() => chooseTextSize(id)}
+              className={cn(textSize === id && "ring-2 ring-primary/40")}
+            >
+              {t(labelKey)}
+            </Button>
+          ))}
+        </div>
       </section>
 
       <section>
