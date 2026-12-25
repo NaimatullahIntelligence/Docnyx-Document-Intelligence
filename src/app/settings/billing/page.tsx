@@ -10,6 +10,7 @@ import { BillingActions } from "./billing-actions";
 import { T } from "@/components/i18n/text";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Billing — DOCNYX",
   description: "Current plan, usage against limits, and invoices.",
 };

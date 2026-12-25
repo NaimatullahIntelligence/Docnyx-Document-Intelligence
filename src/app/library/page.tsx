@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { T } from "@/components/i18n/text";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "My Documents",
   description: "Your processing history: every document you converted, OCR'd or analysed with DOCNYX.",
 };
