@@ -15,7 +15,7 @@ import {
 import { DirectionToggle } from "@/components/direction-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useDirection } from "@/components/direction";
-import { T } from "@/components/i18n/text";
+import { T, useT } from "@/components/i18n/text";
 
 const LINKS = [
   { href: "/os", key: "nav.os" as const },
@@ -31,6 +31,7 @@ const LINKS = [
 export function MobileNav({ signedIn = false }: { signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
   const { direction } = useDirection();
+  const t = useT();
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -40,7 +41,7 @@ export function MobileNav({ signedIn = false }: { signedIn?: boolean }) {
           variant="ghost"
           size="icon"
           className="lg:hidden"
-          aria-label="Open navigation menu"
+          aria-label={t("aria.open_menu")}
         >
           <Menu className="size-5" />
         </Button>
