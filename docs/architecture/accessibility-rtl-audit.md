@@ -68,3 +68,7 @@ duplicate):
 - Remaining known gaps unchanged: 29 hardcoded aria-labels
   awaiting Ashu keys (6M), better-auth-ui internals, and
   browser/screen-reader verification not run.
+
+## Stage 9P re-audit (2026-12-25)
+
+Auth-ui wiring (9H) added dictionary-key localization overrides only; landmarks/labels/direction wiring unchanged. Static aria-labels 25 awaiting keys; auth-ui remaining 116 documented. Browser/screen-reader check not run. No copy invented.
