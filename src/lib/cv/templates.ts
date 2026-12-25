@@ -51,6 +51,7 @@ export const CV_TEMPLATE_CATEGORIES: { id: CvTemplateCategory; label: string }[]
 export const ARABIC_HEADINGS: Record<CvSectionKind, string> = {
   summary: "الملخص المهني",
   experience: "الخبرة العملية",
+  responsibilities: "الأدوار والمسؤوليات",
   education: "التعليم",
   skills: "المهارات",
   projects: "المشاريع",

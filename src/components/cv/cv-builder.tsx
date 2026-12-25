@@ -60,6 +60,7 @@ type ApiResponse = {
 const SECTION_LABELS: Record<string, string> = {
   summary: "Summary",
   experience: "Experience",
+  responsibilities: "Roles & Responsibilities",
   education: "Education",
   skills: "Skills",
   projects: "Projects",
@@ -158,6 +159,24 @@ export function CvBuilder({
 
   const removeExperience = useCallback((id: string) => {
     setCv((current) => ({ ...current, experience: current.experience.filter((item) => item.id !== id) }));
+  }, []);
+
+  const addResponsibility = useCallback(() => {
+    setCv((current) => ({
+      ...current,
+      responsibilities: [...(current.responsibilities ?? []), { id: crypto.randomUUID(), heading: "", bullets: [] }],
+    }));
+  }, []);
+
+  const updateResponsibility = useCallback((id: string, changes: Partial<CvDocument["responsibilities"][number]>) => {
+    setCv((current) => ({
+      ...current,
+      responsibilities: (current.responsibilities ?? []).map((item) => (item.id === id ? { ...item, ...changes } : item)),
+    }));
+  }, []);
+
+  const removeResponsibility = useCallback((id: string) => {
+    setCv((current) => ({ ...current, responsibilities: (current.responsibilities ?? []).filter((item) => item.id !== id) }));
   }, []);
 
   const addEducation = useCallback(() => {
@@ -634,7 +653,7 @@ export function CvBuilder({
                   <div key={item.id} className="rounded-xl border bg-card p-4">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <Label htmlFor={`exp-role-${item.id}`}>Role</Label>
+                        <Label htmlFor={`exp-role-${item.id}`}>Designation</Label>
                         <Input
                           id={`exp-role-${item.id}`}
                           value={item.role}
@@ -648,6 +667,24 @@ export function CvBuilder({
                           id={`exp-company-${item.id}`}
                           value={item.company}
                           onChange={(event) => updateExperience(item.id, { company: event.target.value })}
+                          className="mt-1"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor={`exp-project-${item.id}`}>Project</Label>
+                        <Input
+                          id={`exp-project-${item.id}`}
+                          value={item.project ?? ""}
+                          onChange={(event) => updateExperience(item.id, { project: event.target.value })}
+                          className="mt-1"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor={`exp-client-${item.id}`}>Client</Label>
+                        <Input
+                          id={`exp-client-${item.id}`}
+                          value={item.client ?? ""}
+                          onChange={(event) => updateExperience(item.id, { client: event.target.value })}
                           className="mt-1"
                         />
                       </div>
@@ -672,20 +709,6 @@ export function CvBuilder({
                         />
                       </div>
                     </div>
-                    <div className="mt-3">
-                      <Label htmlFor={`exp-bullets-${item.id}`}>Bullet points</Label>
-                      <Textarea
-                        id={`exp-bullets-${item.id}`}
-                        value={item.bullets.join("\n")}
-                        onChange={(event) =>
-                          updateExperience(item.id, {
-                            bullets: event.target.value.split("\n").filter((line) => line.trim()),
-                          })
-                        }
-                        className="mt-1 min-h-24"
-                        placeholder={"One achievement per line\nStart with a verb and end with a result"}
-                      />
-                    </div>
                     <Button
                       type="button"
                       variant="ghost"
@@ -694,6 +717,56 @@ export function CvBuilder({
                       onClick={() => removeExperience(item.id)}
                     >
                       <Trash2 className="me-1 h-3.5 w-3.5" /> Remove role
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold">Roles &amp; Responsibilities</h3>
+                <Button type="button" size="sm" variant="outline" onClick={addResponsibility}>
+                  <Plus className="me-1 h-3.5 w-3.5" /> Add entry
+                </Button>
+              </div>
+              <div className="mt-3 space-y-3">
+                {(cv.responsibilities ?? []).length === 0 ? (
+                  <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                    No responsibilities yet.
+                  </p>
+                ) : null}
+                {(cv.responsibilities ?? []).map((item) => (
+                  <div key={item.id} className="rounded-xl border bg-card p-4">
+                    <Label htmlFor={`resp-heading-${item.id}`}>Role / project</Label>
+                    <Input
+                      id={`resp-heading-${item.id}`}
+                      value={item.heading}
+                      onChange={(event) => updateResponsibility(item.id, { heading: event.target.value })}
+                      className="mt-1"
+                    />
+                    <Label htmlFor={`resp-bullets-${item.id}`} className="mt-3 block">
+                      Responsibilities
+                    </Label>
+                    <Textarea
+                      id={`resp-bullets-${item.id}`}
+                      value={item.bullets.join("\n")}
+                      onChange={(event) =>
+                        updateResponsibility(item.id, {
+                          bullets: event.target.value.split("\n").filter((line) => line.trim()),
+                        })
+                      }
+                      className="mt-1 min-h-24"
+                      placeholder={"One responsibility per line"}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2 text-destructive"
+                      onClick={() => removeResponsibility(item.id)}
+                    >
+                      <Trash2 className="me-1 h-3.5 w-3.5" /> Remove
                     </Button>
                   </div>
                 ))}

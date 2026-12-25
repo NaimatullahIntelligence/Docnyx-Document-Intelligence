@@ -55,6 +55,7 @@ export const cvDocumentSchema = z.object({
         kind: z.enum([
           "summary",
           "experience",
+          "responsibilities",
           "education",
           "skills",
           "projects",
@@ -73,6 +74,8 @@ export const cvDocumentSchema = z.object({
         id: z.string().min(1),
         role: z.string().max(200),
         company: z.string().max(200),
+        project: z.string().max(240).optional(),
+        client: z.string().max(200).optional(),
         location: z.string().max(200).optional(),
         start: z.string().max(40).optional(),
         end: z.string().max(40).optional(),
@@ -80,6 +83,16 @@ export const cvDocumentSchema = z.object({
       }),
     )
     .max(40),
+  responsibilities: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        heading: z.string().max(300),
+        bullets: z.array(z.string().max(800)).max(24),
+      }),
+    )
+    .max(40)
+    .default([]),
   education: z
     .array(
       z.object({

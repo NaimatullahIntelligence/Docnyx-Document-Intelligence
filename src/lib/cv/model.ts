@@ -52,11 +52,28 @@ export const PERSONAL_FIELD_ORDER: PersonalFieldKey[] = [
 
 export type CvExperienceItem = {
   id: string;
+  /** Designation / job title. */
   role: string;
   company: string;
+  /** Project worked on in this role. */
+  project?: string;
+  /** Client the project was delivered for. */
+  client?: string;
   location?: string;
   start?: string;
   end?: string;
+  /**
+   * Legacy description bullets. Work Experience no longer carries a
+   * description: migration moves these into Roles & Responsibilities.
+   * Kept on the type so old drafts still parse.
+   */
+  bullets: string[];
+};
+
+export type CvResponsibilityItem = {
+  id: string;
+  /** Role / project heading these responsibilities belong to. */
+  heading: string;
   bullets: string[];
 };
 
@@ -100,6 +117,7 @@ export type CvCertificationItem = {
 export type CvSectionKind =
   | "summary"
   | "experience"
+  | "responsibilities"
   | "education"
   | "skills"
   | "projects"
@@ -135,6 +153,7 @@ export type CvDocument = {
   summary: string;
   sections: CvSection[];
   experience: CvExperienceItem[];
+  responsibilities: CvResponsibilityItem[];
   education: CvEducationItem[];
   skills: CvSkillGroup[];
   projects: CvProjectItem[];
@@ -148,6 +167,7 @@ export type CvDocument = {
 export const SECTION_KINDS: { kind: CvSectionKind; label: string }[] = [
   { kind: "summary", label: "Professional summary" },
   { kind: "experience", label: "Work experience" },
+  { kind: "responsibilities", label: "Roles & Responsibilities" },
   { kind: "education", label: "Education" },
   { kind: "skills", label: "Skills" },
   { kind: "projects", label: "Projects" },
@@ -169,6 +189,7 @@ export function createEmptyCv(name = "Untitled CV"): CvDocument {
     sections: [
       { id: crypto.randomUUID(), kind: "summary", title: "Professional summary", visible: true },
       { id: crypto.randomUUID(), kind: "experience", title: "Work experience", visible: true },
+      { id: crypto.randomUUID(), kind: "responsibilities", title: "Roles & Responsibilities", visible: true },
       { id: crypto.randomUUID(), kind: "education", title: "Education", visible: true },
       { id: crypto.randomUUID(), kind: "skills", title: "Skills", visible: true },
       { id: crypto.randomUUID(), kind: "projects", title: "Projects", visible: true },
@@ -177,6 +198,7 @@ export function createEmptyCv(name = "Untitled CV"): CvDocument {
       { id: crypto.randomUUID(), kind: "awards", title: "Awards", visible: false },
     ],
     experience: [],
+    responsibilities: [],
     education: [],
     skills: [],
     projects: [],
@@ -197,7 +219,19 @@ export function createEmptyCv(name = "Untitled CV"): CvDocument {
 export function ensureAllSections(cv: CvDocument): CvDocument {
   const present = new Set(cv.sections.map((section) => section.kind));
   const missing = SECTION_KINDS.filter(({ kind }) => !present.has(kind));
-  if (missing.length === 0) return cv;
+  // Work Experience carries no description: legacy bullets move into the
+  // Roles & Responsibilities section, headed by designation and company,
+  // so no draft content is lost.
+  const legacy = cv.experience.filter((item) => item.bullets?.some((b) => b.trim()));
+  const responsibilities = [
+    ...(cv.responsibilities ?? []),
+    ...legacy.map((item) => ({
+      id: crypto.randomUUID(),
+      heading: [item.role, item.company].filter(Boolean).join(" · "),
+      bullets: item.bullets.filter((b) => b.trim()),
+    })),
+  ];
+  if (missing.length === 0 && legacy.length === 0 && cv.responsibilities) return cv;
   return {
     ...cv,
     sections: [
@@ -210,6 +244,8 @@ export function ensureAllSections(cv: CvDocument): CvDocument {
       })),
     ],
     projects: cv.projects ?? [],
+    responsibilities,
+    experience: cv.experience.map((item) => ({ ...item, bullets: [] })),
   };
 }
 

@@ -41,11 +41,22 @@ function sectionBlocks(cv: CvDocument, kind: CvSectionKind, template: CvTemplate
     case "summary":
       return cv.summary.trim() ? [{ type: "paragraph", text: cv.summary.trim() }] : [];
     case "experience":
+      // Company, Project, Client, Designation, Date — no description;
+      // duties live in Roles & Responsibilities.
       return cv.experience.map((item) => ({
         type: "entry" as const,
         title: item.role,
         subtitle: item.company,
+        detail: [
+          item.project ? `Project: ${item.project}` : "",
+          item.client ? `Client: ${item.client}` : "",
+        ].filter(Boolean).join(" · ") || undefined,
         meta: [dateRange(item.start, item.end), item.location].filter(Boolean).join(" · ") || undefined,
+      }));
+    case "responsibilities":
+      return (cv.responsibilities ?? []).map((item) => ({
+        type: "entry" as const,
+        title: item.heading,
         bullets: item.bullets.filter(Boolean),
       }));
     case "education":

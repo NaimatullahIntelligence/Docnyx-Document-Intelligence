@@ -63,6 +63,7 @@ export type CountryTemplate = {
 export const BASE_HEADINGS: Record<CvSectionKind, string> = {
   summary: "Professional summary",
   experience: "Work experience",
+  responsibilities: "Roles & Responsibilities",
   education: "Education",
   skills: "Skills",
   projects: "Projects",
@@ -76,14 +77,14 @@ export { ARABIC_HEADINGS };
 export const ARABIC_PERSONAL_HEADING = "البيانات الشخصية";
 
 const ORDER = {
-  standard: ["summary", "experience", "education", "skills", "projects", "certifications", "languages", "awards"],
-  us: ["summary", "experience", "skills", "education", "certifications", "projects", "languages", "awards"],
-  gulf: ["summary", "experience", "education", "skills", "languages", "certifications", "projects", "awards"],
-  southAsia: ["summary", "experience", "education", "skills", "projects", "certifications", "languages", "awards"],
-  sea: ["summary", "experience", "education", "skills", "certifications", "projects", "languages", "awards"],
-  africa: ["summary", "experience", "education", "skills", "certifications", "languages", "projects", "awards"],
-  mena: ["summary", "experience", "education", "skills", "languages", "certifications", "projects", "awards"],
-  europe: ["summary", "experience", "education", "skills", "languages", "certifications", "projects", "awards"],
+  standard: ["summary", "experience", "responsibilities", "education", "skills", "projects", "certifications", "languages", "awards"],
+  us: ["summary", "experience", "responsibilities", "skills", "education", "certifications", "projects", "languages", "awards"],
+  gulf: ["summary", "experience", "responsibilities", "education", "skills", "languages", "certifications", "projects", "awards"],
+  southAsia: ["summary", "experience", "responsibilities", "education", "skills", "projects", "certifications", "languages", "awards"],
+  sea: ["summary", "experience", "responsibilities", "education", "skills", "certifications", "projects", "languages", "awards"],
+  africa: ["summary", "experience", "responsibilities", "education", "skills", "certifications", "languages", "projects", "awards"],
+  mena: ["summary", "experience", "responsibilities", "education", "skills", "languages", "certifications", "projects", "awards"],
+  europe: ["summary", "experience", "responsibilities", "education", "skills", "languages", "certifications", "projects", "awards"],
 } satisfies Record<string, CvSectionKind[]>;
 
 const GULF_CODES = new Set(["SA", "QA", "AE", "KW", "OM", "BH"]);
@@ -712,6 +713,7 @@ export function createEmptyCvForCountry(code: string): CvDocument {
       sections: [
         { id: crypto.randomUUID(), kind: "summary", title: BASE_HEADINGS.summary, visible: true },
         { id: crypto.randomUUID(), kind: "experience", title: BASE_HEADINGS.experience, visible: true },
+        { id: crypto.randomUUID(), kind: "responsibilities", title: BASE_HEADINGS.responsibilities, visible: true },
         { id: crypto.randomUUID(), kind: "education", title: BASE_HEADINGS.education, visible: true },
         { id: crypto.randomUUID(), kind: "skills", title: BASE_HEADINGS.skills, visible: true },
         { id: crypto.randomUUID(), kind: "projects", title: BASE_HEADINGS.projects, visible: true },
@@ -720,6 +722,7 @@ export function createEmptyCvForCountry(code: string): CvDocument {
         { id: crypto.randomUUID(), kind: "awards", title: BASE_HEADINGS.awards, visible: true },
       ],
       experience: [],
+      responsibilities: [],
       education: [],
       skills: [],
       projects: [],
@@ -1256,7 +1259,14 @@ export function buildCountrySampleCv(code: string): CvDocument {
     headingLanguage: "en",
     summary: profile.summary,
     sections,
-    experience: profile.experience.map((item) => ({ ...item, id: newId() })),
+    experience: profile.experience.map((item) => ({ ...item, id: newId(), bullets: [] })),
+    responsibilities: profile.experience
+      .filter((item) => item.bullets.length > 0)
+      .map((item) => ({
+        id: newId(),
+        heading: [item.role, item.company].filter(Boolean).join(" · "),
+        bullets: item.bullets,
+      })),
     education: profile.education.map((item) => ({ ...item, id: newId() })),
     skills: profile.skills.map((item) => ({ ...item, id: newId() })),
     projects: [],

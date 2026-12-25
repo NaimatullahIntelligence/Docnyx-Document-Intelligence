@@ -522,3 +522,35 @@ console.log("cv 7I: Arabic rtl headings, empty/sparse exports valid, no undefine
   if (renderCvHtml(emptyProjects).includes("Docnyx Pipeline")) throw new Error("empty projects must not render content");
   console.log(`cv projects: all ${COUNTRY_TEMPLATES.length} country templates complete incl. projects, old-draft migration + render/pdf ok`);
 }
+
+// --- Work Experience fields + Roles & Responsibilities section ---
+{
+  const { applyCountryToCv } = await import("../src/lib/cv/country-templates");
+  const { ensureAllSections } = await import("../src/lib/cv/model");
+  const legacy = {
+    ...createEmptyCv(),
+    contact: { fullName: "Legacy Engineer" },
+    sections: createEmptyCv().sections.filter((s) => s.kind !== "responsibilities"),
+    experience: [{
+      id: "e1", role: "Senior Engineer", company: "Acme Gulf", project: "Docnyx Pipeline",
+      client: "Ministry Client", start: "2022", end: "Present",
+      bullets: ["Led document intake", "Cut processing time"],
+    }],
+    responsibilities: [],
+  };
+  const migrated = ensureAllSections(legacy);
+  if (migrated.experience[0].bullets.length !== 0) throw new Error("experience description must move out");
+  if (!migrated.responsibilities.some((r) => r.bullets.includes("Led document intake"))) throw new Error("legacy bullets must land in responsibilities");
+  if (!migrated.sections.some((s) => s.kind === "responsibilities" && s.visible)) throw new Error("responsibilities section must be added visible");
+  const saudi = applyCountryToCv(migrated, "SA");
+  const html = renderCvHtml(saudi);
+  for (const needle of ["Senior Engineer", "Acme Gulf", "Project: Docnyx Pipeline", "Client: Ministry Client", "Led document intake"]) {
+    if (!html.includes(needle)) throw new Error(`render missing ${needle}`);
+  }
+  if (!/roles &amp; responsibilities|roles & responsibilities/i.test(html)) throw new Error("responsibilities heading missing in render");
+  const arabic = renderCvHtml({ ...saudi, headingLanguage: "ar" as const });
+  if (!arabic.includes("الأدوار والمسؤوليات")) throw new Error("Arabic responsibilities heading missing");
+  const pdf = await exportCv(saudi, "pdf");
+  if (pdf.data.byteLength < 500) throw new Error("responsibilities CV pdf export too small");
+  console.log("cv responsibilities: experience fields Company/Project/Client/Designation/Date, legacy bullets migrated, EN+AR render/pdf ok");
+}
