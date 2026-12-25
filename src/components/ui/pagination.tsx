@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import {
   ChevronLeftIcon,
@@ -7,12 +9,14 @@ import {
 
 import { cn } from "@/lib/utils"
 import { buttonVariants, type Button } from "@/components/ui/button"
+import { useT } from "@/components/i18n/text"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+  const translate = useT()
   return (
     <nav
       role="navigation"
-      aria-label="pagination"
+      aria-label={translate("pagination.ariaPagination")}
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -69,9 +73,10 @@ function PaginationPrevious({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) {
+  const translate = useT()
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      aria-label={translate("pagination.ariaPreviousPage")}
       size="default"
       className={cn("gap-1 px-2.5 sm:ps-2.5", className)}
       {...props}
@@ -86,9 +91,10 @@ function PaginationNext({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) {
+  const translate = useT()
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      aria-label={translate("pagination.ariaNextPage")}
       size="default"
       className={cn("gap-1 px-2.5 sm:pe-2.5", className)}
       {...props}

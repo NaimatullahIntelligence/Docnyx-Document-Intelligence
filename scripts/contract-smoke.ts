@@ -159,3 +159,26 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   }
   console.log(`palette 8I: guides (${GUIDE_INDEX.length}) + saved documents sources, index in sync`);
 }
+
+// --- Ashu v8 chunk 3: aria-label wiring on dictionary keys ---
+{
+  const files = [
+    "src/components/page-header.tsx",
+    "src/app/cv/page.tsx",
+    "src/components/ui/breadcrumb.tsx",
+    "src/components/ui/pagination.tsx",
+  ];
+  const joined = files.map((f) => readFileSync(f, "utf8")).join("\n");
+  for (const key of [
+    "ariaLabels.breadcrumbNav",
+    "pagination.ariaPagination",
+    "pagination.ariaPreviousPage",
+    "pagination.ariaNextPage",
+  ]) {
+    if (!joined.includes(key)) fail(`aria wiring missing ${key}`);
+  }
+  for (const hardcoded of ['aria-label="Breadcrumb"', 'aria-label="breadcrumb"', 'aria-label="pagination"', 'aria-label="Go to previous page"', 'aria-label="Go to next page"']) {
+    if (joined.includes(hardcoded)) fail(`aria hardcoded remains ${hardcoded}`);
+  }
+  console.log("aria v8 chunk3: breadcrumb + pagination labels on dictionary keys");
+}

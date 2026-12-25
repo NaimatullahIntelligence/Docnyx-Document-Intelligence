@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AriaNav } from "@/components/i18n/text";
 
 export type Crumb = { label: string; href?: string };
 
@@ -33,7 +34,7 @@ export function PageShell({
 export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   if (items.length === 0) return null;
   return (
-    <nav aria-label="Breadcrumb" className={className}>
+    <AriaNav labelKey="ariaLabels.breadcrumbNav" className={className}>
       <ol className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
         {items.map((item, index) => {
           const last = index === items.length - 1;
@@ -58,7 +59,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
           );
         })}
       </ol>
-    </nav>
+    </AriaNav>
   );
 }
 

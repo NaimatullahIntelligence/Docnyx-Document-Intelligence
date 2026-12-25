@@ -98,3 +98,17 @@ flagged above for separate review. يرجى now remains only in two
 placeholder-held strings (`email.verify.body`, `system.serverErrorBody`)
 that are not part of the v8 merge set; they change when placeholder keys
 are released, not by inventing copy here.
+
+## Chunk 3 (aria-label wiring)
+
+Static hardcoded `aria-label="..."` in src: 31 → 25. Wired the exact
+dictionary matches: breadcrumb landmarks (page header, CV page, ui
+breadcrumb) on `ariaLabels.breadcrumbNav`, and ui pagination on
+`pagination.ariaPagination` / `ariaPreviousPage` / `ariaNextPage`
+(contract smoke locks this). The remaining 25 have no exact key in the
+v8 merge set (e.g. "Letter type", "Open command palette", "Toggle
+Sidebar", photo-editor Zoom/Brightness) or a different screen-reader
+context ("Contrast" in the photo editor is not the accessibility
+contrast setting; "Primary"/"Mobile" nav landmarks are not the
+"Main navigation" wording) — documented, not force-fit, no Arabic
+invented. They wire when Ashu copy for them is released.

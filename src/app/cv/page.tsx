@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { JsonLd } from "@/components/json-ld";
-import { T } from "@/components/i18n/text";
+import { AriaNav, T } from "@/components/i18n/text";
 import { PAGE_SEO, buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema, webApplicationSchema } from "@/lib/structured-data";
 import { CV_GUIDES, cvGuidePath } from "@/lib/guides/cv-guides";
@@ -107,7 +107,7 @@ export default function CvHubPage() {
           ]),
         ]}
       />
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <AriaNav labelKey="ariaLabels.breadcrumbNav" className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link
           href="/"
           className="rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -116,7 +116,7 @@ export default function CvHubPage() {
         </Link>
         <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
         <span className="text-foreground">CV &amp; career</span>
-      </nav>
+      </AriaNav>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div className="min-w-0">
