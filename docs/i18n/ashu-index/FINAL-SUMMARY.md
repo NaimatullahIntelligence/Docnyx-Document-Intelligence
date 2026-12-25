@@ -82,3 +82,5 @@ Conflict template note: every repo-diff conflict in one flag shape with batch he
 Checksum manifest note: 25 current files hashed; verify before integration, mismatch flagged never fixed; counts unchanged.
 
 Sign-off template note: 9 sections, blank means not checked, Lead sign-off left empty; counts unchanged.
+
+Completeness note: manifest expanded to cover all README deliverables and README rows added for index/source/canonical JSON, per cross-check; counts unchanged.

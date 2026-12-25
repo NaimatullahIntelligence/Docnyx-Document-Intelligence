@@ -90,3 +90,7 @@ Run these against the merged repo dictionary:
 | `CONFLICT-FLAG-TEMPLATE.md` | Repo-diff conflict shape: one flag per key (surface, repo/v8 EN/AR, difference, empty Lead decision), batch header, no silent overwrite |
 | `CHECKSUM-MANIFEST.md` | SHA-256 + byte size for 25 current bundle files; mismatch = flag, never fix; superseded files deliberately absent |
 | `INTEGRATION-SIGNOFF-TEMPLATE.md` | End-of-integration sign-off: manifest result, counts, aliasing, QA A–J per section, open flags, stayed-out list, empty Lead sign-off |
+| `INDEX.md` | Master index: all 2504 keys with status (897 final, 267 placeholder, 1340 draft) |
+| `en.json` + `ar.json` | Source dictionaries, 2504 keys each; generate JSON from these, never from the Markdown table |
+| `duplicate-mapping/CANONICAL-MAPPING-FINAL.json` | Machine-readable Group A alias map (130), beside the `.md` |
+| `BUNDLE-COMPLETENESS-CROSSCHECK.md` | README vs manifest cross-check: gaps flagged, then closed by Lead decision |
