@@ -977,3 +977,16 @@ Documents Intelligence (Documents OS)**, Arabic **ذكاء
 billing test inert, film paused. Master index 2504, merge v8
 879/879, dictionary 1155, auth-ui 26/142, 25 aria-labels, held
 pricing 18 / placeholder 267 / draft 1340, Wave 1 values wired.
+
+## Update 2026-12-25 (Stage 10M): 10K–10L
+
+10K report `9420321`, 10L auth Wave 1 re-audit `573fd07`, this
+refresh. Verified typecheck/full smokes (i18n 1155)/build. Not
+run docker/browser/screen-reader/authenticated/live HTTP/
+Phase 0/production. Decisions unchanged. Locks unchanged:
+**DOCNYX — Documents Intelligence (Documents OS)**, Arabic
+**ذكاء المستندات (نظام تشغيل المستندات)**, top-6, Oracle
+excluded, billing test inert, film paused. Master index 2504,
+merge v8 879/879, dictionary 1155, auth-ui 26/142, 25
+aria-labels, held pricing 18 / placeholder 267 / draft 1340,
+Wave 1 values wired.
