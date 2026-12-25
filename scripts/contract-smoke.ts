@@ -11,6 +11,7 @@ for (const header of [
   "X-Frame-Options",
   "Referrer-Policy",
   "Permissions-Policy",
+  "Content-Security-Policy-Report-Only",
 ]) {
   if (!config.includes(header)) fail(`missing security header: ${header}`);
 }
