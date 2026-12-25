@@ -38,6 +38,9 @@ export function ChatWorkspace() {
   useEffect(() => {
     const payload = consumeChatBridge();
     if (payload) {
+      // One-shot sessionStorage handoff consumed on mount; consuming
+      // during render would not be StrictMode/double-render safe.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFiles((current) => [...current, chatBridgeToFile(payload)]);
       setBridgedFrom(payload.docType ? `${payload.name} (${payload.docType})` : payload.name);
     }

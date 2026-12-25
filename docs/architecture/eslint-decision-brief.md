@@ -157,3 +157,15 @@ Contracts:
 
 Lint now: 4 errors / 0 warnings, all `set-state-in-effect`
 (the flagged four above).
+
+Backlog chunk 8, final (2026-12-26): CV builder preview is
+now `useMemo(() => renderCvHtml(cv, template))` (first paint
+has the preview instead of an empty frame; same output), and
+the saved snapshot is a lazy initializer over the initial
+document, so "initial" keeps its meaning and dirty reporting
+is unchanged. Two narrow `eslint-disable-next-line` remain,
+each with its reason in code: tool workspace pendingFiles and
+chat workspace bridge are one-shot handoffs consumed in an
+effect exactly once; deriving/consuming during render would
+risk double-consumption and is not StrictMode-safe. No blanket
+disables. Lint now: 0 errors / 0 warnings.

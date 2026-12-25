@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -81,12 +81,11 @@ export function CvBuilder({
     const base = initial ?? (initialCountry ? createEmptyCvForCountry(initialCountry) : createEmptyCv());
     return initialTemplateId ? { ...base, templateId: initialTemplateId } : base;
   });
-  const [preview, setPreview] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(initial?.id ?? null);
-  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(() => JSON.stringify(cv));
 
   const template = useMemo(() => resolveTemplate(cv.templateId), [cv.templateId]);
   const countryPack = getCountryPack(cv.country);
@@ -96,15 +95,7 @@ export function CvBuilder({
   const templateExpectsPhoto = template.photo === "left" || template.photo === "right";
   const photoWidthMm = template.photoWidthMm && template.photoWidthMm > 0 ? template.photoWidthMm : 28;
 
-  useEffect(() => {
-    setPreview(renderCvHtml(cv, template));
-  }, [cv, template]);
-
-  useEffect(() => {
-    setSavedSnapshot((current) => current ?? JSON.stringify(cv));
-    // Snapshot the initial document once so we can report unsaved changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const preview = useMemo(() => renderCvHtml(cv, template), [cv, template]);
 
   const dirty = savedSnapshot !== null && JSON.stringify(cv) !== savedSnapshot;
 

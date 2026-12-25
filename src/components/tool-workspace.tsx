@@ -74,6 +74,10 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
 
   useEffect(() => {
     if (pendingFiles.length > 0) {
+      // One-shot handoff: pending files are consumed from the library
+      // store exactly once and the store is cleared below; deriving
+      // during render would risk double-consumption.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFiles((current) => (current.length === 0 ? pendingFiles : current));
       setPendingFiles([]);
     }
