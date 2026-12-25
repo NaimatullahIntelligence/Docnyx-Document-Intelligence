@@ -21,7 +21,7 @@ function decodeImageDataUrl(dataUrl: string): { type: "jpg" | "png"; data: Uint8
 export function safeFileName(name: string): string {
   const base = (name || "cv")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 60);
   return base || "cv";

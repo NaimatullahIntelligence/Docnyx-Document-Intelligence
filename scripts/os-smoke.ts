@@ -13,6 +13,7 @@ import {
 import { buildChunks, extractiveAnswer, retrieve } from "../src/lib/ai/retrieval";
 import { analyzeSheet, analyzeWorkbook, parseSheetFile } from "../src/lib/sheets/analyze";
 import { decodeFiles, sanitizeName } from "../src/lib/server/files";
+import { safeFileName } from "../src/lib/cv/export";
 
 const fail: (message: string) => never = (message) => {
   throw new Error(message);
@@ -284,3 +285,8 @@ try {
 } catch { capThrew = true; }
 if (!capThrew) fail("21 files must exceed the batch cap");
 console.log("batch 7M: Arabic filename kept, traversal stripped, mixed types, 20-file cap");
+
+// --- Stage 7N: Unicode/Arabic sweep regression ---
+if (safeFileName("أحمد السيرة") !== "أحمد-السيرة") fail("Arabic CV filename must survive safeFileName");
+if (safeFileName("John Doe CV") !== "john-doe-cv") fail("English filename slug unchanged");
+console.log("unicode 7N: Arabic CV filename kept, English slug unchanged");

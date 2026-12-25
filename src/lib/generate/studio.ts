@@ -97,7 +97,7 @@ export async function generateDocument(spec: GenerationSpec): Promise<Generation
   const baseName =
     (spec.title || "document")
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 60) || "document";
 
