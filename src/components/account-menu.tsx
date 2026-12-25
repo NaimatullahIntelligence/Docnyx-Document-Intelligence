@@ -28,7 +28,7 @@ export function AccountMenu({ signedIn }: { signedIn: boolean }) {
       className="h-9"
       links={[
         {
-          label: "My Documents",
+          label: t("nav.library"),
           href: "/library",
           icon: <FolderOpen className="h-4 w-4 text-muted-foreground" />,
           visibility: "authenticated",

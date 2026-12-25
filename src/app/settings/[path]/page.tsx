@@ -4,6 +4,7 @@ import { viewPaths } from "@better-auth-ui/core";
 import { Settings } from "@/components/auth/settings/settings";
 import { PageShell } from "@/components/page-header";
 import { auth } from "@/lib/auth";
+import { T } from "@/components/i18n/text";
 
 const SETTINGS_PATHS = new Set<string>(Object.values(viewPaths.settings));
 
@@ -22,7 +23,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ path:
 
   return (
     <PageShell width="narrow">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <h1 className="text-2xl font-semibold tracking-tight"><T k="settings.title" /></h1>
       <div className="mt-8">
         <Settings path={path} />
       </div>

@@ -32,3 +32,31 @@ copy stays unpublished until its gate.
 
 Typecheck, full smokes (i18n 949 keys, contract), and `next build`
 re-run green for this chunk.
+
+## Re-audit 2026-12-25 (Stage 6M, after Priority 1 surfaces)
+
+Wired now from existing dictionary keys, no Arabic invented:
+
+- Billing actions: Upgrade/Downgrade/Cancel plan buttons
+  (`billing.upgrade/downgrade/cancel`).
+- Settings heading (`settings.title`).
+- Account menu "My documents" (`nav.library`); header Sign in /
+  Create account were wired in 6F (`account.signIn/signUp`).
+- Priority 1 surfaces (5X–6G) and duplicate (6I) were built
+  dictionary-first; their remaining hardcoded text is limited
+  to metadata titles and the TEST MODE badge (intentional).
+
+Still hardcoded, awaiting Ashu keys from the growing index
+(30 aria-labels were completed by Ashu; wiring follows the
+reconcile of the latest files):
+
+- 29 `aria-label` attributes outside the auth components
+  (automations, command palette, CV gallery/builder/intelligence,
+  photo editor, document generator, install prompt, library
+  filter, mobile nav, breadcrumb, recent tools, primary nav,
+  tool workspace reset, pagination, sidebar, CV outreach).
+- Documents OS explainer/pipeline copy and tool FAQ text
+  (documented in the 5R audit, unchanged).
+- better-auth-ui internal strings (library-owned).
+
+No string was force-fit to a key with different meaning.

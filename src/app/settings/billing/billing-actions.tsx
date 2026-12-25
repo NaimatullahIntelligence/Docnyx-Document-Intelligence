@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/components/i18n/text";
 import type { PlanId } from "@/lib/billing/plans";
 
 /**
@@ -10,6 +11,7 @@ import type { PlanId } from "@/lib/billing/plans";
  * In test mode these create fake sessions only; no real charge is made.
  */
 export function BillingActions({ currentPlanId }: { currentPlanId: PlanId }) {
+  const t = useT();
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -46,13 +48,13 @@ export function BillingActions({ currentPlanId }: { currentPlanId: PlanId }) {
         {currentPlanId !== "career" ? (
           <Button asChild disabled={busy}>
             <Link href="/settings/billing/checkout?plan=career">
-              {currentPlanId === "free" ? "Upgrade to Career" : "Downgrade to Career"}
+              {`${currentPlanId === "free" ? t("billing.upgrade") : t("billing.downgrade")} — Career`}
             </Link>
           </Button>
         ) : null}
         {currentPlanId !== "pro" ? (
           <Button asChild disabled={busy}>
-            <Link href="/settings/billing/checkout?plan=pro">Upgrade to Pro</Link>
+            <Link href="/settings/billing/checkout?plan=pro">{`${t("billing.upgrade")} — Pro`}</Link>
           </Button>
         ) : null}
         {currentPlanId !== "free" ? (
@@ -61,7 +63,7 @@ export function BillingActions({ currentPlanId }: { currentPlanId: PlanId }) {
             variant="outline"
             onClick={() => setMessage("Cancellation is handled at period end in test mode.")}
           >
-            Cancel plan
+            {t("billing.cancel")}
           </Button>
         ) : null}
       </div>
