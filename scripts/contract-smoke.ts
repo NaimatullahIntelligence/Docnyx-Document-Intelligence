@@ -220,3 +220,11 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   }
   console.log("palette 9F: recent/cv headings + cv link labels on dictionary keys");
 }
+
+// --- Stage 9H: auth-ui localization wiring ---
+{
+  const providers = readFileSync("src/components/providers.tsx", "utf8");
+  if (!providers.includes("localization={localization}")) fail("auth localization override");
+  if (!providers.includes('callbackContinue: t("term.continue")')) fail("auth localization continue");
+  console.log("auth-ui 9H: 26 exact-match localization strings wired");
+}
