@@ -96,3 +96,21 @@ console.log("contract ok: security headers, webhook error codes, billing locks, 
   if (!palette.includes("TOOLS")) throw new Error("palette tools source missing");
   console.log("search 7T: palette empty state, placeholder, Cmd+K, tools source");
 }
+
+// --- Stage 7V: expensive routes rate limited ---
+{
+  const { readFileSync } = await import("node:fs");
+  const expensive = [
+    "src/app/api/convert/route.ts", "src/app/api/chat/route.ts",
+    "src/app/api/batch/route.ts", "src/app/api/ocr/route.ts",
+    "src/app/api/intelligence/route.ts", "src/app/api/os/route.ts",
+    "src/app/api/generate/route.ts", "src/app/api/spreadsheets/route.ts",
+    "src/app/api/cv/parse/route.ts", "src/app/api/cv/ai/route.ts",
+  ];
+  for (const file of expensive) {
+    if (!readFileSync(file, "utf8").includes("enforceRateLimit")) {
+      throw new Error(`${file} missing rate limit`);
+    }
+  }
+  console.log("rate-limit 7V: expensive routes all enforceRateLimit");
+}
