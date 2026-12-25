@@ -142,3 +142,20 @@ if (/price: "\$\d/.test(pricing)) fail("pricing page must not claim unconfirmed 
 const landing = readFileSync("src/app/page.tsx", "utf8");
 if (landing.includes("free and unlimited")) fail("landing unlimited claim");
 console.log("claims 8A: no unconfirmed prices, no unlimited claim");
+
+// --- Stage 8I: palette guides + saved documents sources ---
+{
+  const palette = readFileSync("src/components/command-palette.tsx", "utf8");
+  if (!palette.includes("GUIDE_INDEX")) fail("palette guides source");
+  if (!palette.includes("savedDocuments")) fail("palette saved documents source");
+  if (!palette.includes('t("nav.guides")') || !palette.includes('t("nav.library")'))
+    fail("palette group headings on dictionary keys");
+  const { GUIDE_INDEX } = await import("../src/lib/guides/guide-index");
+  const { CV_GUIDES } = await import("../src/lib/guides/cv-guides");
+  if (GUIDE_INDEX.length !== CV_GUIDES.length) fail("guide index count drift");
+  for (const guide of CV_GUIDES) {
+    const entry = GUIDE_INDEX.find((g: { slug: string }) => g.slug === guide.slug);
+    if (!entry || entry.title !== guide.title) fail(`guide index drift ${guide.slug}`);
+  }
+  console.log(`palette 8I: guides (${GUIDE_INDEX.length}) + saved documents sources, index in sync`);
+}

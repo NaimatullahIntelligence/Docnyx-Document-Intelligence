@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Clock3, FileText, Search, Sparkles, Wrench } from "lucide-react";
+import { BookOpen, Clock3, FileText, Search, Sparkles, Wrench } from "lucide-react";
+import { useSession } from "@better-auth-ui/react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -19,6 +20,9 @@ import { useT } from "@/components/i18n/text";
 import { useCommandPalette } from "@/lib/command-palette-store";
 import { usePersonalization } from "@/lib/personalization";
 import { CATEGORY_LABELS, TOOLS, TOOLS_BY_SLUG } from "@/lib/tools/catalog";
+import { GUIDE_INDEX } from "@/lib/guides/guide-index";
+import { authClient } from "@/lib/auth-client";
+import { useLibrary } from "@/lib/store";
 
 const CV_LINKS: { href: string; label: string; keywords: string }[] = [
   { href: "/cv", label: "CV & career overview", keywords: "resume career" },
@@ -39,6 +43,46 @@ export function CommandPalette() {
   const t = useT();
   const { open, setOpen } = useCommandPalette();
   const recents = usePersonalization((state) => state.recents);
+  const localDocuments = useLibrary((state) => state.entries);
+  const { data: session } = useSession(authClient);
+  const [remoteDocuments, setRemoteDocuments] = useState<
+    { id: string; name: string; toolLabel: string }[]
+  >([]);
+
+  // Saved documents source (Stage 8I): remote documents load
+  // when the palette opens for a signed-in user; local library
+  // entries are always available. Failures stay silent here —
+  // the library page owns error reporting.
+  useEffect(() => {
+    if (!open || !session?.user) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/documents");
+        const data = (await res.json()) as {
+          ok: boolean;
+          documents?: { id: string; name: string; toolLabel: string }[];
+        };
+        if (!cancelled && data.ok) setRemoteDocuments(data.documents ?? []);
+      } catch {
+        // palette stays usable with local entries only
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, session?.user]);
+
+  const savedDocuments = useMemo(() => {
+    const seen = new Set<string>();
+    const merged: { id: string; name: string; toolLabel: string }[] = [];
+    for (const doc of [...remoteDocuments, ...localDocuments]) {
+      if (seen.has(doc.id)) continue;
+      seen.add(doc.id);
+      merged.push({ id: doc.id, name: doc.name, toolLabel: doc.toolLabel });
+    }
+    return merged.slice(0, 30);
+  }, [remoteDocuments, localDocuments]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -154,6 +198,42 @@ export function CommandPalette() {
             </CommandItem>
           ))}
         </CommandGroup>
+
+        <CommandSeparator />
+
+        <CommandGroup heading={t("nav.guides")}>
+          {GUIDE_INDEX.map((guide) => (
+            <CommandItem
+              key={`guide-${guide.slug}`}
+              value={`${guide.title} ${guide.arabicTitle} ${guide.slug}`}
+              onSelect={() => go(`/guides/cv/${guide.slug}`)}
+            >
+              <BookOpen />
+              <span className="truncate">{guide.title}</span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+
+        {savedDocuments.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading={t("nav.library")}>
+              {savedDocuments.map((doc) => (
+                <CommandItem
+                  key={`doc-${doc.id}`}
+                  value={`${doc.name} ${doc.toolLabel}`}
+                  onSelect={() => go(`/library/${doc.id}`)}
+                >
+                  <FileText />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate">{doc.name}</span>
+                    <span className="truncate text-2xs text-muted-foreground">{doc.toolLabel}</span>
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </>
+        )}
 
         <CommandSeparator />
 

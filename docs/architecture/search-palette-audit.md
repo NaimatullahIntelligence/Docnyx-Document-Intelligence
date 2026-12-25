@@ -16,3 +16,16 @@ needs Ashu copy/index reconcile first.
 
 Contract smoke (7T): empty-state + placeholder keys,
 Cmd/Ctrl+K, tools source present.
+
+## Update (Stage 8I): guides + saved documents sources
+
+Guides source added via lightweight `guide-index.ts`
+(slug/title/Arabic title, contract smoke locks it in sync
+with CV_GUIDES; full prose stays out of palette bundle).
+Saved documents source: remote `/api/documents` fetched
+when palette opens for signed-in user + local library
+entries, deduped, capped 30, links to `/library/[id]`.
+Group headings on existing dictionary keys
+(`nav.guides`, `nav.library`); no Arabic invented —
+Arabic guide titles come from the guides' own data.
+Remaining gap: tool labels/keywords English.
