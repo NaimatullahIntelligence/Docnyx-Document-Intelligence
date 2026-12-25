@@ -32,6 +32,7 @@
 - [`dependency-audit.md`](dependency-audit.md)
 - [`env-vars-audit.md`](env-vars-audit.md)
 - [`logging-health-audit.md`](logging-health-audit.md)
+- [`upload-security-audit.md`](upload-security-audit.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference

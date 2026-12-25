@@ -13,6 +13,7 @@ export type DecodedFile = {
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 export const MAX_TOTAL_BYTES = 60 * 1024 * 1024;
+export const MAX_FILES = 20;
 
 export function sanitizeName(name: string): string {
   const base = path.basename(name || "file").replace(/[^\w.\- ]+/g, "_").trim();
@@ -36,10 +37,18 @@ export function detectMime(data: Uint8Array, name: string): string {
 
 export function decodeFiles(files: IncomingFile[] | undefined): DecodedFile[] {
   if (!files || files.length === 0) throw new Error("No file was received.");
+  if (files.length > MAX_FILES) {
+    throw new Error(`Too many files: the limit is ${MAX_FILES} per request.`);
+  }
   const decoded: DecodedFile[] = [];
   let total = 0;
 
   for (const file of files) {
+    // Reject oversized payloads before allocating the decoded buffer:
+    // base64 expands data by ~4/3, so length bounds the decoded size.
+    if (typeof file.data !== "string" || file.data.length > Math.ceil(MAX_FILE_BYTES * 1.4)) {
+      throw new Error(`${file.name}: exceeds the ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB per-file limit.`);
+    }
     const buffer = Buffer.from(file.data, "base64");
     if (buffer.byteLength === 0) throw new Error(`${file.name}: the file is empty.`);
     if (buffer.byteLength > MAX_FILE_BYTES) {
