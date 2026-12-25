@@ -40,6 +40,7 @@ Master index reconciliation: 879 merge set + 18 pricing hold + 267 placeholder +
 | `duplicate-mapping/CANONICAL-MAPPING-FINAL.md` + `.json` | Final canonical mapping: Group A 130 alias to canonical, zero wording change; Groups B-E 50 context keys stay separate | For Chaandni at reconcile; aliasing happens in the repo, v8 stays 879 here |
 | `decision-checklist/DECISION-IMPACT-TRACKER.md` | Per decision (Wave 1-5, OCR, draft groups): keys that open, files updated, count movement, release check | For Chaandni so release starts immediately when an answer arrives; no option chosen |
 | `GLOSSARY-FINAL.md` | Final glossary in one place: 22 term.* keys plus settled variants EN/AR, each with its source decision | For Chaandni; no term changed, new synonym needs a Lead decision |
+| `EMAIL-COPY-RELEASE-READINESS.md` | 20 email.* keys: wording ready, held by Wave 1 expiry, Wave 2 sender/links/support, Wave 5 receipt; two release-day wording checks | Lead decision: both checks unify at release with changelog, no change now |
 | `FORMAT-GUIDE.md` | Date, number, currency, plural and bidi-isolation rules for EN/AR | Apply in formatters when wiring runtime values |
 | `CHANGELOG-V3.md` | The 11 keys changed from v2 to v3 (approved terminology unifications), old/new EN and AR | Audit trail |
 | `CHANGELOG-V4.md` | The 7 keys changed from v3 to v4 (approved aria-label fixes), old/new EN and AR | Audit trail |
