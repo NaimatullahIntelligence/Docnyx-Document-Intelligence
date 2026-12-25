@@ -9,6 +9,7 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { DirectionProvider } from "@/components/direction";
 import { Toaster } from "@/components/ui/sonner";
 import { authClient } from "@/lib/auth-client";
+import { PASSWORD_MIN_LENGTH } from "@/lib/product-facts";
 import { useT } from "@/components/i18n/text";
 import { getQueryClient } from "@/lib/query-client";
 
@@ -54,7 +55,7 @@ function AuthWithLocalization({ children }: { children: ReactNode }) {
     <AuthProvider
       authClient={authClient}
       redirectTo="/library"
-      emailAndPassword={{ requireEmailVerification: false }}
+      emailAndPassword={{ requireEmailVerification: false, minPasswordLength: PASSWORD_MIN_LENGTH }}
       localization={localization}
       navigate={({ to, replace }) => {
         if (replace) {

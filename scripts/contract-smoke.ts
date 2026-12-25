@@ -228,3 +228,27 @@ console.log("claims 8A: no unconfirmed prices, no unlimited claim");
   if (!providers.includes('callbackContinue: t("term.continue")')) fail("auth localization continue");
   console.log("auth-ui 9H: 26 exact-match localization strings wired");
 }
+
+// --- Wave 1 approved values ---
+{
+  const facts = readFileSync("src/lib/product-facts.ts", "utf8");
+  for (const s of [
+    "PASSWORD_MIN_LENGTH = 10",
+    "EMAIL_VERIFICATION_EXPIRY_SECONDS = 60 * 60 * 24",
+    "PASSWORD_RESET_EXPIRY_SECONDS = 60 * 60",
+    "MAX_UPLOAD_FILE_MB = 25",
+    "MAX_UPLOAD_TOTAL_MB = 60",
+    '"PDF", "JPG", "PNG", "TXT", "DOCX", "XLSX"',
+  ]) {
+    if (!facts.includes(s)) fail(`wave1 fact ${s}`);
+  }
+  const auth = readFileSync("src/lib/auth.ts", "utf8");
+  for (const s of [
+    "minPasswordLength: PASSWORD_MIN_LENGTH",
+    "resetPasswordTokenExpiresIn: PASSWORD_RESET_EXPIRY_SECONDS",
+    "expiresIn: EMAIL_VERIFICATION_EXPIRY_SECONDS",
+  ]) {
+    if (!auth.includes(s)) fail(`wave1 auth ${s}`);
+  }
+  console.log("wave1: approved values wired (password 10, verify 24h, reset 1h, 25/60MB, formats)");
+}

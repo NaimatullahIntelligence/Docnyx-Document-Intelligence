@@ -1,4 +1,5 @@
 import path from "node:path";
+import { MAX_UPLOAD_FILE_MB, MAX_UPLOAD_TOTAL_MB } from "../product-facts";
 
 export type IncomingFile = {
   name: string;
@@ -11,8 +12,8 @@ export type DecodedFile = {
   mime: string;
 };
 
-export const MAX_FILE_BYTES = 25 * 1024 * 1024;
-export const MAX_TOTAL_BYTES = 60 * 1024 * 1024;
+export const MAX_FILE_BYTES = MAX_UPLOAD_FILE_MB * 1024 * 1024;
+export const MAX_TOTAL_BYTES = MAX_UPLOAD_TOTAL_MB * 1024 * 1024;
 export const MAX_FILES = 20;
 
 export function sanitizeName(name: string): string {

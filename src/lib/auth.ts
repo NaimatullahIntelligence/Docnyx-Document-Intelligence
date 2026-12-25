@@ -3,6 +3,11 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db, schema } from "@/lib/db";
 import { mailConfigured, sendMail } from "./server/mailer";
+import {
+  EMAIL_VERIFICATION_EXPIRY_SECONDS,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_RESET_EXPIRY_SECONDS,
+} from "./product-facts";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -53,6 +58,8 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: PASSWORD_MIN_LENGTH,
+    resetPasswordTokenExpiresIn: PASSWORD_RESET_EXPIRY_SECONDS,
     requireEmailVerification: emailReady,
     sendResetPassword: async ({ user, url }) => {
       await sendMail({
@@ -63,6 +70,7 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
+    expiresIn: EMAIL_VERIFICATION_EXPIRY_SECONDS,
     sendOnSignUp: emailReady,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
