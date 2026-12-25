@@ -43,6 +43,7 @@ Master index reconciliation: 879 merge set + 18 pricing hold + 267 placeholder +
 | `EMAIL-COPY-RELEASE-READINESS.md` | 20 email.* keys: wording ready, held by Wave 1 expiry, Wave 2 sender/links/support, Wave 5 receipt; two release-day wording checks | Lead decision: both checks unify at release with changelog, no change now |
 | `PLACEHOLDER-TONE-AUDIT.md` | 267 placeholder keys tone-checked; 3 release-day unifications (2 يرجى keys, verify button), role-based patterns kept | Lead decision: all 3 unify at release with changelog; FAQ حد الاستخدام question stays; no change now |
 | `DRAFT-TONE-AUDIT.md` | 1340 draft keys tone-checked; no يرجى/dialect/blame; 56 topic_label keys to التصنيف at release | Lead decision: unify on ships-marked surfaces with changelog; no change now |
+| `RELEASE-DAY-UNIFICATION-REGISTER.md` | All owed Lead-decided release unifications: 3 placeholder keys + 56 draft topic_label keys, with wave/surface and decision source | Apply in the same release as each key, changelog old/new, strike applied rows |
 | `FORMAT-GUIDE.md` | Date, number, currency, plural and bidi-isolation rules for EN/AR | Apply in formatters when wiring runtime values |
 | `CHANGELOG-V3.md` | The 11 keys changed from v2 to v3 (approved terminology unifications), old/new EN and AR | Audit trail |
 | `CHANGELOG-V4.md` | The 7 keys changed from v3 to v4 (approved aria-label fixes), old/new EN and AR | Audit trail |
