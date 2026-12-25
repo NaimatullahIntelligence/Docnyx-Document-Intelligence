@@ -8,12 +8,12 @@ Exact name lock: **DOCNYX — Documents Intelligence (Documents OS)**, without a
 
 | Set | Keys | Status |
 | --- | --- | --- |
-| Merge set v7 (`en.v7.json` / `ar.v7.json`) | 879 | Merge into the repo dictionary now |
+| Merge set v8 (`en.v8.json` / `ar.v8.json`) | 879 | Merge into the repo dictionary now |
 | Pricing hold (`PRICING-HOLD.md`) | 18 | Held until pricing is decided |
 | Placeholder (`EXCLUSIONS.md`, `DECISION-CHECKLIST.md`) | 267 | Held; 156 need only runtime values, the rest wait on decisions |
 | Draft (`EXCLUSIONS.md`, `DECISION-CHECKLIST.md`) | 1340 | Held; feature/content skeletons waiting on decisions |
 
-879 + 18 + 267 + 1340 = 2504. Superseded merge files (v2–v6, final, revised) are listed in `README.md`; do not merge from them.
+879 + 18 + 267 + 1340 = 2504. Superseded merge files (v2–v7, final, revised) are listed in `README.md`; do not merge from them.
 
 ## How v7 was reached
 
@@ -25,13 +25,14 @@ Each step was audited, approved by Lead, applied as only the approved keys, and 
 4. v5 — 2 capitalisation fixes (`PUNCTUATION-AUDIT.md`, `CHANGELOG-V5.md`).
 5. v6 — 11 Arabic tone keys, يرجى removed (`ARABIC-TONE-AUDIT.md`, `CHANGELOG-V6.md`).
 6. v7 — 1 English tone key (`ENGLISH-TONE-AUDIT.md`, `CHANGELOG-V7.md`).
+7. v8 — 3 Lead-flag keys (`LEAD-FLAGS-PROPOSALS.md`, `CHANGELOG-V8.md`); landmark kept, draft pagination fixed outside the merge set.
 
 Also final: `LENGTH-AUDIT.md` (truncation risk low; wording stays, wrapping allowed) and `BIDI-AUDIT.md` (placeholder strings correct; isolate inserted values at runtime).
 
 ## Integration order
 
-1. Merge `en.v7.json` and `ar.v7.json` (879 keys each). Where the repo already has a key with different wording, flag it; do not silently overwrite.
-2. Confirm changed keys landed exactly per `CHANGELOG-V2.md` through `CHANGELOG-V7.md`.
+1. Merge `en.v8.json` and `ar.v8.json` (879 keys each). Where the repo already has a key with different wording, flag it; do not silently overwrite.
+2. Confirm changed keys landed exactly per `CHANGELOG-V2.md` through `CHANGELOG-V8.md`.
 3. Hold out the 18 pricing, 267 placeholder and 1340 draft keys.
 4. Canonical mapping (`DUPLICATE-MAPPING.md`, `canonical-mapping.json`) only for aliases Chaandni/Lead approve; keep aria-label aliases separate where screen-reader context differs; nothing is deleted by the mapping.
 5. When placeholder keys are released, wire runtime values per `FORMAT-GUIDE.md`, isolate each inserted value per `BIDI-AUDIT.md`, and let buttons/headings wrap per `LENGTH-AUDIT.md`.
@@ -39,7 +40,7 @@ Also final: `LENGTH-AUDIT.md` (truncation risk low; wording stays, wrapping allo
 
 ## Verification steps after merge
 
-1. EN and AR each contain the 879 v7 keys, identical key sets; no excluded or pricing-hold key present from this bundle.
+1. EN and AR each contain the 879 v8 keys, identical key sets; no excluded or pricing-hold key present from this bundle.
 2. No merged string contains a `{placeholder}` token.
 3. Name lock exact, no full stop as part of the name; Arabic name where the full Arabic name is used.
 4. لوحة التحكم everywhere; لوحة المعلومات nowhere. يرجى nowhere in the merge set.
