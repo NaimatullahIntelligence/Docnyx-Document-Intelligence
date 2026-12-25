@@ -154,8 +154,8 @@ export async function compressPdf(bytes: Uint8Array, level: CompressLevel): Prom
     // pdf-lib's JPEG embedder ignores byteOffset; pooled Buffers
     // (small renders) must be copied to a fresh Uint8Array first.
     const image = await out.embedJpg(Uint8Array.from(page.buffer));
-    const pdfPage = out.addPage([page.width, page.height]);
-    pdfPage.drawImage(image, { x: 0, y: 0, width: page.width, height: page.height });
+    const pdfPage = out.addPage([page.width / 2, page.height / 2]);
+    pdfPage.drawImage(image, { x: 0, y: 0, width: page.width / 2, height: page.height / 2 });
   }
   return out.save({ useObjectStreams: true });
 }
@@ -448,5 +448,24 @@ export async function repairPdf(bytes: Uint8Array): Promise<Uint8Array> {
   const out = await PDFDocument.create();
   const pages = await out.copyPages(doc, doc.getPageIndices());
   for (const page of pages) out.addPage(page);
+  return out.save({ useObjectStreams: true });
+}
+
+/**
+ * Convert a PDF to grayscale by rendering each page and re-embedding it
+ * as a grayscale image. Honest limit: text becomes an image (no longer
+ * selectable/searchable) — the tool copy and warning say so.
+ */
+export async function grayscalePdf(bytes: Uint8Array): Promise<Uint8Array> {
+  const { default: sharp } = await import("sharp");
+  const rendered = await renderPdfPages(bytes, { scale: 2 });
+  if (rendered.length === 0) throw new PdfError("This PDF has no pages to convert.", "empty");
+  const out = await PDFDocument.create();
+  for (const page of rendered) {
+    const gray = await sharp(page.buffer).grayscale().png().toBuffer();
+    const image = await out.embedPng(Uint8Array.from(gray));
+    const pdfPage = out.addPage([page.width, page.height]);
+    pdfPage.drawImage(image, { x: 0, y: 0, width: page.width, height: page.height });
+  }
   return out.save({ useObjectStreams: true });
 }

@@ -74,3 +74,38 @@ export async function editPdfText(
   }
   return { data: await doc.save({ useObjectStreams: true }), replacements };
 }
+
+/**
+ * Cover every occurrence of the given text with a black box.
+ * Visual cover only — the underlying glyphs remain in the file, so this
+ * is NOT secure redaction and the tool copy/warning say so plainly.
+ */
+export async function redactPdfText(
+  bytes: Uint8Array,
+  find: string,
+): Promise<{ data: Uint8Array; redactions: number }> {
+  if (!find.trim()) throw new PdfError("Type the text you want to cover.", "bad_edit");
+  const extracted = await extractPdf(bytes);
+  const doc = await PDFDocument.load(Buffer.from(bytes), { ignoreEncryption: false, updateMetadata: false });
+  let redactions = 0;
+  for (const extractedPage of extracted.pages) {
+    const page = doc.getPage(extractedPage.number - 1);
+    for (const line of extractedPage.lines) {
+      for (const item of line.items) {
+        if (!item.text.includes(find)) continue;
+        page.drawRectangle({
+          x: item.x - 1,
+          y: item.y - item.fontSize * 0.25,
+          width: item.width + 2,
+          height: item.fontSize * 1.35,
+          color: rgb(0, 0, 0),
+        });
+        redactions += item.text.split(find).length - 1;
+      }
+    }
+  }
+  if (redactions === 0) {
+    throw new PdfError(`"${find.slice(0, 60)}" was not found as text in this PDF. Scanned/image PDFs need OCR first.`, "not_found");
+  }
+  return { data: await doc.save({ useObjectStreams: true }), redactions };
+}

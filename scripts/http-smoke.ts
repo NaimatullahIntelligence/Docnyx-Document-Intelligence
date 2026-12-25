@@ -139,6 +139,10 @@ if (process.env.DOCNYX_RATE_LIMIT_TEST === "1") {
   check("convert repairPdf 200 %PDF output", repaired.status === 200 && magic((repaired.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(repaired.status));
   const flattenNoFields = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "flattenPdf", files: [{ name: "merged.pdf", data: mergedData }], options: {} }) });
   check("convert flattenPdf no-fields rejected 422", flattenNoFields.status === 422, String(flattenNoFields.status));
+  const redacted = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "redactPdfText", files: [{ name: "letter.pdf", data: letter.data }], options: { find: "alex@example.com" } }) });
+  check("convert redactPdfText 200 %PDF output", redacted.status === 200 && magic((redacted.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(redacted.status));
+  const gray = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "grayscalePdf", files: [{ name: "letter.pdf", data: letter.data }], options: {} }) });
+  check("convert grayscalePdf 200 %PDF output", gray.status === 200 && magic((gray.json?.files as { data: string }[] | undefined)?.[0]?.data ?? "").startsWith("%PDF"), String(gray.status));
   const sheet = await req("/api/spreadsheets", {
     method: "POST",
     headers: { "content-type": "application/json" },

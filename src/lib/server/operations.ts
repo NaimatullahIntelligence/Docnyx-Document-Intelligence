@@ -1,5 +1,5 @@
 import { extractPdf } from "@/lib/pdf/extract";
-import { editPdfText } from "@/lib/pdf/edit";
+import { editPdfText, redactPdfText } from "@/lib/pdf/edit";
 import { renderPdfPages } from "@/lib/pdf/render";
 import { pdfToDocx, pdfToHtml } from "@/lib/pdf/docx";
 import { pdfToWorkbook, textToCsv } from "@/lib/pdf/xlsx";
@@ -14,6 +14,7 @@ import {
   extractPages,
   fillPdfForm,
   flattenPdf,
+  grayscalePdf,
   imagesToPdf,
   mergePdfs,
   parsePageRange,
@@ -390,6 +391,19 @@ async function executeOperation(
     case "repairPdf": {
       const pdf = await repairPdf(files[0].data);
       outputs.push({ name: "docnyx-repaired.pdf", mime: "application/pdf", data: base64(pdf) });
+      break;
+    }
+    case "redactPdfText": {
+      const redacted = await redactPdfText(files[0].data, optStr(options, "find"));
+      outputs.push({ name: "docnyx-redacted.pdf", mime: "application/pdf", data: base64(redacted.data) });
+      meta = { redactions: redacted.redactions };
+      warnings.push("Visual cover only: the covered text remains in the file and can be extracted. This is not secure redaction.");
+      break;
+    }
+    case "grayscalePdf": {
+      const pdf = await grayscalePdf(files[0].data);
+      outputs.push({ name: "docnyx-grayscale.pdf", mime: "application/pdf", data: base64(pdf) });
+      warnings.push("Pages were rendered as grayscale images; text is no longer selectable or searchable.");
       break;
     }
     default:
