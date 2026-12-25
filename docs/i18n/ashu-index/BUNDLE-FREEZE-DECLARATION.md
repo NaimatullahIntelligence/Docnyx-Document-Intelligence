@@ -1,6 +1,6 @@
 # Bundle freeze declaration — DOCNYX — Documents Intelligence (Documents OS)
 
-The integration bundle is **frozen** at the 62-row checksum manifest set listed below. Nothing published. Film paused.
+The integration bundle is **frozen** at the 63-row checksum manifest set listed below. Nothing published. Film paused.
 
 Counts at freeze: merge v8 879, pricing hold 18, placeholder 267, draft 1340. Master index 2504 (897 final). Billing test mode, no live charges.
 
@@ -21,7 +21,7 @@ Counts at freeze: merge v8 879, pricing hold 18, placeholder 267, draft 1340. Ma
 - The manifest row set, the README rows, or the counts, silently or as a side effect.
 - Test-mode wording, pricing/privacy/launch claims, and the exact name lock: DOCNYX — Documents Intelligence (Documents OS), no full stop.
 
-## Frozen set — 62 files
+## Frozen set — 63 files
 
 1. `integration-v8/en.v8.json`
 2. `integration-v8/ar.v8.json`
@@ -85,5 +85,6 @@ Counts at freeze: merge v8 879, pricing hold 18, placeholder 267, draft 1340. Ma
 60. `flags-resolution/FLAGS-RESOLUTION.md`
 61. `INTERNAL-REFERENCE-INTEGRITY-CHECK.md`
 62. `CHAANDNI-START-HERE.md`
+63. `BUNDLE-FREEZE-DECLARATION.md` (this declaration; adding it was the last pre-freeze bundle change)
 
 Plus the two self-files that cannot list themselves: `integration-bundle/README.md` and `CHECKSUM-MANIFEST.md`. README and manifest differ only on those two; zero gap.

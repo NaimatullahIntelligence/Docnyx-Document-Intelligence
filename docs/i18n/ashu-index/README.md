@@ -88,10 +88,11 @@ Run these against the merged repo dictionary:
 10. Full post-merge pass: run `QA-CHECKLIST.md` sections A–J; every check has an expected result, and any failure is flagged with key and expected vs actual.
 11. Placeholder release: follow `PLACEHOLDER-RELEASE-SEQUENCING.md` waves as decisions land; privacy (Wave 4) and pricing/provider (Wave 5) gates last.
 | `CONFLICT-FLAG-TEMPLATE.md` | Repo-diff conflict shape: one flag per key (surface, repo/v8 EN/AR, difference, empty Lead decision), batch header, no silent overwrite |
-| `CHECKSUM-MANIFEST.md` | SHA-256 + byte size for 62 current bundle files; mismatch = flag, never fix; superseded files deliberately absent |
+| `CHECKSUM-MANIFEST.md` | SHA-256 + byte size for 63 current bundle files; mismatch = flag, never fix; superseded files deliberately absent |
 | `STALE-REFERENCE-SWEEP.md` | Stale-reference sweep record; three 25-file references corrected to current count |
 | `INTERNAL-REFERENCE-INTEGRITY-CHECK.md` | Internal reference integrity check record; HANDOFF superseded banner applied |
 | `CHAANDNI-START-HERE.md` | Chaandni start-here one-page: 9 steps in order with stop/flag conditions |
+| `BUNDLE-FREEZE-DECLARATION.md` | Bundle frozen at the 63-row manifest set; opens only by Lead order or decided Chaandni conflict flag | Hash refresh only under freeze; records filled with actuals |
 | `flags-resolution/FLAGS-RESOLUTION.md` | Pricing-hold decision record, dashboard unify, tagline proposals |
 | `INTEGRATION-SIGNOFF-TEMPLATE.md` | End-of-integration sign-off: manifest result, counts, aliasing, QA A–J per section, open flags, stayed-out list, empty Lead sign-off |
 | `INDEX.md` | Master index: all 2504 keys with status (897 final, 267 placeholder, 1340 draft) |
