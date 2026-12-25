@@ -48,3 +48,5 @@ Also final: `LENGTH-AUDIT.md` (truncation risk low; wording stays, wrapping allo
 6. No pricing claim and no privacy/retention claim beyond the approved locks; merged billing copy keeps test-mode, no-real-charge wording.
 7. If canonical mapping was applied: only Group A 130 aliases applied, Groups B–E 50 separate; every alias resolves to its canonical key, no self-maps, no alias points outside the merged set.
 8. Run `QA-CHECKLIST.md` sections A–J as the full post-merge pass; each check states its expected result.
+
+Stage 5R note: `STAGE5R-DRAFT-ARIA-READINESS.md` covers the 15 draft command-palette/photo-editor aria labels and their release conditions; the neutral selected-announcement wording is applied in draft only, merge set v8 untouched.

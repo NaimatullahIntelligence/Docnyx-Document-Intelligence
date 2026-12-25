@@ -1825,7 +1825,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `term.receipt` | Receipt | إيصال | final |
 | `term.plan` | Plan | خطة | final |
 | `term.upgrade` | Upgrade | ترقية | final |
-| `term.limit` | Limit | حد الاستخدام | final |
+| `term.limit` | Limit | حد المستندات | final |
 | `term.workspace` | Workspace | مساحة العمل | final |
 | `term.cv` | CV | السيرة الذاتية | final |
 | `term.template` | Template | قالب | final |
@@ -1837,7 +1837,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `term.translate` | Translate | ترجمة | final |
 | `term.test_mode` | Test mode | وضع الاختبار | final |
 | `billing.current_plan` | Current plan | الخطة الحالية | final |
-| `billing.your_usage` | Your usage | استخدامك الحالي | final |
+| `billing.your_usage` | Your usage | استخدامك | final |
 | `billing.usage_count` | {used} / {limit} documents used | المستندات المستخدمة: {used} / {limit} | placeholder |
 | `billing.upgrade_to_plan` | Upgrade to {plan} | الترقية إلى {plan} | placeholder |
 | `billing.price_per_month` | {price} per month | {price} شهريًا | placeholder |
@@ -1850,7 +1850,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `billing.limit_reached_title` | You've reached your document limit. | لقد وصلت إلى حد المستندات. | final |
 | `billing.limit_reached_body` | Upgrade to {plan} to keep working, or wait until {date} when your limit resets. | قم بالترقية إلى {plan} لمواصلة العمل، أو انتظر حتى {date} عندما يُعاد تعيين الحد الخاص بك. | placeholder |
 | `billing.payment_success` | Payment successful. Thank you — your {plan} plan is now active. | تم الدفع بنجاح. شكرًا لك — خطة {plan} مفعّلة الآن. | placeholder |
-| `billing.payment_failure` | We couldn't complete your payment. Please check your details and try again. | تعذّر إتمام عملية الدفع. يرجى التحقق من البيانات والمحاولة مرة أخرى. | final |
+| `billing.payment_failure` | We couldn't complete your payment. Please check your details and try again. | تعذّر إتمام عملية الدفع. تحقق من البيانات وحاول مرة أخرى. | final |
 | `billing.plan_unchanged` | Your plan has not changed. | لم تتغير خطتك. | final |
 | `billing.test_mode_notice` | Test mode: no real charge will be made. | وضع الاختبار: لن يتم خصم أي مبلغ حقيقي. | final |
 | `invoice.title` | Invoice | فاتورة | final |
@@ -1868,7 +1868,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `invoice.status_pending` | Pending | قيد الانتظار | final |
 | `invoice.status_payment_failed` | Payment failed | فشل الدفع | final |
 | `invoice.status_unpaid` | Unpaid | غير مدفوعة | final |
-| `message.loading_upload` | Uploading your file… | جارٍ رفع الملف… | final |
+| `message.loading_upload` | Uploading your file… | جارٍ رفع ملفك… | final |
 | `message.loading_processing` | Processing your document… | جارٍ معالجة المستند… | final |
 | `message.loading_extracting` | Extracting text… | جارٍ استخراج النص… | final |
 | `message.loading_almost_done` | Almost done… | أوشك على الانتهاء… | final |
@@ -1876,13 +1876,13 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `message.empty_search` | No matching results. Try a different search. | لا توجد نتائج مطابقة. جرّب بحثًا مختلفًا. | final |
 | `message.empty_invoices` | No invoices yet. | لا توجد فواتير بعد. | final |
 | `message.error_file_too_large` | This file is too large. The maximum size is {max_size}. | حجم هذا الملف كبير جدًا. الحد الأقصى هو {max_size}. | placeholder |
-| `message.error_unsupported_format` | This file format isn't supported yet. Please try a different file. | صيغة هذا الملف غير مدعومة بعد. يرجى تجربة ملف آخر. | final |
-| `message.error_upload_failed` | The upload didn't finish. Please try again. | لم يكتمل الرفع. يرجى المحاولة مرة أخرى. | final |
+| `message.error_unsupported_format` | This file format isn't supported yet. Please try a different file. | صيغة هذا الملف غير مدعومة بعد. جرّب ملفًا آخر. | final |
+| `message.error_upload_failed` | The upload didn't finish. Please try again. | لم يكتمل الرفع. حاول مرة أخرى. | final |
 | `message.error_processing_failed` | We couldn't process this document. It may be damaged or password-protected. | تعذّرت معالجة هذا المستند. قد يكون تالفًا أو محميًا بكلمة مرور. | final |
-| `message.warning_text_accuracy` | The extracted text may not be fully accurate. Please review it before use. | قد لا يكون النص المستخرج دقيقًا بالكامل. يرجى مراجعته قبل الاستخدام. | final |
+| `message.warning_text_accuracy` | The extracted text may not be fully accurate. Please review it before use. | قد لا يكون النص المستخرج دقيقًا بالكامل. راجعه قبل الاستخدام. | final |
 | `message.error_connection` | Connection lost. Check your internet and try again. | انقطع الاتصال. تحقق من الإنترنت وحاول مرة أخرى. | final |
-| `message.error_session_ended` | Your session has ended. Please sign in again. | انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى. | final |
-| `message.error_generic` | Something went wrong on our side. Please try again in a moment. | حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل. | final |
+| `message.error_session_ended` | Your session has ended. Please sign in again. | انتهت الجلسة. سجّل الدخول مرة أخرى. | final |
+| `message.error_generic` | Something went wrong on our side. Please try again in a moment. | حدث خطأ من جانبنا. حاول مرة أخرى بعد قليل. | final |
 | `message.confirm_delete` | Delete this document? This can't be undone. | هل تريد حذف هذا المستند؟ لا يمكن التراجع عن هذا الإجراء. | final |
 | `onboarding.welcome_heading` | Welcome to DOCNYX | مرحبًا بك في DOCNYX | final |
 | `onboarding.welcome_body` | Turn your documents into clear, editable text — in Arabic and English. | حوّل مستنداتك إلى نص واضح قابل للتحرير — بالعربية والإنجليزية. | final |
@@ -1966,9 +1966,9 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `validation.required` | {field} is required. | {field} مطلوب. | placeholder |
 | `validation.invalid_email` | Enter a valid email address. | أدخل بريدًا إلكترونيًا صالحًا. | final |
 | `validation.password_min_length` | Password must be at least {min_length} characters. | يجب أن تكون كلمة المرور {min_length} أحرف على الأقل. | placeholder |
-| `validation.passwords_mismatch` | Passwords don't match. Please try again. | كلمتا المرور غير متطابقتين. يرجى المحاولة مرة أخرى. | final |
-| `validation.correct_fields` | Please correct the highlighted fields. | يرجى تصحيح الحقول المميزة. | final |
-| `validation.invalid_characters` | This field contains invalid characters. | يحتوي هذا الحقل على أحرف غير صالحة. | final |
+| `validation.passwords_mismatch` | Passwords don't match. Please try again. | كلمتا المرور غير متطابقتين. حاول مرة أخرى. | final |
+| `validation.correct_fields` | Please correct the highlighted fields. | صحّح الحقول المميزة. | final |
+| `validation.invalid_characters` | This field contains characters that aren't allowed. | يحتوي هذا الحقل على أحرف غير مسموح بها. | final |
 | `status.file_selected` | File selected: {filename} | تم اختيار الملف: {filename} | placeholder |
 | `status.upload_complete` | Upload complete. | اكتمل الرفع. | final |
 | `status.conversion_complete` | Conversion complete. Your DOCX file is ready to download. | اكتمل التحويل. ملف DOCX جاهز للتنزيل. | final |
@@ -1976,7 +1976,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `status.document_deleted` | Document deleted. | تم حذف المستند. | final |
 | `status.results_found` | {count} results found. | تم العثور على {count} من النتائج. | placeholder |
 | `status.no_results` | No results found. | لم يتم العثور على نتائج. | final |
-| `seo.home_title` | DOCNYX — Documents in Arabic and English | DOCNYX — مستندات بالعربية والإنجليزية | final |
+| `seo.home_title` | DOCNYX — Documents Intelligence (Documents OS) | DOCNYX — ذكاء المستندات (نظام تشغيل المستندات) | final |
 | `seo.home_description` | Convert PDF files to editable DOCX, build your CV, and manage documents in your workspace — in Arabic and English, with DOCNYX. | حوّل ملفات PDF إلى DOCX قابل للتحرير، وأنشئ سيرتك الذاتية، وأدر مستنداتك في مساحة عملك — بالعربية والإنجليزية مع DOCNYX. | final |
 | `seo.converter_title` | Convert PDF to DOCX Online | DOCNYX | تحويل PDF إلى DOCX عبر الإنترنت | DOCNYX | final |
 | `seo.converter_description` | Upload a PDF and convert it to an editable DOCX file. Clear Arabic and English document tools from DOCNYX. | ارفع ملف PDF وحوّله إلى ملف DOCX قابل للتحرير. أدوات مستندات واضحة بالعربية والإنجليزية من DOCNYX. | final |
@@ -1988,7 +1988,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `seo.workspace_description` | Find and manage your documents in your DOCNYX workspace, in Arabic or English. | اعثر على مستنداتك وأدرها في مساحة عملك في DOCNYX، بالعربية أو الإنجليزية. | final |
 | `seo.pricing_title` | Pricing | DOCNYX | الأسعار | DOCNYX | placeholder |
 | `seo.pricing_description` | DOCNYX plans start from {price}. Compare document limits and choose the plan that fits your work. | تبدأ خطط DOCNYX من {price}. قارن حدود المستندات واختر الخطة المناسبة لعملك. | placeholder |
-| `social.title` | DOCNYX — Documents in Arabic and English | DOCNYX — مستندات بالعربية والإنجليزية | final |
+| `social.title` | DOCNYX — Documents Intelligence (Documents OS) | DOCNYX — ذكاء المستندات (نظام تشغيل المستندات) | final |
 | `social.description` | Convert PDF to editable DOCX, build your CV, and manage your documents in one workspace. | حوّل PDF إلى DOCX قابل للتحرير، وأنشئ سيرتك الذاتية، وأدر مستنداتك في مساحة عمل واحدة. | final |
 | `toast.upload_complete` | Upload complete. | اكتمل الرفع. | final |
 | `toast.document_ready` | {document_name} is ready to download. | {document_name} جاهز للتنزيل. | placeholder |
@@ -2000,8 +2000,8 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `toast.limit_resets` | Your limit resets on {date}. | يُعاد تعيين الحد الخاص بك بتاريخ {date}. | placeholder |
 | `toast.limit_reached` | You've reached your document limit. | لقد وصلت إلى حد المستندات. | final |
 | `toast.review_warning` | This document may need a review before use. | قد يحتاج هذا المستند إلى مراجعة قبل الاستخدام. | final |
-| `toast.upload_failed` | Upload didn't finish. Please try again. | لم يكتمل الرفع. يرجى المحاولة مرة أخرى. | final |
-| `toast.conversion_failed` | Conversion didn't finish. Please try again. | لم يكتمل التحويل. يرجى المحاولة مرة أخرى. | final |
+| `toast.upload_failed` | Upload didn't finish. Please try again. | لم يكتمل الرفع. حاول مرة أخرى. | final |
+| `toast.conversion_failed` | Conversion didn't finish. Please try again. | لم يكتمل التحويل. حاول مرة أخرى. | final |
 | `toast.payment_failed` | Payment couldn't be completed. Your plan has not changed. | تعذّر إتمام الدفع. لم تتغير خطتك. | final |
 | `toast.action_download_now` | Download now | التنزيل الآن | final |
 | `toast.action_view_document` | View document | عرض المستند | final |
@@ -2025,7 +2025,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `system.not_found_title` | Page not found | DOCNYX | الصفحة غير موجودة | DOCNYX | final |
 | `system.not_found_heading` | We couldn't find that page | لم نتمكن من العثور على هذه الصفحة | final |
 | `system.not_found_body` | The page may have moved, or the link may be incorrect. Let's get you back to your documents. | قد تكون الصفحة قد انتقلت، أو قد يكون الرابط غير صحيح. دعنا نعيدك إلى مستنداتك. | final |
-| `system.go_home` | Go to home | الذهاب إلى الصفحة الرئيسية | final |
+| `system.go_home` | Go to home page | الذهاب إلى الصفحة الرئيسية | final |
 | `system.go_workspace` | Go to your workspace | الذهاب إلى مساحة عملك | final |
 | `system.server_error_title` | Something went wrong | DOCNYX | حدث خطأ ما | DOCNYX | final |
 | `system.server_error_heading` | Something went wrong on our side | حدث خطأ من جانبنا | final |
@@ -2040,7 +2040,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `system.maintenance_heading` | We'll be back soon | سنعود قريبًا | placeholder |
 | `system.maintenance_body` | DOCNYX is under maintenance during {maintenance_window}. Thank you for your patience. | يخضع DOCNYX للصيانة خلال {maintenance_window}. شكرًا لصبرك. | placeholder |
 | `system.access_denied_title` | Sign in required | DOCNYX | تسجيل الدخول مطلوب | DOCNYX | final |
-| `system.access_denied_heading` | Please sign in to continue | يرجى تسجيل الدخول للمتابعة | final |
+| `system.access_denied_heading` | Please sign in to continue | سجّل الدخول للمتابعة | final |
 | `system.access_denied_body` | This page is part of your workspace. Sign in to see your documents. | هذه الصفحة جزء من مساحة عملك. سجّل الدخول لعرض مستنداتك. | final |
 | `system.sign_in` | Sign in | تسجيل الدخول | final |
 | `system.create_account` | Create account | إنشاء حساب | final |
@@ -2131,7 +2131,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `landing.final_cta_heading` | Start with your first document | ابدأ بأول مستند | final |
 | `landing.final_cta_body` | Upload a PDF, or begin your CV — in Arabic or English. | ارفع ملف PDF، أو ابدأ سيرتك الذاتية — بالعربية أو الإنجليزية. | final |
 | `landing.final_cta_button` | Get started | ابدأ الآن | final |
-| `landing.footer_line` | DOCNYX — documents in Arabic and English. | DOCNYX — مستندات بالعربية والإنجليزية. | final |
+| `landing.footer_line` | DOCNYX — Documents Intelligence (Documents OS), in Arabic and English. | DOCNYX — ذكاء المستندات (نظام تشغيل المستندات)، بالعربية والإنجليزية. | final |
 | `landing.footer_guides` | Guides | الأدلة | final |
 | `landing.footer_pricing` | Pricing | الأسعار | final |
 | `landing.footer_help` | Help | المساعدة | final |
@@ -2193,7 +2193,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `workspace.intro` | Find your documents together here. | اعثر على مستنداتك معًا هنا. | final |
 | `workspace.dropzone_heading` | Upload a document | رفع مستند | final |
 | `workspace.dropzone_body` | Drag and drop your file here, or choose a file from your device. | اسحب ملفك وأفلته هنا، أو اختر ملفًا من جهازك. | final |
-| `workspace.dropzone_choose_button` | Choose file | اختيار ملف | final |
+| `workspace.dropzone_choose_button` | Choose a file | اختيار ملف | final |
 | `workspace.dropzone_formats` | Supported formats: {supported_formats}. Maximum size: {max_size}. | الصيغ المدعومة: {supported_formats}. الحد الأقصى للحجم: {max_size}. | placeholder |
 | `workspace.sort_label` | Sort by | الترتيب حسب | final |
 | `workspace.sort_newest` | Newest first | الأحدث أولًا | final |
@@ -2251,7 +2251,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `auth.verify_resent` | A new verification email has been sent. | تم إرسال بريد تحقق جديد. | final |
 | `auth.error_invalid_credentials` | That email address or password isn't correct. Please try again. | البريد الإلكتروني أو كلمة المرور غير صحيحة. حاول مرة أخرى. | final |
 | `auth.error_too_many_attempts` | Too many attempts. Please wait {retry_time} and try again. | محاولات كثيرة جدًا. انتظر {retry_time} ثم حاول مرة أخرى. | placeholder |
-| `converter.heading` | PDF to DOCX Converter | محوّل PDF إلى DOCX | final |
+| `converter.heading` | PDF to DOCX converter | محوّل PDF إلى DOCX | final |
 | `converter.intro` | Upload a PDF and download it as an editable DOCX file. | ارفع ملف PDF ونزّله كملف DOCX قابل للتحرير. | final |
 | `converter.dropzone_heading` | Upload your PDF | ارفع ملف PDF | final |
 | `converter.dropzone_body` | Drag and drop your PDF here, or choose a file from your device. | اسحب ملف PDF وأفلته هنا، أو اختر ملفًا من جهازك. | final |
@@ -2291,7 +2291,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `dashboard.usage_remaining` | {remaining} documents remaining | المتبقي: {remaining} من المستندات | placeholder |
 | `dashboard.usage_aria` | Usage: {used} of {limit} documents used | الاستخدام: تم استخدام {used} من {limit} من المستندات | placeholder |
 | `dashboard.quick_actions_heading` | Quick actions | إجراءات سريعة | final |
-| `dashboard.action_convert_pdf` | Convert a PDF | تحويل PDF | final |
+| `dashboard.action_convert_pdf` | Convert a PDF | تحويل ملف PDF | final |
 | `dashboard.action_convert_pdf_body` | Turn a PDF into an editable DOCX file. | حوّل ملف PDF إلى ملف DOCX قابل للتحرير. | final |
 | `dashboard.action_build_cv` | Build your CV | إنشاء سيرتك الذاتية | final |
 | `dashboard.action_build_cv_body` | Create or update your CV, section by section. | أنشئ سيرتك الذاتية أو حدّثها، قسمًا بعد قسم. | final |
@@ -2303,7 +2303,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `dashboard.recent_view_all` | View all documents | عرض كل المستندات | final |
 | `dashboard.recent_empty_heading` | No recent documents yet | لا توجد مستندات أخيرة بعد | final |
 | `dashboard.recent_empty_body` | Convert a PDF or build your CV, and it will appear here. | حوّل ملف PDF أو أنشئ سيرتك الذاتية، وسيظهر هنا. | final |
-| `dashboard.recent_empty_button` | Convert a PDF | تحويل PDF | final |
+| `dashboard.recent_empty_button` | Convert a PDF | تحويل ملف PDF | final |
 | `dashboard.limit_near_heading` | You're close to your document limit | أنت قريب من حد المستندات | final |
 | `dashboard.limit_near_body` | You've used {used} of {limit} documents this period. {upgrade_note} | لقد استخدمت {used} من {limit} من المستندات في هذه الفترة. {upgrade_note} | placeholder |
 | `dashboard.limit_near_button` | See plans | عرض الخطط | final |
@@ -2346,7 +2346,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `support.placeholder_name` | Your name | اسمك | final |
 | `support.placeholder_subject` | What is this about? | ما موضوع رسالتك؟ | final |
 | `support.placeholder_message` | Describe your question or problem… | صِف سؤالك أو مشكلتك… | final |
-| `support.topic_label` | Topic | الموضوع | final |
+| `support.topic_label` | Topic | التصنيف | final |
 | `support.topic_converter` | Converter | المحوّل | final |
 | `support.topic_cv_builder` | CV Builder | منشئ السيرة الذاتية | final |
 | `support.topic_workspace` | Workspace | مساحة العمل | final |
@@ -2367,10 +2367,10 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `account.label_email` | Email address | البريد الإلكتروني | final |
 | `account.email_verified` | Verified | تم التحقق | final |
 | `account.email_not_verified` | Not verified yet | لم يتم التحقق بعد | final |
-| `account.verify_email_link` | Verify your email | تحقق من بريدك الإلكتروني | final |
+| `account.verify_email_link` | Verify your email | تأكيد بريدك الإلكتروني | final |
 | `account.language_heading` | Language preference | لغة الواجهة المفضلة | final |
 | `account.language_body` | Choose the language for DOCNYX. | اختر لغة DOCNYX. | final |
-| `account.language_arabic` | Arabic | العربية | final |
+| `account.language_arabic` | العربية | العربية | final |
 | `account.language_english` | English | English | final |
 | `account.save_button` | Save changes | حفظ التغييرات | final |
 | `account.save_success` | Your changes have been saved. | تم حفظ تغييراتك. | final |
@@ -2443,7 +2443,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `nav.footer_terms` | Terms of Service | شروط الخدمة | draft |
 | `nav.footer_privacy` | Privacy Policy | سياسة الخصوصية | draft |
 | `nav.footer_copyright` | © {year} DOCNYX. All rights reserved. | © {year} DOCNYX. جميع الحقوق محفوظة. | placeholder |
-| `nav.footer_line` | DOCNYX — documents in Arabic and English. | DOCNYX — مستندات بالعربية والإنجليزية. | final |
+| `nav.footer_line` | DOCNYX — Documents Intelligence (Documents OS), in Arabic and English. | DOCNYX — ذكاء المستندات (نظام تشغيل المستندات)، بالعربية والإنجليزية. | final |
 | `search.label` | Search | البحث | final |
 | `search.placeholder` | Search… | ابحث… | final |
 | `search.button` | Search | بحث | final |
@@ -2472,7 +2472,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `about.heading` | About DOCNYX | حول DOCNYX | final |
 | `about.intro` | DOCNYX helps you work with documents in Arabic and English. | يساعدك DOCNYX على العمل مع المستندات بالعربية والإنجليزية. | final |
 | `about.what_heading` | What you can do with DOCNYX | ما يمكنك فعله مع DOCNYX | final |
-| `about.tool_converter_heading` | PDF to DOCX Converter | محوّل PDF إلى DOCX | final |
+| `about.tool_converter_heading` | PDF to DOCX converter | محوّل PDF إلى DOCX | final |
 | `about.tool_converter_body` | Upload a PDF and download it as an editable DOCX file. | ارفع ملف PDF ونزّله كملف DOCX قابل للتحرير. | final |
 | `about.tool_cv_heading` | CV Builder | منشئ السيرة الذاتية | final |
 | `about.tool_cv_body` | Build your CV section by section, in Arabic or English. | أنشئ سيرتك الذاتية قسمًا بعد قسم، بالعربية أو الإنجليزية. | final |
@@ -2484,9 +2484,9 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `about.languages_body` | Use DOCNYX in Arabic or English, and switch language whenever you like. | استخدم DOCNYX بالعربية أو الإنجليزية، وبدّل اللغة متى شئت. | final |
 | `about.cta_heading` | Get started | ابدأ الآن | final |
 | `about.cta_body` | Convert a PDF, build your CV, or read a guide to learn more. | حوّل ملف PDF، أو أنشئ سيرتك الذاتية، أو اقرأ دليلًا لمعرفة المزيد. | final |
-| `about.cta_convert_button` | Convert a PDF | تحويل PDF | final |
+| `about.cta_convert_button` | Convert a PDF | تحويل ملف PDF | final |
 | `about.cta_guides_button` | Browse guides | تصفح الأدلة | final |
-| `about.cta_support_link` | Contact support | الاتصال بالدعم | final |
+| `about.cta_support_link` | Contact support | تواصل مع الدعم | final |
 | `document_detail.back_link` | Back to workspace | العودة إلى مساحة العمل | final |
 | `document_detail.details_heading` | Document details | تفاصيل المستند | final |
 | `document_detail.meta_name` | Name: {filename} | الاسم: {filename} | placeholder |
@@ -2521,7 +2521,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `cv_preview.download_button` | Download CV ({format}) | تنزيل السيرة الذاتية ({format}) | placeholder |
 | `cv_preview.print_button` | Print | طباعة | final |
 | `cv_preview.edit_link` | Back to editing | العودة إلى التحرير | final |
-| `cv_preview.aria_preview` | Preview of your CV | معاينة سيرتك الذاتية | final |
+| `cv_preview.aria_preview` | Preview your CV | معاينة سيرتك الذاتية | final |
 | `cv_preview.preview_loading` | Loading preview… | جارٍ تحميل المعاينة… | final |
 | `cv_preview.empty_sections_heading` | Some sections are empty | بعض الأقسام فارغة | final |
 | `cv_preview.empty_sections_body` | Empty sections won't appear in your downloaded CV. Add details, or continue if you're happy with it as it is. | لن تظهر الأقسام الفارغة في سيرتك الذاتية المنزّلة. أضف التفاصيل، أو تابع إذا كنت راضيًا عنها كما هي. | final |
@@ -2589,8 +2589,8 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `pagination.page_status` | Page {page} of {total_pages} | الصفحة {page} من {total_pages} | placeholder |
 | `pagination.page_number` | Page {page} | الصفحة {page} | placeholder |
 | `pagination.aria_pagination` | Pagination | التنقل بين الصفحات | final |
-| `pagination.aria_previous_page` | Go to previous page | الذهاب إلى الصفحة السابقة | final |
-| `pagination.aria_next_page` | Go to next page | الذهاب إلى الصفحة التالية | final |
+| `pagination.aria_previous_page` | Previous page | السابق، الصفحة السابقة | final |
+| `pagination.aria_next_page` | Next page | التالي، الصفحة التالية | final |
 | `pagination.aria_go_to_page` | Go to page {page} | الذهاب إلى الصفحة {page} | placeholder |
 | `pagination.aria_current_page` | Page {page}, current page | الصفحة {page}، الصفحة الحالية | placeholder |
 | `pagination.load_more_button` | Load more | تحميل المزيد | final |
@@ -2730,7 +2730,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `feedback.thanks_yes` | Thanks for letting us know. | شكرًا لإخبارنا. | final |
 | `feedback.thanks_no` | Thanks for letting us know. We'll use your feedback to improve this guide. | شكرًا لإخبارنا. سنستخدم ملاحظاتك لتحسين هذا الدليل. | final |
 | `feedback.support_line` | Still need help? Contact support. | ما زلت تحتاج إلى مساعدة؟ تواصل مع الدعم. | final |
-| `feedback.support_button` | Contact support | التواصل مع الدعم | final |
+| `feedback.support_button` | Contact support | تواصل مع الدعم | final |
 | `feedback.guides_link` | Browse more guides | تصفح المزيد من الأدلة | final |
 | `feedback.comment_label` | Tell us what was missing (optional) | أخبرنا بما كان ناقصًا (اختياري) | final |
 | `feedback.comment_placeholder` | What were you looking for? | ما الذي كنت تبحث عنه؟ | final |
@@ -2739,8 +2739,8 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `feedback.sent` | Feedback sent. Thank you. | تم إرسال الملاحظات. شكرًا لك. | final |
 | `feedback.send_failed` | We couldn't send your feedback. Please try again. | تعذّر إرسال ملاحظاتك. حاول مرة أخرى. | final |
 | `feedback.already_rated` | You've already shared feedback on this guide. | لقد شاركت ملاحظاتك على هذا الدليل بالفعل. | final |
-| `feedback.aria_yes` | Yes, this guide was helpful | نعم، كان هذا الدليل مفيدًا | final |
-| `feedback.aria_no` | No, this guide was not helpful | لا، لم يكن هذا الدليل مفيدًا | final |
+| `feedback.aria_yes` | Yes, it helped. This guide was helpful | نعم، كان مفيدًا. كان هذا الدليل مفيدًا | final |
+| `feedback.aria_no` | No, not really. This guide was not helpful | لا، ليس كثيرًا. لم يكن هذا الدليل مفيدًا | final |
 | `share.button` | Share | مشاركة | draft |
 | `share.heading` | Share this document | مشاركة هذا المستند | draft |
 | `share.copy_link_button` | Copy link | نسخ الرابط | draft |
@@ -2894,7 +2894,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `shortcuts.upload_label` | Upload a document | رفع مستند | final |
 | `shortcuts.convert_label` | Convert a PDF | تحويل ملف PDF | final |
 | `shortcuts.workspace_label` | Go to workspace | الذهاب إلى مساحة العمل | final |
-| `shortcuts.dashboard_label` | Go to dashboard | الذهاب إلى لوحة المعلومات | final |
+| `shortcuts.dashboard_label` | Go to dashboard | الذهاب إلى لوحة التحكم | final |
 | `shortcuts.guides_label` | Go to guides | الذهاب إلى الأدلة | final |
 | `shortcuts.help_label` | Open this help | فتح هذه المساعدة | final |
 | `shortcuts.close_dialog_label` | Close dialog | إغلاق الحوار | final |
@@ -2913,7 +2913,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `guide_article.previous_title` | Previous: {title} | السابق: {title} | placeholder |
 | `guide_article.next_title` | Next: {title} | التالي: {title} | placeholder |
 | `guide_article.related_heading` | Related guides | أدلة ذات صلة | final |
-| `guide_article.back_link` | Back to guides | الرجوع إلى الأدلة | final |
+| `guide_article.back_link` | Back to guides | العودة إلى الأدلة | final |
 | `guide_article.breadcrumb_guides` | Guides | الأدلة | final |
 | `guide_article.loading` | Loading guide… | جارٍ تحميل الدليل… | final |
 | `guide_article.not_found_heading` | Guide not found | لم يتم العثور على الدليل | final |
@@ -2945,7 +2945,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `checklist.dismiss_button` | Dismiss | إغلاق | final |
 | `checklist.all_done_heading` | You're all set | كل شيء جاهز | final |
 | `checklist.all_done_line` | You've explored the main tools. Happy converting! | لقد استكشفت الأدوات الرئيسية. تحويلًا سعيدًا! | final |
-| `checklist.all_done_button` | Go to dashboard | الذهاب إلى لوحة المعلومات | final |
+| `checklist.all_done_button` | Go to dashboard | الذهاب إلى لوحة التحكم | final |
 | `export.heading` | Download | تنزيل | final |
 | `export.choose_format_heading` | Choose a format | اختر صيغة | final |
 | `export.format_label` | Format | الصيغة | final |
@@ -2964,7 +2964,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `export.cancel_button` | Cancel | إلغاء | final |
 | `export.check_line` | Check the file after downloading. | تحقق من الملف بعد التنزيل. | final |
 | `export.aria_download_as` | Download {name} as {format} | تنزيل {name} بصيغة {format} | placeholder |
-| `export.aria_choose_format` | Choose a download format | اختر صيغة التنزيل | final |
+| `export.aria_choose_format` | Choose a format | اختر صيغة | final |
 | `filetype.pdf` | PDF document | مستند PDF | final |
 | `filetype.docx` | DOCX document | مستند DOCX | final |
 | `filetype.cv` | CV | السيرة الذاتية | final |
@@ -3114,13 +3114,13 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `recent.empty_line` | Documents you open will appear here. | ستظهر المستندات التي تفتحها هنا. | final |
 | `recent.failed` | We couldn't load your recent activity. Please try again. | تعذّر تحميل نشاطك الأخير. حاول مرة أخرى. | final |
 | `recent.aria_open` | Open {document_name}, opened {time} | فتح {document_name}، فُتح {time} | placeholder |
-| `recent.aria_clear` | Clear recent activity | مسح النشاط الأخير | final |
+| `recent.aria_clear` | Clear activity | مسح النشاط | final |
 | `aria_labels.command_palette_open` | Open command palette | فتح لوحة الأوامر | draft |
 | `aria_labels.command_palette_close` | Close command palette | إغلاق لوحة الأوامر | draft |
 | `aria_labels.command_palette_search` | Search commands | بحث في الأوامر | draft |
 | `aria_labels.command_palette_results` | Command results | نتائج الأوامر | draft |
 | `aria_labels.command_palette_no_results` | No commands found | لم يتم العثور على أوامر | draft |
-| `aria_labels.command_palette_selected` | {command}, selected | {command}، محدد | draft |
+| `aria_labels.command_palette_selected` | {command}, selected | تم تحديد {command} | draft |
 | `aria_labels.nav_main` | Main navigation | التنقل الرئيسي | final |
 | `aria_labels.nav_open_menu` | Open menu | فتح القائمة | final |
 | `aria_labels.nav_close_menu` | Close menu | إغلاق القائمة | final |
@@ -3133,7 +3133,7 @@ Total keys: 2504 — final: 897, placeholder: 267, draft: 1340
 | `aria_labels.pagination_previous` | Previous page | الصفحة السابقة | final |
 | `aria_labels.pagination_next` | Next page | الصفحة التالية | final |
 | `aria_labels.pagination_page` | Page {page} | الصفحة {page} | placeholder |
-| `aria_labels.pagination_go_to_page` | Go to page {page} | الانتقال إلى الصفحة {page} | placeholder |
+| `aria_labels.pagination_go_to_page` | Go to page {page} | الذهاب إلى الصفحة {page} | placeholder |
 | `aria_labels.pagination_first` | First page | الصفحة الأولى | final |
 | `aria_labels.pagination_last` | Last page | الصفحة الأخيرة | final |
 | `aria_labels.photo_editor_controls` | Photo editor controls | عناصر التحكم في محرر الصور | draft |
