@@ -25,6 +25,7 @@ const SAME_IN_BOTH = new Set([
   "form.email_placeholder",
   "settings.notificationsDesc",
   "settings.yourDataDesc",
+  "billing.upgradeBenefits",
 ]);
 for (const key of enKeys) {
   const en = STRINGS.en[key as keyof typeof STRINGS.en];
