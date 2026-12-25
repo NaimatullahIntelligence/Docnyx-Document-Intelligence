@@ -37,6 +37,7 @@
 - [`database-schema-audit.md`](database-schema-audit.md)
 - [`caching-audit.md`](caching-audit.md)
 - [`pwa-audit.md`](pwa-audit.md)
+- [`code-quality-audit.md`](code-quality-audit.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference
