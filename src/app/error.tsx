@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { T } from "@/components/i18n/text";
 
 export default function Error({
   error,
@@ -24,13 +25,12 @@ export default function Error({
       <span className="flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
         <TriangleAlert className="size-6" aria-hidden="true" />
       </span>
-      <h1 className="mt-6 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">Something went wrong</h1>
+      <h1 className="mt-6 text-2xl font-semibold tracking-tight text-balance sm:text-3xl"><T k="system.serverErrorHeading" /></h1>
       <p className="mt-3 max-w-md text-muted-foreground text-pretty">
-        An unexpected error interrupted this page. Your files are processed in memory and were not stored, so you can try
-        again safely.
+        <T k="state.somethingWrong" />
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Button onClick={reset}>Try again</Button>
+        <Button onClick={reset}><T k="system.tryAgain" /></Button>
         <Button asChild variant="outline">
           <Link href="/">Back home</Link>
         </Button>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CloudOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/page-header";
+import { T } from "@/components/i18n/text";
 
 export const metadata: Metadata = {
   title: "You are offline",
@@ -17,9 +18,9 @@ export default function OfflinePage() {
         <span className="grid size-14 place-items-center rounded-2xl border border-border bg-muted/40 text-muted-foreground" aria-hidden="true">
           <CloudOff className="size-7" />
         </span>
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight">You&rsquo;re offline</h1>
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight"><T k="system.offlineHeading" /></h1>
         <p className="measure mt-2 text-sm text-muted-foreground">
-          DOCNYX needs a connection to process documents. Your saved work is safe — reconnect and try again.
+          <T k="system.offlineBody" />
         </p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           <Button asChild>
