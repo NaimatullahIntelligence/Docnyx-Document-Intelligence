@@ -50,3 +50,5 @@ Also final: `LENGTH-AUDIT.md` (truncation risk low; wording stays, wrapping allo
 8. Run `QA-CHECKLIST.md` sections A–J as the full post-merge pass; each check states its expected result.
 
 Stage 5R note: `STAGE5R-DRAFT-ARIA-READINESS.md` covers the 15 draft command-palette/photo-editor aria labels and their release conditions; the neutral selected-announcement wording is applied in draft only, merge set v8 untouched.
+
+Wave briefs note: `WAVE1-DECISION-BRIEF.md` (4 questions, releases 10 keys), `WAVE2-DECISION-BRIEF.md` (6 questions, Group D 10 + Group H 20, receipt 5 held for Wave 5), `WAVE3-DECISION-BRIEF.md` (5 questions, 26 Group G keys), `WAVE4-PRIVACY-GATE-BRIEF.md` (7 confirmation questions, Group C 6, no privacy claim written, gate closed until facts confirmed), and `WAVE5-PRICING-GATE-BRIEF.md` (7 questions, Group A 36 + Group B 3 + 18 pricing-hold, no name/price/provider chosen, billing stays test mode). No option is chosen in any brief; counts unchanged: merge v8 879, pricing hold 18, placeholder 267, draft 1340.
