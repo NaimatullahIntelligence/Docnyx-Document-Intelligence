@@ -31,6 +31,7 @@
 - [`smoke-coverage-audit.md`](smoke-coverage-audit.md)
 - [`dependency-audit.md`](dependency-audit.md)
 - [`env-vars-audit.md`](env-vars-audit.md)
+- [`logging-health-audit.md`](logging-health-audit.md)
 - [`deployment-readiness.md`](deployment-readiness.md)
 
 ## Reference

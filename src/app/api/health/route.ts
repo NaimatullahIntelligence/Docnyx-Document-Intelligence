@@ -20,7 +20,10 @@ export async function GET() {
       { headers: { "cache-control": "no-store" } },
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Database unavailable.";
+    // Detail stays in server logs; the probe response must not leak
+    // connection strings or hostnames to unauthenticated callers.
+    console.error("[health] database check failed", error);
+    const message = "Database unavailable.";
     return Response.json(
       { ok: false, db: "down", billingMode: billingModeFromEnv(), error: message },
       { status: 503, headers: { "cache-control": "no-store" } },
