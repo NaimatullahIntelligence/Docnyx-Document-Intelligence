@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageShell } from "@/components/page-header";
 import { PAGE_SEO, buildMetadata } from "@/lib/seo";
+import { T } from "@/components/i18n/text";
 
 export const metadata: Metadata = buildMetadata(PAGE_SEO.pricing);
 
@@ -83,12 +84,12 @@ export default function PricingPage() {
   return (
     <PageShell width="default">
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Simple, honest pricing</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"><T k="pricing.heading" /></h1>
         <p className="mt-3 text-muted-foreground text-pretty">
-          The utility tools stay free. You pay when you want managed AI processing, batch workloads and team features.
+          <T k="pricing.intro" />
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
-          Billing is being prepared. Until then, every tool is free to use with your own AI provider key.
+          <T k="billing.testMode" />
         </p>
       </div>
 
@@ -122,6 +123,20 @@ export default function PricingPage() {
           </div>
         ))}
       </div>
+
+      <section className="mx-auto mt-12 max-w-2xl">
+        <h2 className="text-lg font-semibold"><T k="pricing.faqHeading" /></h2>
+        <dl className="mt-4 space-y-4 text-sm">
+          <div>
+            <dt className="font-medium"><T k="faq.testModeChargeQ" /></dt>
+            <dd className="mt-1 text-muted-foreground"><T k="pricing.faqTestModeAnswer" /></dd>
+          </div>
+          <div>
+            <dt className="font-medium"><T k="pricing.faqInvoiceQuestion" /></dt>
+            <dd className="mt-1 text-muted-foreground"><T k="pricing.faqInvoiceAnswer" /></dd>
+          </div>
+        </dl>
+      </section>
 
       <div className="mt-12 rounded-xl border border-border bg-muted/30 p-6 text-sm text-muted-foreground">
         <p className="font-medium text-foreground">A note on AI costs</p>

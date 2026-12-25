@@ -7,6 +7,7 @@ import { INVOICE_FIXTURE, formatMoney, invoiceTotalCents } from "@/lib/billing/i
 import { getBillingStore } from "@/lib/server/billing-store";
 import { periodKeyFor } from "@/lib/billing/enforcement";
 import { BillingActions } from "./billing-actions";
+import { T } from "@/components/i18n/text";
 
 export const metadata: Metadata = {
   title: "Billing — DOCNYX",
@@ -46,22 +47,22 @@ export default async function BillingPage() {
 
   return (
     <PageShell>
-      <h1 className="mb-6 text-2xl font-semibold">Billing</h1>
+      <h1 className="mb-6 text-2xl font-semibold"><T k="billing.title" /></h1>
       <div className="space-y-8">
         <section>
-          <h2 className="text-lg font-semibold">Current plan</h2>
+          <h2 className="text-lg font-semibold"><T k="billing.currentPlan" /></h2>
           <p className="mt-2 flex items-center gap-2">
             <Badge>{entitlements.plan.name}</Badge>
             {entitlements.billingMode !== "live" ? (
               <span className="text-sm text-muted-foreground">
-                Test mode — no real charges are made.
+                <T k="billing.testMode" />
               </span>
             ) : null}
           </p>
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold">Usage this month</h2>
+          <h2 className="text-lg font-semibold"><T k="billing.usage" /></h2>
           <ul className="mt-2 space-y-1 text-sm">
             {usageRows.map((row) => (
               <li key={row.label}>
@@ -72,7 +73,7 @@ export default async function BillingPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold">Plans</h2>
+          <h2 className="text-lg font-semibold"><T k="pricing.comparisonHeading" /></h2>
           <ul className="mt-2 space-y-2 text-sm">
             {PLAN_IDS.map((id) => (
               <li key={id}>
@@ -85,9 +86,9 @@ export default async function BillingPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold">Invoices</h2>
+          <h2 className="text-lg font-semibold"><T k="billing.invoices" /></h2>
           {invoices.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">No invoices yet.</p>
+            <p className="mt-2 text-sm text-muted-foreground"><T k="billing.noInvoices" /></p>
           ) : (
             <ul className="mt-2 space-y-1 text-sm">
               {invoices.map((invoice) => (
