@@ -76,3 +76,5 @@ Unification register note: `RELEASE-DAY-UNIFICATION-REGISTER.md` lists every owe
 Handoff pack note: `INTEGRATION-HANDOFF-PACK.md` is the complete current file list for Chaandni in one place: merge v8 first, then the pack map, owed decisions, and audits, with superseded files (final/revised/v2–v7) in a separate warning section. Merge only from v8. Counts unchanged: merge v8 879, pricing hold 18, placeholder 267, draft 1340.
 
 Runbook note: `CHAANDNI-INTEGRATION-RUNBOOK.md` walks Chaandni through day one in steps 0–8, each with its expected result and what to flag on failure, ending in sign-off with counts, aliasing result, QA per section, and open flags. One rule throughout: never silently overwrite. Counts unchanged: merge v8 879, pricing hold 18, placeholder 267, draft 1340.
+
+Conflict template note: every repo-diff conflict in one flag shape with batch header and flag rules; counts unchanged.

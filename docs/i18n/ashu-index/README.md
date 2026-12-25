@@ -87,3 +87,4 @@ Run these against the merged repo dictionary:
 9. Alias check (only if canonical mapping was applied): only Group A 130 aliases applied, Groups B–E 50 keys still separate; every applied alias resolves to its canonical key, no self-maps, no alias points to a key outside the merged set.
 10. Full post-merge pass: run `QA-CHECKLIST.md` sections A–J; every check has an expected result, and any failure is flagged with key and expected vs actual.
 11. Placeholder release: follow `PLACEHOLDER-RELEASE-SEQUENCING.md` waves as decisions land; privacy (Wave 4) and pricing/provider (Wave 5) gates last.
+| `CONFLICT-FLAG-TEMPLATE.md` | Repo-diff conflict shape: one flag per key (surface, repo/v8 EN/AR, difference, empty Lead decision), batch header, no silent overwrite |
