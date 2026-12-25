@@ -85,3 +85,14 @@ console.log("contract ok: security headers, webhook error codes, billing locks, 
   }
   console.log("documents 7S: userId scoping + session on list/detail/duplicate");
 }
+
+// --- Stage 7T: command palette surface ---
+{
+  const { readFileSync } = await import("node:fs");
+  const palette = readFileSync("src/components/command-palette.tsx", "utf8");
+  if (!palette.includes("search.noResultsBody")) throw new Error("palette empty state key missing");
+  if (!palette.includes("search.placeholder")) throw new Error("palette placeholder key missing");
+  if (!palette.includes("metaKey") || !palette.includes('"k"')) throw new Error("Cmd/Ctrl+K missing");
+  if (!palette.includes("TOOLS")) throw new Error("palette tools source missing");
+  console.log("search 7T: palette empty state, placeholder, Cmd+K, tools source");
+}
