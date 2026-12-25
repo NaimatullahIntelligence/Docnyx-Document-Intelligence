@@ -871,3 +871,16 @@ Intelligence (Documents OS)**, Arabic **ذكاء المستندات
 test inert, film paused. Master index 2504, merge v8 879/879,
 dictionary 1155, auth-ui 26/142, 25 aria-labels, held pricing
 18 / placeholder 267 / draft 1340.
+
+## Update 2026-12-25 (Stage 9W): 9U–9V
+
+9U report `af7481b`, 9V README `6d282b9`, this refresh.
+Verified typecheck/full smokes (i18n 1155)/build; Lighthouse
+and bundle-size numbers not claimed. Not run docker/browser/
+screen-reader/authenticated/live HTTP/Phase 0/production.
+Decisions unchanged. Locks unchanged: **DOCNYX — Documents
+Intelligence (Documents OS)**, Arabic **ذكاء المستندات
+(نظام تشغيل المستندات)**, top-6, Oracle excluded, billing
+test inert, film paused. Master index 2504, merge v8 879/879,
+dictionary 1155, auth-ui 26/142, 25 aria-labels, held pricing
+18 / placeholder 267 / draft 1340.
