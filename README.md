@@ -144,7 +144,7 @@ covering Ashu's 1273-key master index by content; the latest
 frontend surfaces are complete: document detail, invoice detail,
 print, upload queue, shared dropzone, export menu, appearance
 settings, account overview, a test-mode checkout step, and document
-duplicate. Interface copy is dictionary-driven in English and Arabic;
+duplicate. The command palette searches tools, CV pages, guides and saved documents. Interface copy is dictionary-driven in English and Arabic;
 31 aria-labels still await translated keys (index 2269, dictionary 1121); the
 Priority 1 surfaces were re-audited for accessibility and RTL. Billing
 exists in test mode only: it is inert by
