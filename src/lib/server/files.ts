@@ -36,10 +36,20 @@ export function detectMime(data: Uint8Array, name: string): string {
   return "application/octet-stream";
 }
 
+/** Client upload problem (empty/oversized/too many): carries its HTTP status. */
+export class UploadError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "UploadError";
+    this.status = status;
+  }
+}
+
 export function decodeFiles(files: IncomingFile[] | undefined): DecodedFile[] {
-  if (!files || files.length === 0) throw new Error("No file was received.");
+  if (!files || files.length === 0) throw new UploadError("No file was received.", 400);
   if (files.length > MAX_FILES) {
-    throw new Error(`Too many files: the limit is ${MAX_FILES} per request.`);
+    throw new UploadError(`Too many files: the limit is ${MAX_FILES} per request.`, 400);
   }
   const decoded: DecodedFile[] = [];
   let total = 0;
@@ -48,16 +58,16 @@ export function decodeFiles(files: IncomingFile[] | undefined): DecodedFile[] {
     // Reject oversized payloads before allocating the decoded buffer:
     // base64 expands data by ~4/3, so length bounds the decoded size.
     if (typeof file.data !== "string" || file.data.length > Math.ceil(MAX_FILE_BYTES * 1.4)) {
-      throw new Error(`${file.name}: exceeds the ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB per-file limit.`);
+      throw new UploadError(`${file.name}: exceeds the ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB per-file limit.`, 413);
     }
     const buffer = Buffer.from(file.data, "base64");
-    if (buffer.byteLength === 0) throw new Error(`${file.name}: the file is empty.`);
+    if (buffer.byteLength === 0) throw new UploadError(`${file.name}: the file is empty.`, 400);
     if (buffer.byteLength > MAX_FILE_BYTES) {
-      throw new Error(`${file.name}: exceeds the ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB per-file limit.`);
+      throw new UploadError(`${file.name}: exceeds the ${Math.round(MAX_FILE_BYTES / 1024 / 1024)} MB per-file limit.`, 413);
     }
     total += buffer.byteLength;
     if (total > MAX_TOTAL_BYTES) {
-      throw new Error(`Total upload exceeds the ${MAX_UPLOAD_TOTAL_MB} MB limit.`);
+      throw new UploadError(`Total upload exceeds the ${MAX_UPLOAD_TOTAL_MB} MB limit.`, 413);
     }
     decoded.push({ name: sanitizeName(file.name), data: new Uint8Array(buffer), mime: detectMime(new Uint8Array(buffer), file.name) });
   }

@@ -1,0 +1,64 @@
+/**
+ * Local production HTTP verification (repeatable).
+ * Start the production server first, e.g.:
+ *   DATABASE_URL=postgres://dummy:dummy@localhost:5432/dummy \
+ *   BETTER_AUTH_SECRET=local-dummy-secret-0123456789 \
+ *   BETTER_AUTH_URL=http://localhost:3103 next start -p 3103
+ * Then: DOCNYX_BASE_URL=http://localhost:3103 bun run smoke:http
+ * No real secrets; DB-backed checks report not-run when the DB is down.
+ */
+const base = process.env.DOCNYX_BASE_URL ?? "http://localhost:3103";
+let failures = 0;
+function check(name: string, ok: boolean, detail = "") {
+  console.log(`${ok ? "ok" : "FAIL"} - ${name}${detail ? ` (${detail})` : ""}`);
+  if (!ok) failures++;
+}
+async function req(path: string, init?: RequestInit) {
+  const res = await fetch(base + path, init);
+  const text = await res.text();
+  let json: Record<string, unknown> | null = null;
+  try { json = JSON.parse(text) as Record<string, unknown>; } catch { /* html */ }
+  return { status: res.status, headers: res.headers, json, text };
+}
+
+const health = await req("/api/health");
+check("health responds (200 db up / 503 db down, honest)", [200, 503].includes(health.status), String(health.status));
+if (health.status === 503) console.log("note - DB-backed checks not-run (database down)");
+
+const status = await req("/api/status");
+check("status 200 with limits", status.status === 200 && Boolean((status.json?.limits as Record<string, unknown>)?.maxFileBytes));
+check("security headers on API response",
+  Boolean(status.headers.get("content-security-policy")) &&
+  Boolean(status.headers.get("strict-transport-security")) &&
+  status.headers.get("x-content-type-options") === "nosniff");
+
+for (const path of ["/api/documents", "/api/api-keys", "/api/workflows", "/api/webhooks"]) {
+  const r = await req(path);
+  check(`unauthenticated ${path} is 401 {ok:false,error}`, r.status === 401 && r.json?.ok === false && typeof r.json?.error === "string", String(r.status));
+}
+
+const notFound = await req("/no-such-route-http-smoke");
+check("unknown route 404", notFound.status === 404, String(notFound.status));
+
+const method = await req("/api/status", { method: "DELETE" });
+check("method not allowed 405", method.status === 405, String(method.status));
+
+const malformed = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: "{not json" });
+check("malformed JSON 400", malformed.status === 400 && malformed.json?.ok === false, String(malformed.status));
+
+const noFile = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "merge-pdf", files: [] }) });
+check("no file 400", noFile.status === 400, String(noFile.status));
+
+const big = Buffer.alloc(26 * 1024 * 1024, 0x30).toString("base64");
+const oversized = await req("/api/convert", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "merge-pdf", files: [{ name: "big.pdf", data: big }] }) });
+check("oversized upload 413 (not 500)", oversized.status === 413, String(oversized.status));
+
+for (const path of ["/", "/tools", "/os", "/auth/sign-in", "/settings/billing", "/pricing"]) {
+  const r = await req(path);
+  check(`page ${path} 200`, r.status === 200, String(r.status));
+}
+
+if (failures) { console.error(`http smoke: ${failures} failure(s)`); process.exit(1); }
+console.log("http smoke OK");
+
+export {};

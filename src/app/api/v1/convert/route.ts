@@ -1,4 +1,4 @@
-import { decodeFiles, jsonResponse } from "@/lib/server/files";
+import { decodeFiles, jsonResponse, UploadError } from "@/lib/server/files";
 import { runOperation } from "@/lib/server/operations";
 import { resolveOwner } from "@/lib/server/owner";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
@@ -55,6 +55,9 @@ export async function POST(request: Request) {
         { ok: false, error: error.message, code: error.code, limit: error.decision.limit, used: error.decision.used, planId: error.decision.planId },
         429,
       );
+    }
+    if (error instanceof UploadError) {
+      return jsonResponse({ ok: false, error: error.message }, error.status);
     }
     const message = error instanceof Error ? error.message : "The operation failed.";
     return jsonResponse({ ok: false, error: message }, 422);

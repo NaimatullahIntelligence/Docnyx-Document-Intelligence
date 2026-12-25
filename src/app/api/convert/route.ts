@@ -1,5 +1,5 @@
 import { operationWeight, runOperation } from "@/lib/server/operations";
-import { decodeFiles, jsonResponse } from "@/lib/server/files";
+import { decodeFiles, jsonResponse, UploadError } from "@/lib/server/files";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 import { BusyError, withProcessingSlot } from "@/lib/server/limits";
 import { PdfError } from "@/lib/pdf/ops";
@@ -56,6 +56,9 @@ export async function POST(request: Request) {
     }
     if (error instanceof PlanLimitError) {
       return jsonResponse({ ok: false, error: error.message, code: error.code, limit: error.decision.limit, used: error.decision.used, planId: error.decision.planId, timingMs: Date.now() - started }, 429);
+    }
+    if (error instanceof UploadError) {
+      return jsonResponse({ ok: false, error: error.message, timingMs: Date.now() - started }, error.status);
     }
     const message = error instanceof Error ? error.message : "Processing failed.";
     const status = error instanceof PdfError ? 422 : 500;

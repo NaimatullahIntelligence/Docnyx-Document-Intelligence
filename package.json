@@ -33,7 +33,8 @@
     "smoke:marks": "bun run scripts/marks-smoke.ts",
     "smoke:billing": "bun run scripts/billing-smoke.ts",
     "smoke:contract": "bun run scripts/contract-smoke.ts",
-    "lint": "eslint src scripts"
+    "lint": "eslint src scripts",
+    "smoke:http": "bun run scripts/http-smoke.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

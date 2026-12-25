@@ -1,7 +1,7 @@
 import { extractPdf } from "@/lib/pdf/extract";
 import { analyzeWorkbook } from "@/lib/sheets/analyze";
 import { analyzeOsDocument, type OsAnalysis } from "@/lib/os/classify";
-import { decodeFiles, jsonResponse, type DecodedFile } from "@/lib/server/files";
+import { decodeFiles, jsonResponse, type DecodedFile, UploadError } from "@/lib/server/files";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 import {
   assertFileCount,
@@ -150,7 +150,10 @@ export async function POST(request: Request) {
             analysis,
           });
         } catch (error) {
-          const message = error instanceof Error ? error.message : "The document could not be analysed.";
+          if (error instanceof UploadError) {
+      return jsonResponse({ ok: false, error: error.message, timingMs: Date.now() - started }, error.status);
+    }
+    const message = error instanceof Error ? error.message : "The document could not be analysed.";
           const analysis = analyzeOsDocument({ name: file.name, mime: file.mime, text: "" });
           results.push({
             id: `${index}-${file.name}`,

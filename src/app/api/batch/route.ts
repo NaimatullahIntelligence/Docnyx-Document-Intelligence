@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import { operationWeight, runOperation, type OutputFile } from "@/lib/server/operations";
-import { base64, decodeFiles, jsonResponse, type DecodedFile } from "@/lib/server/files";
+import { base64, decodeFiles, jsonResponse, type DecodedFile, UploadError } from "@/lib/server/files";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 import { BusyError, withProcessingSlot } from "@/lib/server/limits";
 import { PdfError } from "@/lib/pdf/ops";
@@ -124,6 +124,9 @@ export async function POST(request: Request) {
       timingMs: Date.now() - started,
     });
   } catch (error) {
+    if (error instanceof UploadError) {
+      return jsonResponse({ ok: false, error: error.message, timingMs: Date.now() - started }, error.status);
+    }
     const message = error instanceof Error ? error.message : "Batch processing failed.";
     const status = error instanceof PdfError ? 422 : 500;
     return jsonResponse({ ok: false, error: message, timingMs: Date.now() - started }, status);

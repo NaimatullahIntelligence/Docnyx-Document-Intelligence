@@ -1,5 +1,5 @@
 import { analyzeWorkbook } from "@/lib/sheets/analyze";
-import { base64, decodeFiles, jsonResponse } from "@/lib/server/files";
+import { base64, decodeFiles, jsonResponse, UploadError } from "@/lib/server/files";
 import { enforceRateLimit, processingRule } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
@@ -44,6 +44,9 @@ export async function POST(request: Request) {
       timingMs: Date.now() - started,
     });
   } catch (error) {
+    if (error instanceof UploadError) {
+      return jsonResponse({ ok: false, error: error.message, timingMs: Date.now() - started }, error.status);
+    }
     const message = error instanceof Error ? error.message : "Analysis failed.";
     return jsonResponse({ ok: false, error: message, timingMs: Date.now() - started }, 500);
   }

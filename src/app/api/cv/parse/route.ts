@@ -1,4 +1,4 @@
-import { decodeFiles, jsonResponse } from "@/lib/server/files";
+import { decodeFiles, jsonResponse, UploadError } from "@/lib/server/files";
 import { cvParseSchema } from "@/lib/cv/schema";
 import { parseCvText } from "@/lib/cv/analysis";
 import { extractCvText } from "@/lib/cv/extract";
@@ -57,6 +57,9 @@ export async function POST(request: Request) {
       characters: text.length,
     });
   } catch (error) {
+    if (error instanceof UploadError) {
+      return jsonResponse({ ok: false, error: error.message }, error.status);
+    }
     const message = error instanceof Error ? error.message : "Could not import that CV.";
     return jsonResponse({ ok: false, error: message }, 400);
   }
