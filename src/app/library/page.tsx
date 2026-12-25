@@ -46,7 +46,8 @@ export default async function LibraryPage() {
         </div>
       </section>
 
-      <div className="mt-10">
+      <p className="mt-10 text-sm text-muted-foreground"><T k="bulk.selectHint" /></p>
+      <div className="mt-4">
         <LibraryView />
       </div>
     </PageShell>

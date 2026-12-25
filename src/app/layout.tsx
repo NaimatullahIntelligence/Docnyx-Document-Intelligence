@@ -83,6 +83,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             >
               <T k="aria.skip_to_content" />
             </a>
+            <a
+              href="#footer"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-md"
+            >
+              <T k="access.skipToFooter" />
+            </a>
             <SiteHeader />
             <main id="main" className="flex-1">
               {children}
