@@ -6,7 +6,8 @@
   state, push queue, verified/not-run, pending owner decisions.
   Dictionary: 1121 keys EN+AR, covering the 1273-key master index.
   Priority 1 surfaces complete (5W–6G) plus duplicate (6I);
-  hardcoded strings re-audited (6M), aria-labels awaiting keys.
+  hardcoded strings re-audited (6M), aria-labels awaiting keys;
+  accessibility/RTL re-audited after Priority 1 (6Q).
 - [`missing-surfaces-gap-plan.md`](missing-surfaces-gap-plan.md) —
   Priority 1/2/3 surface plan.
 - [`priority-2-3-decision-brief.md`](priority-2-3-decision-brief.md) —

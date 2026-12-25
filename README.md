@@ -137,7 +137,8 @@ frontend surfaces are complete: document detail, invoice detail,
 print, upload queue, shared dropzone, export menu, appearance
 settings, account overview, a test-mode checkout step, and document
 duplicate. Interface copy is dictionary-driven in English and Arabic;
-a small set of aria-labels still awaits translated keys. Billing
+a small set of aria-labels still awaits translated keys; the
+Priority 1 surfaces were re-audited for accessibility and RTL. Billing
 exists in test mode only: it is inert by
 default, takes no live charges, and cannot be switched live by environment
 alone. Deployment, a public domain and monetisation are gated on the owner's
