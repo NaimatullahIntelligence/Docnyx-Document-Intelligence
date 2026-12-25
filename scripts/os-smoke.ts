@@ -18,6 +18,7 @@ import { normalizeOcrLanguage, resolvePageLanguage } from "../src/lib/ocr";
 import { generateDocument } from "../src/lib/generate/studio";
 import { classifyDocument as classifyIntel, extractEntities } from "../src/lib/ai/intelligence";
 import { diffDocuments } from "../src/lib/ai/compare";
+import { mailConfigured, sendMail } from "../src/lib/server/mailer";
 
 const fail: (message: string) => never = (message) => {
   throw new Error(message);
@@ -340,3 +341,10 @@ if (!JSON.stringify(diff).includes("200")) fail("diff must show change");
 const arabicCls = classifyIntel([{ number: 1, text: "فاتورة ضريبية المبلغ المستحق 4725 ريال" }]);
 if (!arabicCls) fail("arabic classify must return");
 console.log("intelligence 7R: deterministic classify, entities, empty safe, diff, Arabic ok");
+
+// --- Stage 7U: mailer dev fallback (no real email) ---
+delete process.env.RESEND_API_KEY;
+delete process.env.EMAIL_WEBHOOK_URL;
+if (mailConfigured()) fail("mail must be unconfigured without transport env");
+await sendMail({ to: "test@example.com", subject: "Smoke", text: "dev fallback {expiry_time}" });
+console.log("mailer 7U: unconfigured fallback, no real send, no throw");
