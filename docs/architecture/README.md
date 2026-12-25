@@ -68,3 +68,5 @@
   preparation only; no migration applied.
 - [`conversion-fidelity.md`](conversion-fidelity.md)
 - [`processing-scale.md`](processing-scale.md)
+
+- [Auth UI strings audit](auth-ui-strings-audit.md)
