@@ -452,7 +452,7 @@ export async function docxToPdf(
   };
 
   const drawImage = async (block: { data: Uint8Array; type: "png" | "jpg" }) => {
-    const image = block.type === "png" ? await doc.embedPng(block.data) : await doc.embedJpg(block.data);
+    const image = block.type === "png" ? await doc.embedPng(Uint8Array.from(block.data)) : await doc.embedJpg(Uint8Array.from(block.data));
     const scale = Math.min(1, BODY_WIDTH / image.width, 600 / image.height);
     const width = image.width * scale;
     const height = image.height * scale;

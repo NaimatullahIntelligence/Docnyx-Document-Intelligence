@@ -126,7 +126,9 @@ export async function compressPdf(bytes: Uint8Array, level: CompressLevel): Prom
 
   const out = await PDFDocument.create();
   for (const page of rendered) {
-    const image = await out.embedJpg(page.buffer);
+    // pdf-lib's JPEG embedder ignores byteOffset; pooled Buffers
+    // (small renders) must be copied to a fresh Uint8Array first.
+    const image = await out.embedJpg(Uint8Array.from(page.buffer));
     const pdfPage = out.addPage([page.width, page.height]);
     pdfPage.drawImage(image, { x: 0, y: 0, width: page.width, height: page.height });
   }
@@ -203,8 +205,8 @@ export async function imagesToPdf(
 
   for (const file of files) {
     let image;
-    if (isPng(file.data)) image = await doc.embedPng(file.data);
-    else if (isJpeg(file.data)) image = await doc.embedJpg(file.data);
+    if (isPng(file.data)) image = await doc.embedPng(Uint8Array.from(file.data));
+    else if (isJpeg(file.data)) image = await doc.embedJpg(Uint8Array.from(file.data));
     else throw new PdfError(`${file.name}: unsupported image format. Use JPG or PNG.`, "bad_image");
 
     const pageSize = options.pageSize ?? "fit";

@@ -314,7 +314,7 @@ export async function cvToPdf(cv: CvDocument): Promise<Uint8Array> {
       const decoded = decodeImageDataUrl(cv.photo.dataUrl);
       if (decoded) {
         try {
-          const embedded = decoded.type === "png" ? await doc.embedPng(decoded.data) : await doc.embedJpg(decoded.data);
+          const embedded = decoded.type === "png" ? await doc.embedPng(Uint8Array.from(decoded.data)) : await doc.embedJpg(Uint8Array.from(decoded.data));
           page.drawImage(embedded, { x: boxX, y: boxY, width: boxW, height: boxH });
           drewImage = true;
         } catch {

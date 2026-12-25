@@ -45,6 +45,17 @@ API errors carry `{ ok: false, error }` shape (4U audit).
 render — "page-fit: 1 page with fit, 2 without — regression
 exercised", headers/footer intact. No regression.
 
+Stage 7F root-caused the 7E flake: pdf-lib's JPEG embedder
+ignores `byteOffset`, and small rendered JPEGs are pooled
+Buffer slices (observed 1228 bytes at byteOffset 7744), so
+`compressPdf` embedding `page.buffer` directly failed with
+"SOI not found in JPEG" depending on render size — the same
+class as the 6B fixture bug. Reproduced deterministically
+with an offset JPEG view, fixed by copying to a fresh
+`Uint8Array` at every embed site (`pdf/ops.ts` compress +
+images-to-pdf, `cv/export.ts`, `pdf/docx2pdf.ts`), regression
+smoke added, 5/5 repeat smoke runs clean.
+
 Stage 7E closed the named gaps: images-to-pdf output smoke
 (2 PNGs -> 2 pages, image embedded; corrupt image raises
 `PdfError` code `bad_image`) and rotate-pdf output smoke

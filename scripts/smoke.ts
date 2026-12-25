@@ -132,6 +132,21 @@ async function main() {
   if (!corruptPdfError) throw new Error("corrupt PDF must error on rotate");
   console.log("rotate-pdf corrupt input errors as expected");
 
+  // --- Stage 7F pooled-Buffer JPEG regression ---
+  // pdf-lib's JPEG embedder ignores byteOffset; a pooled Buffer slice
+  // (small rendered JPEG) used to fail with "SOI not found in JPEG".
+  const jpegPages = await renderPdfPages(sample, { scale: 1, format: "jpeg", quality: 0.8 });
+  const jpg = jpegPages[0].buffer;
+  const pool = new Uint8Array(jpg.length + 16);
+  pool.set(jpg, 8);
+  const offsetView = pool.subarray(8, 8 + jpg.length);
+  const offsetPdf = await imagesToPdf([{ name: "offset.jpg", data: offsetView }]);
+  if ((await PDFDocument.load(offsetPdf)).getPageCount() !== 1) {
+    throw new Error("offset JPEG must embed into a 1-page PDF");
+  }
+  console.log("pooled-offset JPEG embeds ok, source byteOffset:", jpg.byteOffset);
+
+
 }
 
 main().catch((error) => {
