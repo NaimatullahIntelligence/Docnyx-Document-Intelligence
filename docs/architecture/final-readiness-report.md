@@ -265,3 +265,45 @@ OS)** exact name, whole Documents OS not just a converter, Oracle
 excluded, zero budget/free tiers only, billing test-mode and
 inert with no live charges, no production migration or
 deployment, film paused by order.
+
+## Update 2026-12-25 (Stage 6L): duplicate, decision brief, docs refresh (6H–6K)
+
+| Chunk | Local commit | Patch |
+| --- | --- | --- |
+| 6H report refresh 5W–6G | `d93008f` | `docnyx-stage-6h.patch` |
+| 6I duplicate document | `a5bdb1a` | `docnyx-stage-6i.patch` |
+| 6J Priority 2/3 decision brief | `f1b774f` | `docnyx-stage-6j.patch` |
+| 6K README/docs refresh | `c216430` | `docnyx-stage-6k.patch` |
+| 6L this refresh | — | `docnyx-stage-6l.patch` |
+
+6I: `POST /api/documents/[id]/duplicate` server copy action over
+the existing documents table, no schema change; owner-only,
+original never modified, deterministic "Copy of {name}" naming
+with numbered fallbacks; document detail gained the Make a copy
+button, success line and Open copy link on dictionary keys.
+
+6J: `priority-2-3-decision-brief.md` lists Naimat's decisions
+for archive/trash, undo delete, feedback, support, share links,
+document versions, data export/import/tags/folders/favorites and
+notifications/deletion policy, each with a recommendation and a
+suggested order. Nothing assumed, no copy published, no schema
+change.
+
+Push status reported by Alexandra: 6D `6a7ed69`, 6E `0385db1`.
+6F, 6G, 6H, 6I, 6J, 6K and this refresh are in her push queue, in
+order, single-commit incremental patches.
+
+Ashu's master index latest announced **1703 keys** (1582/1644
+superseded). Reconciliation waits for the actual EN+AR files and
+will use the latest complete pair only; the dictionary still
+stands at **1121 keys in English and Arabic** covering the 1273
+index by content. No Arabic is invented.
+
+Verified for every chunk above: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract), `next build`
+succeeded; 6I naming helper additionally checked directly
+("Copy of a.pdf", "(2)", "(3)").
+
+Not run, Naimat's pending decisions and locks are unchanged
+from the 6H update; the Priority 2/3 decisions are itemised in
+the 6J brief.
