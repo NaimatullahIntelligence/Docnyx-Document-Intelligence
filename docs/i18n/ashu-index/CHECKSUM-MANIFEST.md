@@ -82,4 +82,4 @@ Compare the full 64-character hash and the byte size. A match on size alone is n
 | `decision-checklist/WAVE5-PRICING-GATE-BRIEF.md` | 7054 | `dec14a7fa8c02749e514ff44e60f4cafccfa4a51ad524d0800d69444a0f39169` |
 | `decision-checklist/DRAFT-GROUPS-DECISION-BRIEF.md` | 6058 | `0940a8ef88e01ce849fd59a8210fd4447463393d799689ba6516a6b736774ce6` |
 | `aria-audit/STAGE5R-DRAFT-ARIA-READINESS.md` | 4920 | `03160bf13928d65a84ab6bb06c5c29c9656aefdddac015fd11b6a02b670e4c53` |
-| `BUNDLE-COMPLETENESS-CROSSCHECK.md` | 3392 | `e3ab60e7a3b72f29f954ef678aa66f8cb2f1708cf57febdc949cdc5843e46b90` |
+| `BUNDLE-COMPLETENESS-CROSSCHECK.md` | 3936 | `9d63f55674101c916d541a337571dc2b741612e1bdd28e67237281b5d3067f8d` |

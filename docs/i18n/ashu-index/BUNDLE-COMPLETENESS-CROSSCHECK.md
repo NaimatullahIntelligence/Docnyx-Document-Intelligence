@@ -39,3 +39,11 @@ Suggested Lead decision (not applied): either extend the manifest to all 52 READ
 ## Bottom line for Lead
 
 Two decisions, nothing changed yet: (1) extend manifest to cover the 31 unhashed README deliverables or mark them reference-only; (2) add README rows for index/source/canonical JSON. Counts unchanged either way.
+
+## Re-check after Lead decisions — zero gap
+
+- README: 56 deliverable rows naming 58 files. Manifest: 58 rows.
+- README-only: `CHECKSUM-MANIFEST.md` (the manifest cannot carry its own hash — not a gap).
+- Manifest-only: `integration-bundle/README.md` (the README does not row itself — not a gap).
+- Every other file is in both. All 58 hashes and sizes re-verified against the files on disk: zero mismatches.
+- Superseded sets remain absent from the manifest. Counts unchanged: merge v8 879, pricing hold 18, placeholder 267, draft 1340.
