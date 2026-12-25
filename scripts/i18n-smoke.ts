@@ -72,6 +72,9 @@ const SAME_IN_BOTH = new Set([
   "import.selectedFile",
   "tags.intro",
   "tags.tagName",
+  "account.languageArabic",
+  "appearance.languageArabic",
+  "languageRegion.languageArabic",
 ]);
 for (const key of enKeys) {
   const en = STRINGS.en[key as keyof typeof STRINGS.en];
