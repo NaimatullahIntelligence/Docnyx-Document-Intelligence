@@ -3,7 +3,7 @@ import { SITE } from "@/lib/seo";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "DOCNYX — Document Intelligence",
+    name: "DOCNYX — Documents Intelligence (Documents OS)",
     short_name: "DOCNYX",
     description: SITE.description,
     id: "/",

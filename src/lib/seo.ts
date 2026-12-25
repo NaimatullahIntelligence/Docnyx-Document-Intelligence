@@ -12,7 +12,7 @@ import { CV_GUIDES, cvGuidePath, type CvGuide } from "@/lib/guides/cv-guides";
 
 export const SITE = {
   name: "DOCNYX",
-  legalName: "DOCNYX Document Intelligence",
+  legalName: "DOCNYX — Documents Intelligence (Documents OS)",
   url: "https://docnyx.app",
   tagline: "AI Document Intelligence Platform",
   description:
@@ -51,7 +51,7 @@ export type SeoEntry = {
 export const PAGE_SEO = {
   home: {
     path: "/",
-    title: "DOCNYX — AI Document Intelligence Platform",
+    title: "DOCNYX — Documents Intelligence (Documents OS)",
     description: SITE.description,
     keywords: [
       "document intelligence",

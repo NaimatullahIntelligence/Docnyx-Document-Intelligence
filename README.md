@@ -1,4 +1,6 @@
-# DOCNYX — document intelligence, with Arabic and English as first-class citizens
+# DOCNYX — Documents Intelligence (Documents OS)
+
+Arabic and English as first-class citizens.
 
 DOCNYX is a self-hostable web app for the documents people actually deal with at
 work: CVs and cover letters, scanned Arabic and English paperwork, PDFs that need
