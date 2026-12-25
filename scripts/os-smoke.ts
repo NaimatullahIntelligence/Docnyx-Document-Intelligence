@@ -183,6 +183,49 @@ if (!chatSuggestions.every((suggestion) => suggestion.href === "/chat?from=os"))
   fail("chat suggestion must link to /chat?from=os");
 }
 
+
+// --- Stage 7C pipeline edge cases ---
+// Empty / whitespace-only intake: unknown, no words, still actionable
+const emptyDoc = analyzeOsDocument({ name: "empty.pdf", text: "   \n  ", mime: "application/pdf", pages: 1 });
+if (emptyDoc.type !== "unknown") fail("empty document must classify unknown");
+if (emptyDoc.stats.words !== 0) fail("empty document must count zero words");
+if (extractFields("").length !== 0) fail("empty text must extract no fields");
+
+// Unsupported extension with no text: unknown, suggestions stay internal
+const unsupported = analyzeOsDocument({ name: "archive.zip", text: "", mime: "application/zip", pages: 0 });
+if (unsupported.type !== "unknown") fail("unsupported file must classify unknown");
+for (const suggestion of unsupported.suggestions) {
+  if (suggestion.href && !suggestion.href.startsWith("/")) {
+    fail("unsupported-file suggestion href must stay internal");
+  }
+}
+
+// Arabic invoice text classifies and detects Arabic
+const arabicInvoice = `فاتورة
+رقم الفاتورة: INV-2026-0042
+المبلغ الإجمالي 4,725.00 درهم
+ضريبة القيمة المضافة 225.00
+تاريخ الاستحقاق 12 أبريل 2026`;
+const arabicAnalysis = analyzeOsDocument({ name: "فاتورة.pdf", text: arabicInvoice, mime: "application/pdf", pages: 1 });
+if (arabicAnalysis.stats.language !== "ar") fail("Arabic invoice must detect Arabic");
+if (arabicAnalysis.type !== "invoice") fail("Arabic invoice must classify as invoice");
+
+// Determinism: same input, identical analysis
+const repeat = analyzeOsDocument({ name: "invoice-march.pdf", text: invoice, mime: "application/pdf", pages: 2 });
+if (JSON.stringify(repeat) !== JSON.stringify(analysis)) {
+  fail("OS analysis must be deterministic");
+}
+
+// Multi-file intake: batch analysis keeps each document independent
+const batch = cases.map((item) =>
+  analyzeOsDocument({ name: item.name, text: item.text, mime: "application/pdf", pages: 1 }),
+);
+batch.forEach((item, index) => {
+  if (item.type !== cases[index].expected) {
+    fail(`batch item ${cases[index].name} misclassified as ${item.type}`);
+  }
+});
+
 console.log(
-  `os ok: ${cases.length} documents classified, ${fields.length} invoice fields, ${analysed.reduce((acc, item) => acc + item.suggestions.length, 0)} suggestions across 4 samples, chat-OS bridge ok`,
+  `os ok: ${cases.length} documents classified, ${fields.length} invoice fields, ${analysed.reduce((acc, item) => acc + item.suggestions.length, 0)} suggestions across 4 samples, chat-OS bridge, edge cases (empty/unsupported/Arabic/determinism/batch) ok`,
 );
