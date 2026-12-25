@@ -124,3 +124,37 @@ Verified for every chunk above: typecheck clean, full smokes
 (billing/guides/os/i18n/cv/marks/contract), `next build` succeeded.
 Not-run list and Naimat's pending decisions are unchanged from the
 4X report above; locks unchanged.
+
+## Update: 5K–5M, name lock, Documents OS vision (2026-12-25)
+
+Product name lock: **DOCNYX — Documents Intelligence (Documents
+OS)** everywhere, exact form, no rewording. Vision: the product is
+the whole Documents OS (intake, OCR, classify, extract, automate);
+the converter is one tool inside it, never the whole presentation.
+
+Push queue after 5J (`b290e02`), in order:
+
+| Chunk | Commit | Patch |
+| --- | --- | --- |
+| 5K code quality audit | `7b9089f` | `docnyx-stage-5k.patch` |
+| Name lock | `f3813df` | `docnyx-name-lock.patch` |
+| 5L error handling audit | `17f4712` | `docnyx-stage-5l.patch` |
+| 5M Documents OS surface audit | `62b9c66` | `docnyx-stage-5m.patch` |
+| 5N this refresh | — | `docnyx-stage-5n.patch` |
+
+Highlights: strict TypeScript clean with ESLint breakage documented
+honestly (version decision pending); exact locked name in README,
+manifest and SEO; global error boundary with the locked name;
+Documents OS wording on the workspace surface and in structured
+data.
+
+Push status reported by Alexandra since the 5J update: 4U
+`b7797df`, 4V `d8131e4`, 4W `c0abc42`, 4X `74b5524`, 4Y `f34c13e`,
+4Z `c6256fe`, 5A `03f1759`, 5B `4c8d80b`, 5C `700fb6f`, 5D
+`aaa6e35`, 5E `9bb5745`, 5F `19294e2`, 5G `2171573`, 5H `04e63bd`.
+Later patches remain in her push queue.
+
+Verified for every chunk above: typecheck clean, full smokes
+(billing/guides/os/i18n/cv/marks/contract, i18n 949 keys),
+`next build` succeeded. Not-run list, Naimat's pending decisions
+and locks are unchanged from the 4X report above.
