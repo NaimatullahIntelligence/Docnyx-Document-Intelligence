@@ -858,3 +858,16 @@ top-6, Oracle excluded, billing test inert, film paused.
 Master index 2504, merge v8 879/879, dictionary 1155,
 auth-ui 26/142, 25 aria-labels, held pricing 18 /
 placeholder 267 / draft 1340.
+
+## Update 2026-12-25 (Stage 9U): 9S–9T
+
+9S report `cc38e5e`, 9T performance `6f4047d`, this refresh.
+Verified typecheck/full smokes (i18n 1155)/build; Lighthouse
+and bundle-size numbers not claimed. Not run docker/browser/
+screen-reader/authenticated/live HTTP/Phase 0/production.
+Decisions unchanged. Locks unchanged: **DOCNYX — Documents
+Intelligence (Documents OS)**, Arabic **ذكاء المستندات
+(نظام تشغيل المستندات)**, top-6, Oracle excluded, billing
+test inert, film paused. Master index 2504, merge v8 879/879,
+dictionary 1155, auth-ui 26/142, 25 aria-labels, held pricing
+18 / placeholder 267 / draft 1340.
