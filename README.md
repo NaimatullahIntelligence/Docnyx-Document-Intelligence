@@ -136,7 +136,9 @@ being reconciled) are in the repo and smoke-tested. The Priority 1
 frontend surfaces are complete: document detail, invoice detail,
 print, upload queue, shared dropzone, export menu, appearance
 settings, account overview, a test-mode checkout step, and document
-duplicate. Billing exists in test mode only: it is inert by
+duplicate. Interface copy is dictionary-driven in English and Arabic;
+a small set of aria-labels still awaits translated keys. Billing
+exists in test mode only: it is inert by
 default, takes no live charges, and cannot be switched live by environment
 alone. Deployment, a public domain and monetisation are gated on the owner's
 decisions; see the ops runbook in the architecture index. Conversion fidelity
