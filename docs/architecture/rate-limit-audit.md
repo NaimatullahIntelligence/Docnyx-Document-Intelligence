@@ -19,3 +19,22 @@ cheap), document detail GET/PATCH (session + userId).
 
 Contract smoke (7V): expensive route list all contain
 enforceRateLimit.
+
+## HTTP verification (2026-12-26)
+
+Verified over real HTTP against a local production server
+started with `RATE_LIMIT_MAX=3 RATE_LIMIT_WINDOW_SECONDS=5`
+(dummy env, TRUST_PROXY off): requests 1–3 answered 400
+(malformed body, under limit), 4–5 answered **429**
+`{ok:false,error:"Too many requests..."}` with
+`Retry-After: 5` and `x-ratelimit-limit: 3`. A spoofed
+`X-Forwarded-For: 1.2.3.4` still got 429 — proxy headers
+are ignored unless TRUST_PROXY is explicitly on, so the
+limit cannot be bypassed by header spoofing. After the
+5-second window the next request answered 400 again
+(recovery). Locked in `scripts/http-smoke.ts` behind
+`DOCNYX_RATE_LIMIT_TEST=1` so the default smoke stays
+non-flaky; run it against a fresh server started with
+`RATE_LIMIT_MAX=10 RATE_LIMIT_WINDOW_SECONDS=5` (10 keeps
+the smoke's own convert checks under the limit; the
+rate-limit section itself uses the separate batch bucket).

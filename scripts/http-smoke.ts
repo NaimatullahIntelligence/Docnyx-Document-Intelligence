@@ -66,6 +66,33 @@ for (const path of ["/", "/tools", "/os", "/auth/sign-in", "/settings/billing", 
   check(`page ${path} 200`, r.status === 200, String(r.status));
 }
 
+// Rate-limit section runs only against a server started for it, so the
+// default smoke stays non-flaky:
+//   RATE_LIMIT_MAX=10 RATE_LIMIT_WINDOW_SECONDS=5 next start ...
+//   DOCNYX_RATE_LIMIT_TEST=1 bun run smoke:http
+if (process.env.DOCNYX_RATE_LIMIT_TEST === "1") {
+  // /api/batch has its own bucket, unused by the checks above.
+  const hit = (xff?: string) => req("/api/batch", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(xff ? { "x-forwarded-for": xff } : {}) },
+    body: "{bad",
+  });
+  // Fresh bucket assumption: run this section against a fresh server.
+  const limit = Number(process.env.DOCNYX_RATE_LIMIT_MAX ?? "10");
+  const statuses: number[] = [];
+  for (let i = 0; i < limit + 2; i++) statuses.push((await hit()).status);
+  const expected = [...Array(limit).fill(400), 429, 429];
+  check(`rate limit: first ${limit} pass, then 429`, JSON.stringify(statuses) === JSON.stringify(expected), statuses.join(","));
+  const spoof = await hit("1.2.3.4");
+  check("X-Forwarded-For spoof does not bypass (TRUST_PROXY off)", spoof.status === 429, String(spoof.status));
+  check("429 has Retry-After + limit headers", Boolean(spoof.headers.get("retry-after")) && spoof.headers.get("x-ratelimit-limit") === String(limit));
+  await new Promise((r) => setTimeout(r, 6000));
+  const recovered = await hit();
+  check("rate limit recovers after window", recovered.status === 400, String(recovered.status));
+} else {
+  console.log("note - rate-limit section skipped (set DOCNYX_RATE_LIMIT_TEST=1 with RATE_LIMIT_MAX=10 server)");
+}
+
 if (failures) { console.error(`http smoke: ${failures} failure(s)`); process.exit(1); }
 console.log("http smoke OK");
 
