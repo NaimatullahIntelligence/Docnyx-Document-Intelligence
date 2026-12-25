@@ -139,6 +139,29 @@ if ((schemas[1] as { itemListElement: unknown[] }).itemListElement.length !== 3)
 if ((schemas[3] as { itemListElement: unknown[] }).itemListElement.length !== 1) fail("itemList count is wrong");
 if ((schemas[2] as { mainEntity: unknown[] }).mainEntity.length !== 1) fail("FAQ mainEntity count is wrong");
 
+
+// --- Stage 7J: metadata uniqueness, claim scan, Arabic block shape ---
+const titles = new Set(CV_GUIDES.map((g) => g.title));
+if (titles.size !== CV_GUIDES.length) fail("guide titles must be unique");
+const descriptions = new Set(CV_GUIDES.map((g) => g.description));
+if (descriptions.size !== CV_GUIDES.length) fail("guide descriptions must be unique");
+const BANNED_CLAIMS = /guaranteed|unlimited|free forever|100% (accurate|guaranteed)/i;
+for (const guide of CV_GUIDES) {
+  const copy = [guide.title, guide.description, guide.intro,
+    ...guide.sections.flatMap((sec) => [sec.heading, ...sec.paragraphs]),
+    ...guide.faqs.flatMap((f) => [f.q, f.a])].join(" ");
+  if (BANNED_CLAIMS.test(copy)) fail(`${guide.slug} makes an unbacked claim`);
+  if (guide.arabic) {
+    for (const sec of guide.arabic.sections) {
+      if (!sec.heading || sec.paragraphs.length === 0) fail(`${guide.slug} Arabic section empty`);
+      if (!/[\u0600-\u06FF]/.test(sec.heading + sec.paragraphs.join(" "))) {
+        fail(`${guide.slug} Arabic block has no Arabic text`);
+      }
+    }
+  }
+}
+console.log("guides 7J: unique metadata, no unbacked claims, Arabic blocks shaped");
+
 console.log(
   `guides ok: ${CV_GUIDES.length} guides (${GULF.length} Arabic), ${templatesLinked} with templates, ${CV_GUIDE_SEO.length} SEO entries, ${PUBLIC_PAGES.length} sitemap pages`,
 );
