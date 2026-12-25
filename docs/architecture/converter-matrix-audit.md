@@ -12,12 +12,12 @@ in the catalog are not claimed.
 | pdf-to-excel | pdfToXlsx | scale, table |
 | pdf-to-text | pdfToText | scale |
 | pdf-to-images | pdfToImages | scale, ocr |
-| images-to-pdf | imagesToPdf | catalog/handler check |
+| images-to-pdf | imagesToPdf | smoke (7E output) |
 | word-to-pdf | docxToPdf | fidelity |
 | merge-pdf | mergePdf | smoke |
 | split-pdf | splitPdf | smoke |
 | compress-pdf | compressPdf | smoke |
-| rotate-pdf | rotatePdf | catalog/handler check |
+| rotate-pdf | rotatePdf | smoke (7E output) |
 | extract-pages | extractPages | smoke |
 | page-numbers | addPageNumbers | smoke |
 | watermark | addWatermark | smoke |
@@ -45,8 +45,14 @@ API errors carry `{ ok: false, error }` shape (4U audit).
 render — "page-fit: 1 page with fit, 2 without — regression
 exercised", headers/footer intact. No regression.
 
-Gaps documented, not claimed: images-to-pdf and rotate-pdf
-have handler + catalog coverage but no dedicated output
-smoke yet; corrupt/oversized inputs are guarded at upload
-(5D) but not smoke-exercised per route; live HTTP and
-browser/visual checks not run.
+Stage 7E closed the named gaps: images-to-pdf output smoke
+(2 PNGs -> 2 pages, image embedded; corrupt image raises
+`PdfError` code `bad_image`) and rotate-pdf output smoke
+(90 degrees applied to every page, original bytes unchanged,
+corrupt PDF errors). One earlier smoke run failed inside a
+JPEG embedder before the new checks and passed on rerun;
+recorded here as an observed flake, not hidden.
+
+Gaps documented, not claimed: corrupt/oversized inputs are
+guarded at upload (5D) but not smoke-exercised per route;
+live HTTP and browser/visual checks not run.

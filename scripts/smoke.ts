@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { extractPdf } from "../src/lib/pdf/extract";
 import { detectTables } from "../src/lib/pdf/tables";
-import { mergePdfs, splitPdf, compressPdf, addWatermark, addPageNumbers, extractPages } from "../src/lib/pdf/ops";
+import { mergePdfs, splitPdf, compressPdf, addWatermark, addPageNumbers, extractPages, imagesToPdf, rotatePdf, PdfError } from "../src/lib/pdf/ops";
 import { renderPdfPages } from "../src/lib/pdf/render";
 import { pdfToDocx } from "../src/lib/pdf/docx";
 import { pdfToWorkbook } from "../src/lib/pdf/xlsx";
@@ -82,6 +82,56 @@ async function main() {
 
   const xlsx = pdfToWorkbook(pdf);
   console.log("xlsx bytes:", xlsx.length);
+
+  // --- Stage 7E images-to-pdf + rotate-pdf output smoke ---
+  const png1x1 = new Uint8Array(
+    Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==",
+      "base64",
+    ),
+  );
+  const imagesPdf = await imagesToPdf([
+    { name: "one.png", data: png1x1 },
+    { name: "two.png", data: png1x1 },
+  ]);
+  const imagesDoc = await PDFDocument.load(imagesPdf);
+  if (imagesDoc.getPageCount() !== 2) {
+    throw new Error(`images-to-pdf must make one page per image, got ${imagesDoc.getPageCount()}`);
+  }
+  console.log("images-to-pdf pages:", imagesDoc.getPageCount());
+
+  let badImageError: unknown = null;
+  try {
+    await imagesToPdf([{ name: "corrupt.png", data: new Uint8Array([1, 2, 3, 4]) }]);
+  } catch (error) {
+    badImageError = error;
+  }
+  if (!(badImageError instanceof PdfError)) {
+    throw new Error("corrupt image must raise PdfError");
+  }
+  console.log("images-to-pdf corrupt error code:", (badImageError as PdfError).code);
+
+  const originalCopy = new Uint8Array(sample);
+  const rotated = await rotatePdf(sample, 90);
+  const rotatedDoc = await PDFDocument.load(rotated);
+  const rotations = rotatedDoc.getPages().map((page) => page.getRotation().angle);
+  if (!rotations.every((angle) => angle === 90)) {
+    throw new Error(`rotate-pdf must apply 90 degrees to every page, got ${rotations}`);
+  }
+  if (Buffer.compare(Buffer.from(sample), Buffer.from(originalCopy)) !== 0) {
+    throw new Error("rotate-pdf must not mutate the original bytes");
+  }
+  console.log("rotate-pdf rotations:", rotations.join(","));
+
+  let corruptPdfError: unknown = null;
+  try {
+    await rotatePdf(new Uint8Array([9, 9, 9]), 90);
+  } catch (error) {
+    corruptPdfError = error;
+  }
+  if (!corruptPdfError) throw new Error("corrupt PDF must error on rotate");
+  console.log("rotate-pdf corrupt input errors as expected");
+
 }
 
 main().catch((error) => {
