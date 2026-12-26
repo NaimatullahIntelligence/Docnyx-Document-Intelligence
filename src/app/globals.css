@@ -327,6 +327,13 @@
   background-color: color-mix(in oklch, var(--muted) 35%, transparent);
 }
 
+/* Long guide/list pages: skip off-screen rendering work. The
+   intrinsic size keeps the scrollbar honest. */
+@utility content-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
 @utility hairline-t {
   border-top: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
 }

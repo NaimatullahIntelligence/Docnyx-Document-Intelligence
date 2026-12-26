@@ -62,7 +62,7 @@ export default function GuidesPage() {
         {regions.map((region) => {
           const guides = CV_GUIDES.filter((guide) => guide.region === region);
           return (
-            <section key={region}>
+            <section key={region} className="content-auto">
               <h2 className="text-xl font-semibold tracking-tight">{region}</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {guides.map((guide) => (
