@@ -1,4 +1,5 @@
 import { createCanvas } from "@napi-rs/canvas";
+import { addSheetFromMatrix, newWorkbook, writeWorkbook } from "@/lib/sheets/workbook";
 import type {
   Paragraph as DocxParagraph,
   Table as DocxTable,
@@ -386,15 +387,14 @@ async function buildDocx(spec: GenerationSpec): Promise<Uint8Array> {
 }
 
 async function buildXlsx(spec: GenerationSpec): Promise<Uint8Array> {
-  const XLSX = await import("xlsx");
-  const workbook = XLSX.utils.book_new();
+  const workbook = newWorkbook();
 
   if (spec.tableOfContents && spec.sections.some((section) => section.heading)) {
     const contents: (string | number)[][] = [["Section"]];
     for (const section of spec.sections) {
       if (section.heading) contents.push([section.heading]);
     }
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(contents), "Contents");
+    addSheetFromMatrix(workbook, "Contents", contents);
   }
 
   const summary: (string | number)[][] = [["Field", "Value"]];
@@ -404,12 +404,10 @@ async function buildXlsx(spec: GenerationSpec): Promise<Uint8Array> {
   if (spec.reference) summary.push(["Reference", spec.reference]);
   if (spec.date) summary.push(["Date", spec.date]);
   if (spec.theme) summary.push(["Theme", spec.theme]);
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(summary), "Summary");
+  addSheetFromMatrix(workbook, "Summary", summary);
 
   if (spec.table && spec.table.rows.length > 0) {
-    const sheet = XLSX.utils.aoa_to_sheet([spec.table.headers, ...spec.table.rows]);
-    sheet["!cols"] = spec.table.headers.map(() => ({ wch: 24 }));
-    XLSX.utils.book_append_sheet(workbook, sheet, "Details");
+    addSheetFromMatrix(workbook, "Details", [spec.table.headers, ...spec.table.rows], spec.table.headers.map(() => 24));
   }
 
   const content: string[][] = [];
@@ -419,7 +417,7 @@ async function buildXlsx(spec: GenerationSpec): Promise<Uint8Array> {
     for (const bullet of section.bullets ?? []) content.push([`• ${bullet}`]);
     content.push([]);
   }
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(content), "Content");
+  addSheetFromMatrix(workbook, "Content", content);
 
   const chartRows: (string | number)[][] = [];
   for (const chart of spec.charts ?? []) {
@@ -430,11 +428,10 @@ async function buildXlsx(spec: GenerationSpec): Promise<Uint8Array> {
     chartRows.push([]);
   }
   if (chartRows.length > 0) {
-    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(chartRows), "Charts");
+    addSheetFromMatrix(workbook, "Charts", chartRows);
   }
 
-  const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "buffer" });
-  return new Uint8Array(buffer);
+  return writeWorkbook(workbook);
 }
 
 async function buildPptx(spec: GenerationSpec): Promise<Uint8Array> {

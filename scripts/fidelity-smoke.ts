@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import { PDFDocument, PDFName } from "pdf-lib";
 import { extractPdf } from "../src/lib/pdf/extract";
 import { detectTables } from "../src/lib/pdf/tables";
@@ -11,15 +11,20 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-function readSheet(data: Uint8Array, name: string): XLSX.WorkSheet {
-  const workbook = XLSX.read(data, { type: "array" });
-  const sheet = workbook.Sheets[name];
+async function readSheet(data: Uint8Array, name: string): Promise<ExcelJS.Worksheet> {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(Buffer.from(data) as never);
+  const sheet = workbook.getWorksheet(name);
   assert(sheet, `workbook is missing sheet "${name}"`);
   return sheet;
 }
 
-function cellValue(sheet: XLSX.WorkSheet, address: string): unknown {
-  return sheet[address] ? sheet[address].v : undefined;
+function cellValue(sheet: ExcelJS.Worksheet, address: string): unknown {
+  return sheet.getCell(address).value ?? undefined;
+}
+
+function cellFormat(sheet: ExcelJS.Worksheet, address: string): string {
+  return sheet.getCell(address).numFmt ?? "";
 }
 
 async function checkPdfTables(): Promise<void> {
@@ -60,9 +65,13 @@ async function checkPdfTables(): Promise<void> {
 
 async function checkTypedWorkbook(): Promise<void> {
   const pdf = await extractPdf(await createInvoiceTablePdf());
-  const workbook = pdfToWorkbook(pdf);
-  const sheet = readSheet(workbook, "Table 1 (p1)");
-  const matrix = XLSX.utils.sheet_to_json<(string | number)[]>(sheet, { header: 1 });
+  const workbook = await pdfToWorkbook(pdf);
+  const sheet = await readSheet(workbook, "Table 1 (p1)");
+  const matrix: (string | number)[][] = [];
+  sheet.eachRow({ includeEmpty: true }, (row) => {
+    const values = row.values as unknown[];
+    matrix.push(values.slice(1).map((v) => (v === null || v === undefined ? "" : (v as string | number))));
+  });
 
   assert(matrix[0]?.join("|") === "Region|Ref|Units|Revenue|Growth|Notes", "table sheet header mismatch");
 
@@ -86,8 +95,8 @@ async function checkTypedWorkbook(): Promise<void> {
     `Growth should be numeric 0.125, got ${typeof northGrowth} ${northGrowth}`,
   );
   assert(
-    (sheet.E2?.w ?? sheet.E2?.z ?? "").includes("%"),
-    `Growth should carry a percent format, got w=${sheet.E2?.w} z=${sheet.E2?.z}`,
+    cellFormat(sheet, "E2").includes("%"),
+    `Growth should carry a percent format, got ${cellFormat(sheet, "E2")}`,
   );
 
   const southGrowth = cellValue(sheet, "E3");
@@ -137,7 +146,7 @@ async function countPdfImages(data: Uint8Array): Promise<number> {
 }
 
 async function checkOcrExportTypes(): Promise<void> {
-  const workbook = buildOcrXlsx([
+  const workbook = await buildOcrXlsx([
     {
       number: 1,
       text: "",
@@ -152,13 +161,13 @@ async function checkOcrExportTypes(): Promise<void> {
       ],
     },
   ]);
-  const sheet = readSheet(workbook, "Table 1 (p1)");
+  const sheet = await readSheet(workbook, "Table 1 (p1)");
   // A=Item B=Qty C=Amount D=Growth
   assert(typeof cellValue(sheet, "B2") === "number", "OCR table Qty should be numeric");
   assert(typeof cellValue(sheet, "C2") === "number" && cellValue(sheet, "C2") === 4800.5, "OCR currency should be numeric");
   assert(typeof cellValue(sheet, "D2") === "number", "OCR percent should be numeric");
   assert(
-    (sheet.D2?.w ?? sheet.D2?.z ?? "").includes("%"),
+    cellFormat(sheet, "D2").includes("%"),
     "OCR percent should carry a percent format",
   );
   console.log("ocr exports: numeric typing + formats applied to detected tables");

@@ -81,7 +81,7 @@ async function main() {
   const docx = await pdfToDocx(pdf);
   console.log("docx bytes:", docx.length);
 
-  const xlsx = pdfToWorkbook(pdf);
+  const xlsx = await pdfToWorkbook(pdf);
   console.log("xlsx bytes:", xlsx.length);
 
   // --- Stage 7E images-to-pdf + rotate-pdf output smoke ---
@@ -155,7 +155,7 @@ async function main() {
   };
   const offsetLoaded = await PDFDocument.load(makeOffsetView(sample));
   if (offsetLoaded.getPageCount() !== 2) throw new Error("offset PDF must load");
-  const offsetSheets = parseSheetFile(makeOffsetView(xlsx), "offset.xlsx");
+  const offsetSheets = await parseSheetFile(makeOffsetView(xlsx), "offset.xlsx");
   if (offsetSheets.length === 0) throw new Error("offset XLSX must parse");
   console.log("byteOffset sweep: offset PDF load + XLSX parse ok");
 

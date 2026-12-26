@@ -1,25 +1,22 @@
-import * as XLSX from "xlsx";
 import type { ExtractedPdf } from "./extract";
 import { detectTables, tablesToMatrix } from "./tables";
-import { sheetFromMatrix } from "@/lib/sheets/workbook";
+import { addSheetFromMatrix, newWorkbook, writeWorkbook } from "@/lib/sheets/workbook";
 
-export function pdfToWorkbook(pdf: ExtractedPdf, detected = detectTables(pdf.pages)): Uint8Array {
-  const workbook = XLSX.utils.book_new();
+export async function pdfToWorkbook(pdf: ExtractedPdf, detected = detectTables(pdf.pages)): Promise<Uint8Array> {
+  const workbook = newWorkbook();
   const tables = detected;
 
   tables.forEach((table, index) => {
-    const sheet = sheetFromMatrix(tablesToMatrix(table));
-    XLSX.utils.book_append_sheet(workbook, sheet, `Table ${index + 1} (p${table.page})`);
+    addSheetFromMatrix(workbook, `Table ${index + 1} (p${table.page})`, tablesToMatrix(table));
   });
 
   const textRows: string[][] = [["Page", "Text"]];
   for (const page of pdf.pages) {
     for (const line of page.lines) textRows.push([String(page.number), line.text]);
   }
-  XLSX.utils.book_append_sheet(workbook, sheetFromMatrix(textRows), "Extracted Text");
+  addSheetFromMatrix(workbook, "Extracted Text", textRows);
 
-  const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "buffer" });
-  return new Uint8Array(buffer);
+  return writeWorkbook(workbook);
 }
 
 function csvCell(value: string): string {

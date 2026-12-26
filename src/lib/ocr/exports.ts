@@ -1,6 +1,5 @@
-import * as XLSX from "xlsx";
 import type { OcrParagraph } from "@/lib/ocr";
-import { sheetFromMatrix } from "@/lib/sheets/workbook";
+import { addSheetFromMatrix, newWorkbook, writeWorkbook } from "@/lib/sheets/workbook";
 import { detectOcrTables } from "./tables";
 
 export type ExportWord = {
@@ -168,13 +167,12 @@ export function exportTableCount(pages: OcrExportPage[]): number {
   return collectTables(pages).length;
 }
 
-export function buildOcrXlsx(pages: OcrExportPage[], options: OcrExportOptions = {}): Uint8Array {
-  const workbook = XLSX.utils.book_new();
+export async function buildOcrXlsx(pages: OcrExportPage[], options: OcrExportOptions = {}): Promise<Uint8Array> {
+  const workbook = newWorkbook();
   const tables = collectTables(pages);
 
   tables.slice(0, 20).forEach((table, index) => {
-    const sheet = sheetFromMatrix(table.rows);
-    XLSX.utils.book_append_sheet(workbook, sheet, `Table ${index + 1} (p${table.page})`);
+    addSheetFromMatrix(workbook, `Table ${index + 1} (p${table.page})`, table.rows);
   });
 
   const textRows: (string | number)[][] = [["Page", "Line", "Text"]];
@@ -183,9 +181,7 @@ export function buildOcrXlsx(pages: OcrExportPage[], options: OcrExportOptions =
       textRows.push([page.number, index + 1, line]);
     }
   }
-  const textSheet = XLSX.utils.aoa_to_sheet(textRows);
-  textSheet["!cols"] = [{ wch: 8 }, { wch: 8 }, { wch: 100 }];
-  XLSX.utils.book_append_sheet(workbook, textSheet, "Extracted Text");
+  addSheetFromMatrix(workbook, "Extracted Text", textRows, [8, 8, 100]);
 
   const meta = Object.entries({
     name: options.title ?? "OCR document",
@@ -194,12 +190,9 @@ export function buildOcrXlsx(pages: OcrExportPage[], options: OcrExportOptions =
     tables: tables.length,
     generatedBy: "DOCNYX",
   });
-  const metaSheet = XLSX.utils.aoa_to_sheet([["Field", "Value"], ...meta]);
-  metaSheet["!cols"] = [{ wch: 16 }, { wch: 40 }];
-  XLSX.utils.book_append_sheet(workbook, metaSheet, "Document");
+  addSheetFromMatrix(workbook, "Document", [["Field", "Value"], ...meta], [16, 40]);
 
-  const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "buffer" });
-  return new Uint8Array(buffer);
+  return writeWorkbook(workbook);
 }
 
 function csvCell(value: string): string {

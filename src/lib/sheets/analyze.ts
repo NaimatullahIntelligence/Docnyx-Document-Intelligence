@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import { readWorkbookRows } from "./workbook";
 
 export type ColumnType = "number" | "date" | "text" | "empty";
 
@@ -90,7 +90,7 @@ function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((cell) => cell.trim().length > 0));
 }
 
-export function parseSheetFile(data: Uint8Array, fileName: string): { name: string; rows: string[][] }[] {
+export async function parseSheetFile(data: Uint8Array, fileName: string): Promise<{ name: string; rows: string[][] }[]> {
   const buffer = Buffer.from(data);
   const isCsv = /\.csv$/i.test(fileName) || buffer[0] !== 0x50 || buffer[1] !== 0x4b;
 
@@ -98,16 +98,7 @@ export function parseSheetFile(data: Uint8Array, fileName: string): { name: stri
     return [{ name: fileName.replace(/\.csv$/i, "") || "Sheet1", rows: parseCsv(buffer.toString("utf8")) }];
   }
 
-  const workbook = XLSX.read(buffer, { type: "buffer", cellDates: true });
-  return workbook.SheetNames.map((name) => ({
-    name,
-    rows: XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[name], {
-      header: 1,
-      blankrows: false,
-      defval: "",
-      raw: false,
-    }).map((row) => row.map((cell) => (cell === null || cell === undefined ? "" : String(cell)))),
-  }));
+  return readWorkbookRows(data);
 }
 
 function detectType(values: string[]): ColumnType {
@@ -260,8 +251,8 @@ export function analyzeSheet(name: string, rows: string[][]): SheetAnalysis {
   };
 }
 
-export function analyzeWorkbook(fileName: string, data: Uint8Array): WorkbookAnalysis {
-  const sheets = parseSheetFile(data, fileName).map((sheet) => analyzeSheet(sheet.name, sheet.rows));
+export async function analyzeWorkbook(fileName: string, data: Uint8Array): Promise<WorkbookAnalysis> {
+  const sheets = (await parseSheetFile(data, fileName)).map((sheet) => analyzeSheet(sheet.name, sheet.rows));
   return {
     fileName,
     sheets,

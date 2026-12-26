@@ -20,7 +20,7 @@ export async function POST(request: Request) {
 
   try {
     const files = decodeFiles(body.files);
-    const analyses = files.map((file) => analyzeWorkbook(file.name, file.data));
+    const analyses = await Promise.all(files.map((file) => analyzeWorkbook(file.name, file.data)));
 
     return jsonResponse({
       ok: true,

@@ -265,12 +265,12 @@ if (arSheet.columns[1].type !== "number" || arSheet.columns[1].numbers?.sum !== 
 const emptySheet = analyzeSheet("empty", []);
 if (emptySheet.rowCount !== 0 || emptySheet.completeness !== 1) fail("empty sheet must analyze cleanly");
 let corruptThrew = false;
-try { parseSheetFile(new Uint8Array([0x50, 0x4b, 1, 2, 3]), "bad.xlsx"); } catch { corruptThrew = true; }
+try { await parseSheetFile(new Uint8Array([0x50, 0x4b, 1, 2, 3]), "bad.xlsx"); } catch { corruptThrew = true; }
 if (!corruptThrew) fail("corrupt xlsx must throw, not silently pass");
 const bigRows = [["n", "v"], ...Array.from({ length: 5000 }, (_, i) => [String(i), String(i * 2)])];
 const bigSheet = analyzeSheet("big", bigRows);
 if (bigSheet.rowCount !== 5000) fail("large sheet row count wrong");
-const csvWorkbook = analyzeWorkbook("t.csv", new TextEncoder().encode("a,b\n1,2\n3,4"));
+const csvWorkbook = await analyzeWorkbook("t.csv", new TextEncoder().encode("a,b\n1,2\n3,4"));
 if (csvWorkbook.sheets.length !== 1) fail("csv workbook must analyze one sheet");
 console.log("sheets 7L: Arabic headers/numbers, empty, corrupt throws, 5000-row sheet, csv ok");
 

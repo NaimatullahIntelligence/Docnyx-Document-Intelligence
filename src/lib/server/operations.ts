@@ -29,6 +29,9 @@ import {
   writePdfMetadata,
   PdfError,
 } from "@/lib/pdf/ops";
+import { protectPdf, unlockPdf } from "@/lib/pdf/protect";
+import { pdfToPptx } from "@/lib/pdf/to-pptx";
+import { excelToPdf } from "@/lib/sheets/to-pdf";
 import { base64, clientInputError, type DecodedFile } from "@/lib/server/files";
 import { operationCacheKey, operationResultBytes, withResultCache } from "@/lib/server/result-cache";
 import { envInt } from "@/lib/server/env";
@@ -67,6 +70,11 @@ export async function runOperation(
   files: DecodedFile[],
   options: Record<string, unknown> = {},
 ): Promise<OperationResult> {
+  // Password operations are never cached: no unlocked output or
+  // password-derived key is kept in process memory.
+  if (op === "protectPdf" || op === "unlockPdf") {
+    return executeOperation(op, files, options);
+  }
   const key = operationCacheKey(op, files, options);
   try {
     const { value, cached } = await withResultCache(
@@ -128,7 +136,7 @@ async function executeOperation(
       outputs.push({
         name: "docnyx-tables.xlsx",
         mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        data: base64(pdfToWorkbook(pdf, tables)),
+        data: base64(await pdfToWorkbook(pdf, tables)),
       });
       meta = { pages: pdf.pageCount, tables: tables.length };
       if (tables.length === 0) {
@@ -404,6 +412,36 @@ async function executeOperation(
       const pdf = await grayscalePdf(files[0].data);
       outputs.push({ name: "docnyx-grayscale.pdf", mime: "application/pdf", data: base64(pdf) });
       warnings.push("Pages were rendered as grayscale images; text is no longer selectable or searchable.");
+      break;
+    }
+    case "protectPdf": {
+      const pdf = await protectPdf(files[0].data, optStr(options, "password"));
+      outputs.push({ name: "docnyx-protected.pdf", mime: "application/pdf", data: base64(pdf) });
+      meta = { encryption: "AES-256" };
+      break;
+    }
+    case "unlockPdf": {
+      const pdf = await unlockPdf(files[0].data, optStr(options, "password"));
+      outputs.push({ name: "docnyx-unlocked.pdf", mime: "application/pdf", data: base64(pdf) });
+      break;
+    }
+    case "excelToPdf": {
+      const result = await excelToPdf(files[0].data, files[0].name);
+      outputs.push({ name: "docnyx-spreadsheet.pdf", mime: "application/pdf", data: base64(result.data) });
+      meta = { sheets: result.sheets, rows: result.rows };
+      warnings.push("Table layout conversion: values and text are kept, cell fills, charts and exact column widths are not copied.");
+      break;
+    }
+    case "pdfToPptx": {
+      const pdf = await extractPdf(files[0].data);
+      const result = await pdfToPptx(pdf);
+      outputs.push({
+        name: "docnyx-presentation.pptx",
+        mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        data: base64(result.data),
+      });
+      meta = { pages: pdf.pageCount, slides: result.slides };
+      warnings.push("Structured slides: text was rebuilt as clean slides, not a pixel-perfect copy of the page design.");
       break;
     }
     default:

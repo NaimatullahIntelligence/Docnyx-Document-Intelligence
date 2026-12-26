@@ -359,7 +359,7 @@ export async function POST(request: Request) {
       const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
       const markdown = buildOcrMarkdown(exportPageList, { title });
       const json = buildOcrJson(exportPageList, { title, language: languageSummary });
-      const xlsx = buildOcrXlsx(exportPageList, { title, language: languageSummary });
+      const xlsx = await buildOcrXlsx(exportPageList, { title, language: languageSummary });
       const csv = buildOcrCsv(exportPageList);
       const text = documentPages
         .map((page) => `--- Page ${page.number} ---\n${page.text.trim()}`)
@@ -664,7 +664,7 @@ export async function POST(request: Request) {
       const html = buildOcrHtml(exportPageList, { title, language: languageSummary });
       const markdown = buildOcrMarkdown(exportPageList, { title });
       const json = buildOcrJson(exportPageList, { title, language: languageSummary });
-      const xlsx = buildOcrXlsx(exportPageList, { title, language: languageSummary });
+      const xlsx = await buildOcrXlsx(exportPageList, { title, language: languageSummary });
       const csv = buildOcrCsv(exportPageList);
       const text = documentPages
         .map((page) => `--- Page ${page.number} ---\n${page.text.trim()}`)

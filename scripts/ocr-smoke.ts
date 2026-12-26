@@ -75,12 +75,11 @@ async function main() {
   }
   const imageXlsx = ocr.files.find((f: OcrFile) => f.name.endsWith(".xlsx"));
   if (!imageXlsx) throw new Error("image OCR did not return an .xlsx file");
-  const imageWorkbook = (await import("xlsx")).read(
-    Buffer.from(imageXlsx.data, "base64"),
-    { type: "buffer" },
-  );
-  console.log("image xlsx sheets:", imageWorkbook.SheetNames.join(", "));
-  if (!imageWorkbook.SheetNames.includes("Extracted Text")) {
+  const imageWorkbook = new (await import("exceljs")).default.Workbook();
+  await imageWorkbook.xlsx.load(Buffer.from(imageXlsx.data, "base64") as never);
+  const imageSheetNames = imageWorkbook.worksheets.map((sheet) => sheet.name);
+  console.log("image xlsx sheets:", imageSheetNames.join(", "));
+  if (!imageSheetNames.includes("Extracted Text")) {
     throw new Error("image OCR .xlsx is missing the Extracted Text sheet");
   }
   const imageCsv = Buffer.from(
@@ -122,12 +121,11 @@ async function main() {
   }
   const pdfXlsx = scannedOcr.files.find((f: OcrFile) => f.name.endsWith(".xlsx"));
   if (!pdfXlsx) throw new Error("pdf OCR did not return an .xlsx file");
-  const pdfWorkbook = (await import("xlsx")).read(
-    Buffer.from(pdfXlsx.data, "base64"),
-    { type: "buffer" },
-  );
-  console.log("pdf xlsx sheets:", pdfWorkbook.SheetNames.join(", "));
-  if (!pdfWorkbook.SheetNames.includes("Extracted Text")) {
+  const pdfWorkbook = new (await import("exceljs")).default.Workbook();
+  await pdfWorkbook.xlsx.load(Buffer.from(pdfXlsx.data, "base64") as never);
+  const pdfSheetNames = pdfWorkbook.worksheets.map((sheet) => sheet.name);
+  console.log("pdf xlsx sheets:", pdfSheetNames.join(", "));
+  if (!pdfSheetNames.includes("Extracted Text")) {
     throw new Error("pdf OCR .xlsx is missing the Extracted Text sheet");
   }
   const pdfCsv = Buffer.from(

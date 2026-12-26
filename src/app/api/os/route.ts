@@ -70,7 +70,7 @@ async function extractDocument(file: DecodedFile, index: number): Promise<Extrac
       return { text, pages: 0, needsOcr: false, extracted: Boolean(text.trim()) };
     }
     try {
-      const analysis = analyzeWorkbook(file.name, file.data);
+      const analysis = await analyzeWorkbook(file.name, file.data);
       const lines: string[] = [];
       for (const sheet of analysis.sheets) {
         lines.push(`Sheet: ${sheet.name} (${sheet.rowCount} rows, ${sheet.columnCount} columns)`);
