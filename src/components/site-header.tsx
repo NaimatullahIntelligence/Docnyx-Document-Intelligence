@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { MobileNav } from "@/components/mobile-nav";
 import { CommandPaletteTrigger } from "@/components/command-palette";
 import { T } from "@/components/i18n/text";
+import { Brand } from "@/components/brand";
 import { auth } from "@/lib/auth";
 
 const NAV = [
@@ -25,20 +26,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
       <div className="container-page flex h-16 items-center gap-2">
-        <Link
-          href="/"
-          className="flex items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
-          <span
-            aria-hidden="true"
-            className="grid size-9 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground shadow-xs"
-          >
-            D
-          </span>
-          <span className="text-lg">
-            DOC<span className="text-primary">NYX</span>
-          </span>
-        </Link>
+        <Brand />
 
         <nav aria-label="Primary" className="ms-3 hidden items-center gap-0.5 lg:flex">
           {NAV.map((item) => (

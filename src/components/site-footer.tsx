@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { T } from "@/components/i18n/text";
+import { Brand } from "@/components/brand";
 import type { StringKey } from "@/lib/i18n/strings";
 
 const PRODUCT = [
@@ -59,20 +60,7 @@ export function SiteFooter() {
       <div className="container-page py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="max-w-sm">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <span
-                aria-hidden="true"
-                className="grid size-8 place-items-center rounded-lg bg-primary text-xs font-bold text-primary-foreground"
-              >
-                D
-              </span>
-              <span className="text-base">
-                DOC<span className="text-primary">NYX</span>
-              </span>
-            </Link>
+            <Brand markClassName="size-8 text-xs" wordmarkClassName="text-base" />
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
               <T k="footer.tagline" />
             </p>
