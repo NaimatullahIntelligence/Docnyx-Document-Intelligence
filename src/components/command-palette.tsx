@@ -278,8 +278,8 @@ export function CommandPaletteTrigger() {
         className="hidden items-center gap-2 rounded-md border border-input bg-background/60 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:inline-flex"
       >
         <Search className="size-4" aria-hidden="true" />
-        <span>Search…</span>
-        <kbd className="ms-2 rounded border border-border bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
+        <span className="hidden 2xl:inline">Search…</span>
+        <kbd className="ms-2 whitespace-nowrap rounded border border-border bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">
           {isMac ? "⌘K" : "Ctrl K"}
         </kbd>
       </button>

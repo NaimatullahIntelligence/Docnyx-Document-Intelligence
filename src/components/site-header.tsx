@@ -28,12 +28,12 @@ export async function SiteHeader() {
       <div className="container-page flex h-16 items-center gap-2">
         <Brand />
 
-        <nav aria-label="Primary" className="ms-3 hidden items-center gap-0.5 lg:flex">
+        <nav aria-label="Primary" className="ms-3 hidden items-center gap-0.5 xl:flex">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
+              className="whitespace-nowrap rounded-md px-2 py-2 text-sm 2xl:px-3 text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:text-foreground"
             >
               <T k={item.key} />
             </Link>
@@ -48,7 +48,7 @@ export async function SiteHeader() {
             <ThemeToggle />
             <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
           </div>
-          <div className="hidden lg:block">
+          <div className="hidden xl:block">
             <AccountMenu signedIn={signedIn} />
           </div>
           <Button asChild size="sm" className="hidden sm:inline-flex">

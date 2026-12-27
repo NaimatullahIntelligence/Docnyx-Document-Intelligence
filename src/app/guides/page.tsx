@@ -56,9 +56,9 @@ export default function GuidesPage() {
         }
       />
 
-      <p className="mt-6 max-w-2xl text-muted-foreground"><T k="guides.indexIntro" /></p>
+      <p className="mt-4 max-w-2xl sm:mt-6 text-muted-foreground"><T k="guides.indexIntro" /></p>
 
-      <div className="mt-10 space-y-12">
+      <div className="mt-6 space-y-10 sm:mt-10 sm:space-y-12">
         {regions.map((region) => {
           const guides = CV_GUIDES.filter((guide) => guide.region === region);
           return (
