@@ -29,7 +29,6 @@ import {
   writePdfMetadata,
   PdfError,
 } from "@/lib/pdf/ops";
-import { protectPdf, unlockPdf } from "@/lib/pdf/protect";
 import { pdfToPptx } from "@/lib/pdf/to-pptx";
 import { excelToPdf } from "@/lib/sheets/to-pdf";
 import { base64, clientInputError, type DecodedFile } from "@/lib/server/files";
@@ -70,11 +69,6 @@ export async function runOperation(
   files: DecodedFile[],
   options: Record<string, unknown> = {},
 ): Promise<OperationResult> {
-  // Password operations are never cached: no unlocked output or
-  // password-derived key is kept in process memory.
-  if (op === "protectPdf" || op === "unlockPdf") {
-    return executeOperation(op, files, options);
-  }
   const key = operationCacheKey(op, files, options);
   try {
     const { value, cached } = await withResultCache(
@@ -412,17 +406,6 @@ async function executeOperation(
       const pdf = await grayscalePdf(files[0].data);
       outputs.push({ name: "docnyx-grayscale.pdf", mime: "application/pdf", data: base64(pdf) });
       warnings.push("Pages were rendered as grayscale images; text is no longer selectable or searchable.");
-      break;
-    }
-    case "protectPdf": {
-      const pdf = await protectPdf(files[0].data, optStr(options, "password"));
-      outputs.push({ name: "docnyx-protected.pdf", mime: "application/pdf", data: base64(pdf) });
-      meta = { encryption: "AES-256" };
-      break;
-    }
-    case "unlockPdf": {
-      const pdf = await unlockPdf(files[0].data, optStr(options, "password"));
-      outputs.push({ name: "docnyx-unlocked.pdf", mime: "application/pdf", data: base64(pdf) });
       break;
     }
     case "excelToPdf": {

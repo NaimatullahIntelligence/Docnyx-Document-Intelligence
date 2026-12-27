@@ -109,6 +109,41 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
     setResponse(null);
 
     try {
+      if (tool.client) {
+        const { protectPdf, unlockPdf } = await import("@/lib/pdf/protect-client");
+        const password = String(options.password ?? "");
+        const input = new Uint8Array(await selected[0].arrayBuffer());
+        const output =
+          tool.client === "protect"
+            ? await protectPdf(input, password)
+            : await unlockPdf(input, password);
+        setOptions((current) => ({ ...current, password: "" }));
+        let binary = "";
+        for (let i = 0; i < output.length; i += 0x8000) {
+          binary += String.fromCharCode(...output.subarray(i, i + 0x8000));
+        }
+        setResponse({
+          ok: true,
+          files: [
+            {
+              name: tool.client === "protect" ? "docnyx-protected.pdf" : "docnyx-unlocked.pdf",
+              mime: "application/pdf",
+              data: btoa(binary),
+            },
+          ],
+          meta: tool.client === "protect" ? { encryption: "AES-256" } : {},
+          warnings: ["Processed entirely in your browser. Your file and password never left this device."],
+        });
+        addEntry({
+          name: selected[0].name,
+          tool: tool.slug,
+          toolLabel: tool.name,
+          size: selected[0].size,
+          pages: null,
+          status: "completed",
+        });
+        return;
+      }
       const payload = await Promise.all(
         selected.map(async (file) => ({
           name: file.name,

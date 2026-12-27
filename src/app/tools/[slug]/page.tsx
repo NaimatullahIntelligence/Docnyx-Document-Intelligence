@@ -92,11 +92,18 @@ export default async function ToolPage({ params }: PageProps) {
 
       <section className="mt-16 max-w-3xl space-y-4 text-sm text-muted-foreground">
         <h2 className="text-lg font-semibold tracking-tight text-foreground">How {tool.name} works</h2>
-        <p>
-          Your file is uploaded once, processed in memory, and released as soon as the result is ready. The output is
-          generated from the original document structure, so text order, page boundaries and table alignment are preserved
-          wherever the format allows it.
-        </p>
+        {tool.client ? (
+          <p>
+            This tool runs entirely in your browser. Your file and password never leave this device and are never
+            uploaded, logged or stored. Only the encryption engine is downloaded.
+          </p>
+        ) : (
+          <p>
+            Your file is uploaded once, processed in memory, and released as soon as the result is ready. The output is
+            generated from the original document structure, so text order, page boundaries and table alignment are preserved
+            wherever the format allows it.
+          </p>
+        )}
         <p>
           If a document is scanned rather than digital, the tool reports that no text layer was found and points you to the
           OCR workflow instead of returning an empty result.

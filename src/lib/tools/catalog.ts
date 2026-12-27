@@ -26,6 +26,8 @@ export type Tool = {
   op: string;
   endpoint: "convert" | "intelligence" | "ocr" | "batch" | "spreadsheets" | "generate";
   custom?: "generate";
+  /** Runs entirely in the browser; file/password never uploaded. */
+  client?: "protect" | "unlock";
   accept: string;
   multiple: boolean;
   featured: boolean;
@@ -663,11 +665,12 @@ export const TOOLS: Tool[] = [
     name: "Protect PDF",
     tagline: "Add a password to a PDF",
     description:
-      "Add a password to a PDF with AES-256 encryption (QPDF). Anyone opening the file will need the password you set. Keep it safe: DOCNYX cannot recover a lost password.",
+      "Add a password to a PDF with AES-256 encryption (QPDF). Anyone opening the file will need the password you set. Keep it safe: DOCNYX cannot recover a lost password. Runs entirely in your browser: the file and password never leave your device.",
     category: "pdf",
     icon: "Lock",
     op: "protectPdf",
     endpoint: "convert",
+    client: "protect",
     accept: "application/pdf",
     multiple: false,
     featured: true,
@@ -686,11 +689,12 @@ export const TOOLS: Tool[] = [
     name: "Unlock PDF",
     tagline: "Remove a PDF password you know",
     description:
-      "Unlock a PDF you are able to open: enter its password and download a copy without encryption. This does not crack or guess passwords.",
+      "Unlock a PDF you are able to open: enter its password and download a copy without encryption. This does not crack or guess passwords. Runs entirely in your browser: the file and password never leave your device.",
     category: "pdf",
     icon: "Unlock",
     op: "unlockPdf",
     endpoint: "convert",
+    client: "unlock",
     accept: "application/pdf",
     multiple: false,
     featured: false,
