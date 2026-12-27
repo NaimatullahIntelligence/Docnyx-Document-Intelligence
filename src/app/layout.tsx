@@ -113,7 +113,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <KeyboardShortcuts />
           </Providers>
         </TooltipProvider>
-        {process.env.NODE_ENV === "development" ? (
+        {process.env.DOCNYX_PREVIEW === "1" ? (
           <Script src="https://cdn.jsdelivr.net/gh/IdeavoAI/ideavo-scripts@latest/scripts/ideavo.min.js" />
         ) : null}
       </body>

@@ -5,14 +5,17 @@ function fail(message: string): never {
 }
 
 // Security headers must stay configured (Stage 4T).
-// X-Frame-Options intentionally absent: it blocked the cross-origin Ideavo
-// preview iframe (removed 2026-12-25). Restore SAMEORIGIN before production.
+// Frame protection is strict by default (SAMEORIGIN + frame-ancestors
+// 'self'); only the opt-in Ideavo preview (DOCNYX_PREVIEW=1) relaxes it.
 const config = readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
 for (const header of [
   "X-Content-Type-Options",
   "Referrer-Policy",
   "Permissions-Policy",
   "Content-Security-Policy",
+  "X-Frame-Options",
+  "SAMEORIGIN",
+  "DOCNYX_PREVIEW",
 ]) {
   if (!config.includes(header)) fail(`missing security header: ${header}`);
 }
@@ -64,6 +67,9 @@ const automationOps = [
   .join("\n");
 for (const tool of TOOLS) {
   if (!tool.slug || !tool.op) fail("every tool needs slug and op");
+  // Browser-side tools (Protect/Unlock) have no server handler by design:
+  // file and password never leave the device.
+  if (tool.client) continue;
   if (!operations.includes(tool.op) && !automationOps.includes(tool.op)) {
     fail(`tool op ${tool.op} (${tool.slug}) has no server handler reference`);
   }
